@@ -1,6 +1,9 @@
 services:
   api:
-    build: ./apps/api
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: production
     environment:
       DB_HOST: mariadb
       DB_PORT: 3306
