@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { fetchMe, type MeUser } from './api/client'
+import { EventProof } from './components/EventProof'
 
 interface HealthResponse {
   ok: boolean
@@ -84,6 +85,11 @@ export default function App() {
       {meQuery.data && (
         <MemberBadge user={meQuery.data.user} />
       )}
+
+      {/* Broker proof: one cached Fastmail event (CAL-01) */}
+      <div style={{ marginBottom: '1rem' }}>
+        <EventProof />
+      </div>
 
       {/* Stack health indicator (from Plan 01) */}
       <div

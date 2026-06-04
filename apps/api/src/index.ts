@@ -3,16 +3,19 @@ import { serveStatic } from '@hono/node-server/serve-static'
 import { Hono } from 'hono'
 import { healthRouter } from './routes/health.js'
 import { meRouter } from './routes/me.js'
+import { eventsRouter } from './routes/events.js'
+import { sseRouter } from './routes/sse.js'
 import { oidcAuthMiddleware, processOAuthCallback } from './auth/middleware.js'
+import { startBrokerPoller } from './broker/poller.js'
 
 export const app = new Hono()
-
-// GET /health — unauthenticated, mounted BEFORE the OIDC guard (T-01-03, T-02-05)
-app.route('/health', healthRouter)
 
 // OIDC callback — must be registered BEFORE oidcAuthMiddleware so the
 // authorization-code exchange is not itself intercepted by the auth check (T-02-02)
 app.get('/callback', (c) => processOAuthCallback(c))
+
+// GET /health — unauthenticated, mounted BEFORE the OIDC guard (T-01-03, T-02-05)
+app.route('/health', healthRouter)
 
 // Protect all /api/* routes with OIDC session middleware (AUTH-01, T-02-05).
 // Unauthenticated requests receive a 302 redirect to Authelia's authorize endpoint.
@@ -20,8 +23,14 @@ app.get('/callback', (c) => processOAuthCallback(c))
 // redirect_uri (Pitfall 1). Set it to https://familysync.<domain>.
 app.use('/api/*', oidcAuthMiddleware())
 
-// Protected API routes
+// Protected API routes (behind oidcAuthMiddleware)
 app.route('/api/me', meRouter)
+app.route('/api/events', eventsRouter)
+app.route('/api/sse', sseRouter)
+
+// Start the CalDAV broker poller (5-min cron, D-13 ctag change-detection)
+// Runs in the background — errors are caught and logged per-credential (T-03-04)
+startBrokerPoller()
 
 // Serve React PWA static assets from ./public (Vite build output)
 app.use('/assets/*', serveStatic({ root: './public' }))
