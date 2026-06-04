@@ -1,0 +1,18 @@
+# Local dev overrides — use with: docker compose -f docker-compose.yml -f docker-compose.dev.yml up
+services:
+  api:
+    build:
+      context: ./apps/api
+      target: dev
+    volumes:
+      - ./apps/api/src:/app/src
+    environment:
+      NODE_ENV: development
+
+  mariadb:
+    ports:
+      - "3306:3306"
+
+  redis:
+    ports:
+      - "6379:6379"
