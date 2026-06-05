@@ -31,6 +31,7 @@ import { fetchMe, fetchEvents } from '../api/client.js'
 import { hydrateEvents } from '../lib/hydrateEvents.js'
 import { buildCalendarConfig, SX_FIRST_DAY_OF_WEEK } from '../lib/calendarConfig.js'
 import { useCalendarStore } from '../store/calendarStore.js'
+import { EventDetailPopover } from './EventDetailPopover.js'
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
@@ -177,8 +178,14 @@ export function CalendarShell() {
 
       {/* Schedule-X calendar fills available space */}
       <div style={{ flex: 1, minHeight: 0 }}>
-        <ScheduleXCalendar calendarApp={calendar} />
+        <ScheduleXCalendar
+          calendarApp={calendar}
+          customComponents={{ eventModal: EventDetailPopover }}
+        />
       </div>
+
+      {/* EventDetailPopover — standalone mode driven by Zustand openEventId */}
+      <EventDetailPopover />
     </div>
   )
 }

@@ -10,6 +10,9 @@
  *     from viewport width at store initialisation time.
  */
 
+// Extend Vitest's expect with jest-dom matchers (toHaveTextContent, etc.)
+import '@testing-library/jest-dom'
+
 // Polyfill window.matchMedia for jsdom.
 // jsdom does not implement the CSSOM MediaQueryList API.
 // calendarStore.ts calls window.matchMedia during Zustand create(), so this
