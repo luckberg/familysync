@@ -80,8 +80,10 @@ export function buildVeventString(params: NewEventParams): { uid: string; icsStr
     const [sy, sm, sd] = startStr.split('-').map(Number) as [number, number, number]
     const [ey, em, ed] = endStr.split('-').map(Number) as [number, number, number]
 
-    const startTime = new ICAL.Time({ year: sy, month: sm, day: sd, isDate: true })
-    const endTime = new ICAL.Time({ year: ey, month: em, day: ed, isDate: true })
+    // ICAL.Timezone.localTimezone is passed as the zone arg required by TS types.
+    // isDate:true suppresses any time/TZID output regardless of zone. (D-13)
+    const startTime = new ICAL.Time({ year: sy, month: sm, day: sd, isDate: true }, ICAL.Timezone.localTimezone)
+    const endTime = new ICAL.Time({ year: ey, month: em, day: ed, isDate: true }, ICAL.Timezone.localTimezone)
     vevent.addPropertyWithValue('dtstart', startTime)
     vevent.addPropertyWithValue('dtend', endTime)
   } else {
