@@ -88,10 +88,17 @@ eventsRouter.get('/', zValidator('query', eventsQuerySchema), async (c) => {
       .innerJoin(users, eq(calendars.userId, users.id))
       .where(
         or(
-          // Recurring masters: may have occurrences inside the window even if dtstartUtc is old
+          // Recurring masters: may have occurrences inside the window even if dtstartUtc is old.
+          // Two sub-cases:
+          //   (a) Timed recurring masters: dtstartUtc < windowEnd
+          //   (b) All-day recurring masters: dtstartUtc is NULL (DATE-only), use dtstartDate < end
+          // A NULL dtstartUtc causes the timed comparison to be NULL/false, so (b) carries it.
           and(
             sql`${calendarEvents.hasRrule} = 1`,
-            sql`${calendarEvents.dtstartUtc} < ${windowEndDate}`,
+            or(
+              sql`${calendarEvents.dtstartUtc} < ${windowEndDate}`,
+              sql`${calendarEvents.dtstartDate} < ${end}`,
+            ),
           ),
           // Non-recurring timed events: dtstartUtc falls in [windowStart, windowEnd)
           and(
