@@ -48,6 +48,7 @@ import { EventDetailPopover } from './EventDetailPopover.js'
 import { AppNav } from './AppNav.js'
 import { ColorLegend } from './ColorLegend.js'
 import { SkeletonCalendar } from './SkeletonCalendar.js'
+import { InstallPrompt } from './InstallPrompt.js'
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
@@ -314,6 +315,7 @@ export function CalendarShell() {
           currentUserColor={meQuery.data?.user.color}
           currentUserName={meQuery.data?.user.displayName ?? undefined}
         />
+        <InstallPrompt />
         <CalendarContent />
         <EventDetailPopover />
       </div>
@@ -341,7 +343,10 @@ export function CalendarShell() {
       />
 
       {/* Main content area */}
-      <CalendarContent />
+      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+        <InstallPrompt />
+        <CalendarContent />
+      </div>
 
       {/* EventDetailPopover — standalone mode driven by Zustand openEventId */}
       <EventDetailPopover />
