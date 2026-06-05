@@ -56,6 +56,41 @@ vi.mock('@schedule-x/event-modal', () => ({
   })),
 }))
 
+// Mock @schedule-x/calendar-controls so CalendarShell can create the plugin
+vi.mock('@schedule-x/calendar-controls', () => ({
+  createCalendarControlsPlugin: vi.fn(() => ({
+    name: 'calendarControls',
+    beforeRender: vi.fn(),
+    onRender: vi.fn(),
+    setDate: vi.fn(),
+    setView: vi.fn(),
+    getDate: vi.fn(() => Temporal.Now.plainDateISO()),
+    getView: vi.fn(() => 'month-grid'),
+    setFirstDayOfWeek: vi.fn(),
+    setLocale: vi.fn(),
+    setViews: vi.fn(),
+    setDayBoundaries: vi.fn(),
+    setWeekOptions: vi.fn(),
+    setCalendars: vi.fn(),
+    setMinDate: vi.fn(),
+    setMaxDate: vi.fn(),
+    setMonthGridOptions: vi.fn(),
+    setTimezone: vi.fn(),
+    setResources: vi.fn(),
+    getFirstDayOfWeek: vi.fn(),
+    getLocale: vi.fn(),
+    getViews: vi.fn(() => []),
+    getDayBoundaries: vi.fn(),
+    getWeekOptions: vi.fn(),
+    getCalendars: vi.fn(() => ({})),
+    getMinDate: vi.fn(),
+    getMaxDate: vi.fn(),
+    getMonthGridOptions: vi.fn(),
+    getResources: vi.fn(() => []),
+    getRange: vi.fn(() => null),
+  })),
+}))
+
 // Mock the API client
 vi.mock('../api/client.js', () => ({
   fetchMe: vi.fn(),

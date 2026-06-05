@@ -11,11 +11,16 @@
  * Reviewer note: ViewToolbar is secondary chrome — accent colors NOT on chrome.
  * Active state uses a subtle surface tint, not the accent color directly.
  *
- * Schedule-X integration: selected view drives the Schedule-X calendar's view
- * via calendarApp API; prev/next/today drive navigation.
+ * Schedule-X integration: navigation and view-switching via the official
+ * @schedule-x/calendar-controls plugin (createCalendarControlsPlugin).
+ * The plugin is created once in CalendarShell and passed down as `controls`.
+ *
+ * Zustand subscription: uses per-field selectors so ViewToolbar only re-renders
+ * when selectedView or setSelectedView change — NOT when openEventId changes.
  */
 
 import { useCalendarStore } from '../store/calendarStore.js'
+import type { createCalendarControlsPlugin } from '@schedule-x/calendar-controls'
 
 type ViewId = 'day' | 'week' | 'month-grid' | 'month-agenda'
 
@@ -31,69 +36,58 @@ const VIEWS: ViewConfig[] = [
   { id: 'month-agenda', label: 'Agenda' },
 ]
 
+type CalendarControlsPlugin = ReturnType<typeof createCalendarControlsPlugin>
+
 interface ViewToolbarProps {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  calendarApp: any | null
+  controls: CalendarControlsPlugin | null
 }
 
-export function ViewToolbar({ calendarApp }: ViewToolbarProps) {
-  const { selectedView, setSelectedView } = useCalendarStore()
+export function ViewToolbar({ controls }: ViewToolbarProps) {
+  // Per-field selectors: do NOT subscribe to openEventId.
+  // If the whole store is destructured unselected, every popover open/close
+  // causes a re-render here, which flashes the toolbar (Bug B).
+  const selectedView = useCalendarStore((s) => s.selectedView)
+  const setSelectedView = useCalendarStore((s) => s.setSelectedView)
 
   /**
-   * Navigate using the internal Schedule-X CalendarAppSingleton API.
-   * CalendarApp.$app is private in TypeScript but accessible at runtime.
-   * CalendarState.setRange(date) navigates to the given date's range.
-   * CalendarState.setView(viewId, date) switches view.
+   * Navigate using the calendar-controls plugin API.
+   * - today: setDate(Temporal.Now.plainDateISO())
+   * - prev/next: read current date, step by the active view's unit, call setDate()
    *
-   * Access pattern: calendarApp?.$app?.calendarState
+   * Step mapping (matches Schedule-X built-in backward/forward behaviour):
+   *   day         → ±1 day
+   *   week        → ±1 week
+   *   month-grid  → ±1 month
+   *   month-agenda → ±1 month
    */
   const navigate = (direction: 'prev' | 'next' | 'today') => {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-    const $app = calendarApp?.$app
-    if (!$app) return
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
-    const state = $app.calendarState
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
-    const currentRange = state?.range?.value
-    if (!state) return
+    if (!controls) return
 
     if (direction === 'today') {
-      // Navigate to today using Temporal.PlainDate
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-      state.setRange(Temporal.Now.plainDateISO())
-    } else {
-      // Navigate via range increment/decrement using current range
-      if (!currentRange) return
-      try {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
-        const currentStart: Temporal.ZonedDateTime = currentRange.start
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
-        const currentEnd: Temporal.ZonedDateTime = currentRange.end
-        const duration = currentStart.until(currentEnd)
-        const unit = Math.abs(duration.days) <= 1 ? { days: 1 } :
-                     Math.abs(duration.days) <= 7 ? { weeks: 1 } :
-                     { months: 1 }
-        const newDate =
-          direction === 'prev'
-            ? currentStart.toPlainDate().subtract(unit)
-            : currentStart.toPlainDate().add(unit)
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-        state.setRange(newDate)
-      } catch {
-        // Range navigation failed — no-op rather than crashing the toolbar
-      }
+      controls.setDate(Temporal.Now.plainDateISO())
+      return
     }
+
+    // Get the current date from the controls plugin (returns Temporal.PlainDate)
+    const current = controls.getDate()
+
+    let step: Temporal.DurationLike
+    if (selectedView === 'day') {
+      step = { days: 1 }
+    } else if (selectedView === 'week') {
+      step = { weeks: 1 }
+    } else {
+      // month-grid or month-agenda
+      step = { months: 1 }
+    }
+
+    const newDate = direction === 'prev' ? current.subtract(step) : current.add(step)
+    controls.setDate(newDate)
   }
 
   const switchView = (viewId: ViewId) => {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-    const $app = calendarApp?.$app
-    if (!$app) return
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
-    const state = $app.calendarState
-    if (!state) return
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-    state.setView(viewId, Temporal.Now.plainDateISO())
+    if (!controls) return
+    controls.setView(viewId)
     setSelectedView(viewId)
   }
 
