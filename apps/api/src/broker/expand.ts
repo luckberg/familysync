@@ -35,7 +35,7 @@ import ICAL from 'ical.js'
  *   The DB calendarId is also present for reference but NOT used as the Schedule-X calendarId.
  */
 export interface CalendarOccurrence {
-  /** `${uid}::${startIso}` — stable unique identity for this occurrence */
+  /** `ev-<sanitized-uid>-<epochMs>` — Schedule-X-safe stable id (see makeOccurrenceId) */
   id: string
   uid: string
   calendarId: number
@@ -70,6 +70,27 @@ export interface OccurrenceMeta {
   /** Hex color: pre-computed by the route (users.color or shared-family constant) */
   color: string
   isShared: boolean
+}
+
+/**
+ * Build a Schedule-X-safe occurrence id.
+ *
+ * Schedule-X validates event ids against `document.querySelector` — the id must be a valid
+ * CSS identifier (letters, digits, '-', '_'), must NOT contain ':', '[', ']', '+', and must
+ * NOT start with a digit. The old `${uid}::${iso}` format violated this (the ISO timestamp
+ * carries ':' and the '[IANA/Zone]' bracket), so eventsService.set() threw and blanked the
+ * calendar.
+ *
+ * Format: `ev-<sanitized-uid>-<epochMs>`
+ *   - 'ev-' prefix guarantees a non-digit first character.
+ *   - uid is sanitized (any non [A-Za-z0-9_-] char → '_') since iCal UIDs may contain '@', '.'.
+ *   - epochMs (occurrence start instant) disambiguates recurring occurrences and is stable
+ *     across refetches/windows, so Schedule-X dedup and the popover id lookup keep matching.
+ */
+function makeOccurrenceId(uid: string, start: ICAL.Time): string {
+  const safeUid = uid.replace(/[^A-Za-z0-9_-]/g, '_')
+  const epochMs = start.toJSDate().getTime()
+  return `ev-${safeUid}-${epochMs}`
 }
 
 /**
@@ -190,7 +211,7 @@ export function expandOccurrences(
       const start = serializeTime(dtstart, allDay)
       const end = serializeTime(dtend, allDay)
       occurrences.push({
-        id: `${uid}::${start}`,
+        id: makeOccurrenceId(uid, dtstart),
         uid,
         calendarId,
         calendarName,
@@ -226,7 +247,7 @@ export function expandOccurrences(
     const end = serializeTime(occEnd, allDay)
 
     occurrences.push({
-      id: `${uid}::${start}`,
+      id: makeOccurrenceId(uid, next),
       uid,
       calendarId,
       calendarName,
