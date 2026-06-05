@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 03-04-PLAN.md
-last_updated: "2026-06-05T22:22:47.716Z"
+stopped_at: Completed 03-05-PLAN.md
+last_updated: "2026-06-05T22:32:25.900Z"
 last_activity: 2026-06-05
 progress:
   total_phases: 6
   completed_phases: 2
   total_plans: 17
-  completed_plans: 14
+  completed_plans: 15
   percent: 33
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-06-03)
 ## Current Position
 
 Phase: 03 (event-write-back-pwa-install) — EXECUTING
-Plan: 6 of 8
+Plan: 7 of 8
 Status: Ready to execute
 Last activity: 2026-06-05
 
@@ -57,6 +57,7 @@ Progress: [███████░░░] 65%
 | Phase 03 P03-03 | 7 | 3 tasks | 2 files |
 | Phase 03 P03-07 | 5 | 2 tasks | 7 files |
 | Phase 03 P03-04 | 15 | 2 tasks | 3 files |
+| Phase 03 P03-05 | 6 | 3 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -81,6 +82,9 @@ Recent decisions affecting current work:
 - [Phase ?]: D-03-07-layout: InstallPrompt desktop layout wraps CalendarContent in flex-column div so banner appears above calendar grid
 - [Phase ?]: D-03-04-hoisting: vi.hoisted() required for vi.mock() factory variables when test file has static import of module under test (TDZ issue)
 - [Phase ?]: D-03-04-where: Drizzle types disallow chained .where().where(); use and() in single .where() call
+- [Phase ?]: D-01 calendar default: last-used URL from localStorage (eventForm.lastCalendarUrl), first writable calendar as fallback
+- [Phase ?]: D-02 calendar picker: hidden when writableCalendars.length === 1, shown when >1 — authoritative from GET /api/events/writable-calendars
+- [Phase ?]: T-03-15 XSS: EventForm renders all values as plain-text JSX children; no dangerouslySetInnerHTML in code
 
 ### Pending Todos
 
@@ -109,6 +113,6 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-05T22:22:47.710Z
-Stopped at: Completed 03-04-PLAN.md
+Last session: 2026-06-05T22:32:25.896Z
+Stopped at: Completed 03-05-PLAN.md
 Resume file: None
