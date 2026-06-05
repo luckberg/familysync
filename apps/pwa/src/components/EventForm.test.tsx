@@ -23,9 +23,21 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 // ── Module mocks ──────────────────────────────────────────────────────────────
+// vi.hoisted() is required for variables used inside vi.mock() factory functions
+// to avoid TDZ (temporal dead zone) issues — decision D-03-04-hoisting.
 
-// Mock the calendarStore
-const mockSetEventForm = vi.fn()
+const {
+  mockSetEventForm,
+  mockCreateEvent,
+  mockUpdateEvent,
+  mockFetchWritableCalendars,
+} = vi.hoisted(() => ({
+  mockSetEventForm: vi.fn(),
+  mockCreateEvent: vi.fn().mockResolvedValue({ uid: 'new-uid-123' }),
+  mockUpdateEvent: vi.fn().mockResolvedValue({ uid: 'edit-uid-456' }),
+  mockFetchWritableCalendars: vi.fn(),
+}))
+
 let mockEventFormOpen = true
 let mockEventFormMode: 'create' | 'edit' = 'create'
 let mockEventFormUid: string | null = null
@@ -38,11 +50,6 @@ vi.mock('../store/calendarStore.js', () => ({
     setEventForm: mockSetEventForm,
   })),
 }))
-
-// Mock write client calls
-const mockCreateEvent = vi.fn().mockResolvedValue({ uid: 'new-uid-123' })
-const mockUpdateEvent = vi.fn().mockResolvedValue({ uid: 'edit-uid-456' })
-const mockFetchWritableCalendars = vi.fn()
 
 vi.mock('../api/client.js', () => ({
   createEvent: mockCreateEvent,
