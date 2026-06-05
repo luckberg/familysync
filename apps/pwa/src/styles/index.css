@@ -1,0 +1,29 @@
+/**
+ * FamilySync global styles entry point.
+ *
+ * Import order matters — tokens.css must be imported AFTER
+ * @schedule-x/theme-default/dist/index.css (handled in main.tsx)
+ * so the --sx-color-* overrides win the cascade.
+ */
+
+@import './tokens.css';
+
+/* ── Minimal Global Reset ─────────────────────────────────────────────────── */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-family-base);
+  font-size: var(--text-body-size);
+  font-weight: var(--text-body-weight);
+  line-height: var(--text-body-line-height);
+  color: var(--color-text-primary);
+  background-color: var(--color-surface);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
