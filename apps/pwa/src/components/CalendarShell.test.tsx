@@ -152,9 +152,10 @@ describe('CalendarShell — CAL-03 render smoke', () => {
     expect(() => renderWithClient(<CalendarShell />)).not.toThrow()
   })
 
-  it('mounts the ScheduleXCalendar with a non-null calendarApp', () => {
+  it('mounts the ScheduleXCalendar with a non-null calendarApp after data loads', async () => {
     renderWithClient(<CalendarShell />)
-    const calEl = screen.getByTestId('schedule-x-calendar')
+    // CalendarShell shows SkeletonCalendar during loading; wait for data to resolve
+    const calEl = await screen.findByTestId('schedule-x-calendar')
     expect(calEl).toBeDefined()
     expect(calEl.getAttribute('data-has-app')).toBe('true')
   })

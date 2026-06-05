@@ -95,43 +95,5 @@ export async function fetchEvents(
   return res.json() as Promise<OccurrencesResponse>
 }
 
-// ── Legacy types + function for EventProof (Phase 1 broker-proof component) ──
-// EventProof.tsx uses these; the component is removed in Plan 05.
-// Kept here to prevent build breakage until then.
-
-/**
- * @deprecated Phase 1 raw cache shape — use CalendarOccurrence for Phase 2.
- * EventProof uses this type; it is removed in Plan 05.
- */
-export interface CalendarEvent {
-  id: number
-  calendarId: number
-  uid: string
-  etag: string | null
-  rawVevent: string
-  dtstartUtc: string | null
-  dtstartDate: string | null
-  allDay: boolean
-  updatedAt: string | null
-}
-
-/**
- * @deprecated Phase 1 raw response shape — use OccurrencesResponse for Phase 2.
- */
-export interface EventsResponse {
-  events: CalendarEvent[]
-}
-
-/**
- * @deprecated Phase 1 broker-proof fetch — unwindowed, returns raw cache rows.
- * Used only by EventProof.tsx; removed in Plan 05.
- */
-export async function fetchEventsLegacy(): Promise<EventsResponse> {
-  const res = await fetch('/api/events', {
-    credentials: 'include',
-  })
-  if (!res.ok) {
-    throw new Error(`GET /api/events failed: ${res.status}`)
-  }
-  return res.json() as Promise<EventsResponse>
-}
+// Phase 1 legacy types (CalendarEvent, EventsResponse, fetchEventsLegacy) removed in Plan 05
+// when the Phase 1 broker-proof component was retired.
