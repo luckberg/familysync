@@ -1,16 +1,21 @@
 /**
- * RED test stubs for GET /api/events — Wave 0 state.
+ * Tests for GET /api/events — windowed endpoint (Plan 02 GREEN state).
  *
- * These tests encode the contract for the evolved windowed /api/events route.
- * They reference the current events route which does not yet support windowed queries,
- * color joins, or the isShared flag — all tests are expected to fail (RED) until Plan 02.
- *
- * Contracts locked here:
+ * Contracts:
  *  1. Missing/malformed start or end params → 400 (input validation guard)
- *  2. Valid window returns occurrences each with a color field and isShared flag
+ *  2. Window wider than 90 days → 400 (DoS cap)
+ *  3. Valid window returns { occurrences: [] } each with color + isShared fields when DB is empty
  */
 
 import { describe, it, expect, vi } from 'vitest'
+
+// Mock @hono/oidc-auth so tests do not need a live Authelia instance.
+// The mock makes oidcAuthMiddleware a no-op passthrough.
+vi.mock('@hono/oidc-auth', () => ({
+  oidcAuthMiddleware: () => async (_c: unknown, next: () => Promise<void>) => next(),
+  processOAuthCallback: () => async (c: { json: (v: unknown) => unknown }) => c.json({ ok: true }),
+  getAuth: () => null,
+}))
 
 // Mock DB to avoid real DB connections in unit tests
 vi.mock('../../src/db/client.js', () => ({
