@@ -106,6 +106,7 @@ export async function syncCalendar(
         calendarId: cal.id,
         uid,
         etag: obj.etag ?? null,
+        objectUrl: obj.url ?? null,
         rawVevent: obj.data as string,
         dtstartUtc: dtstartUtcValue,
         dtstartDate: dtstartDateValue,
@@ -115,6 +116,7 @@ export async function syncCalendar(
       .onDuplicateKeyUpdate({
         set: {
           etag: obj.etag ?? null,
+          objectUrl: obj.url ?? null,
           rawVevent: obj.data as string,
           dtstartUtc: dtstartUtcValue,
           dtstartDate: dtstartDateValue,
