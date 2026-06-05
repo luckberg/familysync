@@ -47,6 +47,7 @@ import { buildCalendarConfig, SX_FIRST_DAY_OF_WEEK } from '../lib/calendarConfig
 import { useCalendarStore } from '../store/calendarStore.js'
 import { EventDetailPopover } from './EventDetailPopover.js'
 import { EventForm } from './EventForm.js'
+import { SyncStateToast } from './SyncStateToast.js'
 import { AppNav } from './AppNav.js'
 import { ColorLegend } from './ColorLegend.js'
 import { SkeletonCalendar } from './SkeletonCalendar.js'
@@ -353,6 +354,9 @@ export function CalendarShell() {
 
         {/* EventForm modal — conditionally rendered while eventFormOpen */}
         {eventFormOpen && <EventForm />}
+
+        {/* SyncStateToast — always mounted; renders nothing when lastSyncedUid is null */}
+        <SyncStateToast />
       </div>
     )
   }
@@ -424,6 +428,9 @@ export function CalendarShell() {
 
       {/* EventForm modal — conditionally rendered while eventFormOpen */}
       {eventFormOpen && <EventForm />}
+
+      {/* SyncStateToast — always mounted; renders nothing when lastSyncedUid is null */}
+      <SyncStateToast />
     </div>
   )
 }

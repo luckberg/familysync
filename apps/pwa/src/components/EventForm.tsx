@@ -104,6 +104,7 @@ function parseDateTime(iso: string): { date: string; time: string } {
 
 export function EventForm() {
   const { eventFormOpen, eventFormMode, eventFormUid, setEventForm } = useCalendarStore()
+  const setLastSyncedUid = useCalendarStore((s) => s.setLastSyncedUid)
   const queryClient = useQueryClient()
   const titleRef = useRef<HTMLInputElement>(null)
 
@@ -190,8 +191,10 @@ export function EventForm() {
       eventFormMode === 'edit' && eventFormUid
         ? updateEvent(eventFormUid, payload)
         : createEvent(payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['events'] })
+    onSuccess: (data) => {
+      // Wire sync-toast: set the returned UID so SyncStateToast starts polling (D-05/D-09)
+      setLastSyncedUid(data.uid)
+      // Do NOT invalidate here — SyncStateToast does it on done/conflict (D-06/D-08)
       if (calendarUrl) writeLastCalendarUrl(calendarUrl)
       setEventForm(false)
     },
