@@ -82,6 +82,7 @@ eventsRouter.get('/', zValidator('query', eventsQuerySchema), async (c) => {
         isShared: calendars.isShared,
         userId: users.id,
         userColor: users.color,
+        ownerName: users.displayName,
       })
       .from(calendarEvents)
       .innerJoin(calendars, eq(calendarEvents.calendarId, calendars.id))
@@ -126,6 +127,7 @@ eventsRouter.get('/', zValidator('query', eventsQuerySchema), async (c) => {
         row.calendarId,
         row.calendarName ?? '',
         row.userId,
+        row.ownerName ?? null,
         color,
         row.isShared,
       )

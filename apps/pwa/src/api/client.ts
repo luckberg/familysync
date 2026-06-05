@@ -57,6 +57,12 @@ export interface CalendarOccurrence {
   calendarId: number    // DB calendar-row id — do NOT use for SX calendarId routing
   calendarName: string
   ownerUserId: number   // DB user id — the correct Schedule-X routing key
+  /**
+   * Display name of the calendar owner (users.displayName from the API).
+   * Null when the user has not configured a display name.
+   * Popover renders: isShared ? 'Family' : (ownerName ?? calendarName)
+   */
+  ownerName: string | null
   color: string         // hex from users.color or shared-family constant
   isShared: boolean     // true → 'shared' slot; false → String(ownerUserId) slot
   title: string

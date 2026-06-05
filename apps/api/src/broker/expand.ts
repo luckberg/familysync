@@ -45,6 +45,13 @@ export interface CalendarOccurrence {
    * Client routes Schedule-X calendarId as String(ownerUserId) for personal calendars.
    */
   ownerUserId: number
+  /**
+   * Display name of the calendar owner (users.displayName).
+   * Null when the user has not set a display name.
+   * The popover uses this to show the owner name for personal events;
+   * falls back to calendarName when null.
+   */
+  ownerName: string | null
   /** Hex color: users.color for personal calendars, '#F25C7A' for shared-family */
   color: string
   /** True when this occurrence belongs to the shared-family calendar (calendars.isShared=true) */
@@ -67,6 +74,8 @@ export interface OccurrenceMeta {
   calendarId: number
   calendarName: string
   ownerUserId: number
+  /** Display name of the calendar owner; null when users.displayName is not set */
+  ownerName: string | null
   /** Hex color: pre-computed by the route (users.color or shared-family constant) */
   color: string
   isShared: boolean
@@ -162,6 +171,7 @@ export function expandOccurrences(
   calendarId: number,
   calendarName: string,
   ownerUserId: number,
+  ownerName: string | null,
   color: string,
   isShared: boolean,
 ): CalendarOccurrence[] {
@@ -229,6 +239,7 @@ export function expandOccurrences(
         calendarId,
         calendarName,
         ownerUserId,
+        ownerName,
         color,
         isShared,
         title: event.summary ?? '',
@@ -274,6 +285,7 @@ export function expandOccurrences(
       calendarId,
       calendarName,
       ownerUserId,
+      ownerName,
       color,
       isShared,
       title: event.summary ?? '',

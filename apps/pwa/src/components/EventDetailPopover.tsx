@@ -369,8 +369,12 @@ export function EventDetailPopover(props: ScheduleXEventModalProps = {}) {
             }}
             aria-hidden="true"
           />
-          {/* Plain text — XSS guard */}
-          {occurrence.calendarName}
+          {/* Plain text — XSS guard (T-02e-01).
+              Show 'Family' for shared-calendar events; owner display name for personal
+              events; fall back to calendarName when ownerName is null. */}
+          {occurrence.isShared
+            ? 'Family'
+            : (occurrence.ownerName ?? occurrence.calendarName)}
         </div>
 
         {/* Phase 3 footer action area — Phase 3 adds edit/delete actions here (D-08) */}
