@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 03-02-PLAN.md
-last_updated: "2026-06-05T21:50:11.190Z"
+stopped_at: Completed 03-03-PLAN.md
+last_updated: "2026-06-05T21:59:40.013Z"
 last_activity: 2026-06-05
 progress:
   total_phases: 6
   completed_phases: 2
   total_plans: 17
-  completed_plans: 11
+  completed_plans: 12
   percent: 33
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-06-03)
 ## Current Position
 
 Phase: 03 (event-write-back-pwa-install) — EXECUTING
-Plan: 3 of 8
+Plan: 4 of 8
 Status: Ready to execute
 Last activity: 2026-06-05
 
@@ -54,6 +54,7 @@ Progress: [███████░░░] 65%
 *Updated after each plan completion*
 | Phase 03 P01 | 45 | 5 tasks | 8 files |
 | Phase 03 P03-02 | 4 | 2 tasks | 2 files |
+| Phase 03 P03-03 | 7 | 3 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -71,6 +72,9 @@ Recent decisions affecting current work:
 - Recurring events: Create + display only in v1 (CALDAV:expand on server side). Single-occurrence edit deferred to v1.x.
 - [Phase ?]: D-Task5-DDL: drizzle-kit push unsafe on MariaDB 11 (mysql dialect misreads metadata, schedules truncate). Additive DDL hand-applied; adopt drizzle-kit generate+migrate before next schema change.
 - [Phase ?]: D-02-RRULE: use ICAL.Recur.fromString + ICAL.Property for RRULE serialization — addPropertyWithValue produces char-split output for RECUR types
+- [Phase ?]: resolveUserId helper uses any type to avoid Hono context generic complexity — internal helper only
+- [Phase ?]: Write endpoints enqueue-only (calendarOutbox) with 202 optimistic-accept; no Fastmail call in routes (D-12/D-05)
+- [Phase ?]: GET /writable-calendars is authoritative D-03 writable-set endpoint: WHERE userId=currentUser.id OR isShared=1
 
 ### Pending Todos
 
@@ -99,6 +103,6 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-05T21:50:11.159Z
-Stopped at: Completed 03-02-PLAN.md
+Last session: 2026-06-05T21:59:40.006Z
+Stopped at: Completed 03-03-PLAN.md
 Resume file: None
