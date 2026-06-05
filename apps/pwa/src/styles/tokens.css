@@ -114,10 +114,13 @@
   --sx-color-on-surface: var(--color-text-primary);
   --sx-color-on-surface-variant: var(--color-text-secondary);
   --sx-color-outline: var(--color-border);
-  --sx-color-neutral: var(--color-surface-dim);
-  --sx-color-neutral-variant: var(--color-border-subtle);
+  --sx-color-neutral: var(--color-text-secondary);
+  --sx-color-neutral-variant: var(--color-border);
 
   --sx-font-family: var(--font-family-base);
+
+  /* Ensure internal text color (chevrons, borders) uses our primary text */
+  --sx-internal-color-text: var(--color-text-primary);
 }
 
 /* ─────────────────────────────────────────────────────────────────────────

@@ -205,7 +205,7 @@ export function CalendarShell() {
         }}
       >
         {/* Main calendar area */}
-        <div style={{ flex: 1, minHeight: 0, position: 'relative', overflow: 'hidden' }}>
+        <div style={{ flex: 1, minHeight: 0, height: '100%', position: 'relative' }}>
           {isInitialLoading ? (
             // Loading state: shimmer skeleton
             <div style={{ padding: 'var(--space-4)', flex: 1 }}>
