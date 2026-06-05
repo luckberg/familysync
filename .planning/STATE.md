@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: planning
-stopped_at: Phase 03 UI-SPEC approved
-last_updated: "2026-06-05T21:08:16.025Z"
-last_activity: 2026-06-05 -- Phase 2 completed
+status: executing
+stopped_at: Completed 03-01-PLAN.md
+last_updated: "2026-06-05T21:41:20.635Z"
+last_activity: 2026-06-05 -- Phase 03 execution started
 progress:
   total_phases: 6
   completed_phases: 2
-  total_plans: 9
-  completed_plans: 9
+  total_plans: 17
+  completed_plans: 10
   percent: 33
 ---
 
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-03)
 
 **Core value:** One color-coded family calendar (shared + personal) and shared lists from a single low-friction PWA — cross-ecosystem, no app store
-**Current focus:** Phase 03 — event-write-back + PWA install (next)
+**Current focus:** Phase 03 — event-write-back-pwa-install
 
 ## Current Position
 
-Phase: 3 (event-write-back + PWA install) — NOT STARTED
-Plan: Not started
-Status: Phase 2 (calendar-display) COMPLETE & verified (human UAT approved); Phase 3 ready to plan
-Last activity: 2026-06-05 -- Phase 2 completed
+Phase: 03 (event-write-back-pwa-install) — EXECUTING
+Plan: 2 of 8
+Status: Ready to execute
+Last activity: 2026-06-05 -- Phase 03 execution started
 
 Progress: [███░░░░░░░] 33% (2 of 6 phases complete)
 
@@ -52,6 +52,7 @@ Progress: [███░░░░░░░] 33% (2 of 6 phases complete)
 - Trend: -
 
 *Updated after each plan completion*
+| Phase 03 P01 | 45 | 5 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -67,6 +68,7 @@ Recent decisions affecting current work:
 - Identity: Use oidc_iss + oidc_sub as stable composite key. Never email.
 - Real-time transport: Prefer SSE over WebSocket (proxy-resilient through Pangolin). SSE pass-through STILL UNVERIFIED — gate before Phase 4 (D-14).
 - Recurring events: Create + display only in v1 (CALDAV:expand on server side). Single-occurrence edit deferred to v1.x.
+- [Phase ?]: D-Task5-DDL: drizzle-kit push unsafe on MariaDB 11 (mysql dialect misreads metadata, schedules truncate). Additive DDL hand-applied; adopt drizzle-kit generate+migrate before next schema change.
 
 ### Pending Todos
 
@@ -95,6 +97,6 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-05T20:40:21.988Z
-Stopped at: Phase 03 UI-SPEC approved
-Resume file: .planning/phases/03-event-write-back-pwa-install/03-UI-SPEC.md
+Last session: 2026-06-05T21:41:20.623Z
+Stopped at: Completed 03-01-PLAN.md
+Resume file: None
