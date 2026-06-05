@@ -14,7 +14,9 @@
  */
 
 import { useQuery } from '@tanstack/react-query'
-import { fetchEvents, type CalendarEvent } from '../api/client'
+// fetchEventsLegacy: Phase 1 broker-proof; replaced by windowed fetchEvents in Plan 04.
+// This component is removed in Plan 05.
+import { fetchEventsLegacy, type CalendarEvent } from '../api/client'
 import ICAL from 'ical.js'
 
 /**
@@ -57,8 +59,8 @@ function formatDate(event: CalendarEvent): string {
 
 export function EventProof() {
   const eventsQuery = useQuery({
-    queryKey: ['events'],
-    queryFn: fetchEvents,
+    queryKey: ['events-legacy'],
+    queryFn: fetchEventsLegacy,
     retry: false,
     staleTime: 5 * 60 * 1000, // 5 min — matches broker poll interval
   })

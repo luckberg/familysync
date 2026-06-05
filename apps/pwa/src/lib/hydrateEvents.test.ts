@@ -14,9 +14,9 @@
  *     This assertion locks the Plan 03 routing fix.
  */
 
+import 'temporal-polyfill/global'
 import { describe, it, expect } from 'vitest'
 
-// Not yet built — import will fail (RED state) until Plan 03 implements hydrateEvents.ts
 import { hydrateEvents } from './hydrateEvents.js'
 
 // Minimal CalendarOccurrence shape for test purposes
