@@ -289,10 +289,10 @@ describe('POST /api/events/create', () => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        summary: 'New event',
+        title: 'New event',
         allDay: false,
-        dtstart: '2026-06-15T10:00:00Z',
-        dtend: '2026-06-15T11:00:00Z',
+        start: '2026-06-15T10:00:00Z',
+        end: '2026-06-15T11:00:00Z',
         calendarUrl: 'https://caldav.fastmail.com/dav/calendars/user/test@fm.com/Default/',
       }),
     })
@@ -324,10 +324,10 @@ describe('POST /api/events/create', () => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        summary: 'Unauthorized write',
+        title: 'Unauthorized write',
         allDay: false,
-        dtstart: '2026-06-15T10:00:00Z',
-        dtend: '2026-06-15T11:00:00Z',
+        start: '2026-06-15T10:00:00Z',
+        end: '2026-06-15T11:00:00Z',
         calendarUrl: 'https://caldav.fastmail.com/dav/calendars/user/other@fm.com/Personal/',
       }),
     })
@@ -363,10 +363,10 @@ describe('PATCH /api/events/:uid/edit', () => {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        summary: 'Updated title',
+        title: 'Updated title',
         allDay: false,
-        dtstart: '2026-06-15T10:00:00Z',
-        dtend: '2026-06-15T11:00:00Z',
+        start: '2026-06-15T10:00:00Z',
+        end: '2026-06-15T11:00:00Z',
         calendarUrl: 'https://caldav.fastmail.com/dav/calendars/user/test@fm.com/Default/',
       }),
     })
