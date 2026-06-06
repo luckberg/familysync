@@ -21,6 +21,7 @@
  * Accessibility:
  *   - role="dialog", aria-modal="true", aria-label="New Event"/"Edit Event"
  *   - Focus moves to Title input on open
+ *   - Focus trap: Tab/Shift+Tab cycle focus within dialog; never reaches background (WR-07)
  *   - Escape / backdrop click closes form
  *   - All-day toggle: role="switch", aria-checked
  *   - Recurrence: <select> with labeled options
@@ -30,7 +31,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { X, Loader2 } from 'lucide-react'
-import { useCalendarStore } from '../store/calendarStore.js'
+import { useCalendarStore, todayIso } from '../store/calendarStore.js'
 import {
   createEvent,
   updateEvent,
@@ -44,13 +45,8 @@ import type { CalendarOccurrence } from '../api/client.js'
 
 const LAST_CALENDAR_KEY = 'eventForm.lastCalendarUrl'
 
-function getDefaultStartDate(): string {
-  return new Date().toISOString().slice(0, 10)
-}
-
-function getDefaultEndDate(): string {
-  return new Date().toISOString().slice(0, 10)
-}
+// IN-03: todayIso is now imported from calendarStore (single source of truth).
+// getDefaultStartDate/getDefaultEndDate collapsed to todayIso() calls at use sites.
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 
@@ -80,23 +76,32 @@ function writeLastCalendarUrl(url: string): void {
 /**
  * Parse an ISO date string (possibly with time + offset) into
  * { date: 'YYYY-MM-DD', time: 'HH:MM' }. Falls back to today/09:00 if malformed.
+ *
+ * WR-05 fix: date and time are derived from the SAME local-accessor family.
+ * NEVER mix toISOString().slice(0,10) (UTC date) with getHours() (local time).
+ * Both date and time use getFullYear/getMonth/getDate/getHours/getMinutes so
+ * the pair describes the same wall-clock consistently in the viewer's zone.
  */
 function parseDateTime(iso: string): { date: string; time: string } {
   try {
     // Strip IANA bracket suffix e.g. '[America/Toronto]'
     const clean = iso.replace(/\[[^\]]*\]$/, '')
     if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
-      // All-day date string
+      // All-day date string — use as-is (no time component)
       return { date: iso, time: '09:00' }
     }
     const d = new Date(clean)
     if (isNaN(d.getTime())) throw new Error('Invalid date')
-    const date = d.toISOString().slice(0, 10)
+    // WR-05: use ONLY local accessors so date and time are in the same zone frame.
+    // Do NOT use toISOString() here — it returns UTC, which can differ from local time.
+    const year = String(d.getFullYear())
+    const month = String(d.getMonth() + 1).padStart(2, '0')
+    const day = String(d.getDate()).padStart(2, '0')
     const hours = String(d.getHours()).padStart(2, '0')
     const mins = String(d.getMinutes()).padStart(2, '0')
-    return { date, time: `${hours}:${mins}` }
+    return { date: `${year}-${month}-${day}`, time: `${hours}:${mins}` }
   } catch {
-    return { date: getDefaultStartDate(), time: '09:00' }
+    return { date: todayIso(), time: '09:00' }
   }
 }
 
@@ -107,6 +112,7 @@ export function EventForm() {
   const setLastSyncedUid = useCalendarStore((s) => s.setLastSyncedUid)
   const queryClient = useQueryClient()
   const titleRef = useRef<HTMLInputElement>(null)
+  const dialogRef = useRef<HTMLDivElement>(null)
 
   // ── Resolve event for edit mode ─────────────────────────────────────────────
 
@@ -134,8 +140,8 @@ export function EventForm() {
 
   // ── Form state ──────────────────────────────────────────────────────────────
 
-  const initStart = occurrence ? parseDateTime(occurrence.start) : { date: getDefaultStartDate(), time: '09:00' }
-  const initEnd = occurrence ? parseDateTime(occurrence.end) : { date: getDefaultEndDate(), time: '10:00' }
+  const initStart = occurrence ? parseDateTime(occurrence.start) : { date: todayIso(), time: '09:00' }
+  const initEnd = occurrence ? parseDateTime(occurrence.end) : { date: todayIso(), time: '10:00' }
 
   const [title, setTitle] = useState(occurrence?.title ?? '')
   const [allDay, setAllDay] = useState(occurrence?.allDay ?? false)
@@ -163,22 +169,34 @@ export function EventForm() {
     }
   }, [writableCalendars]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Reset form when opening (mode may change)
+  // Reset form when opening (mode may change) or when occurrence resolves in cache.
+  // WR-03: `occurrence` (via occurrence?.uid) is in the dep array so the effect
+  // re-runs when the occurrence arrives in the TanStack cache after form open.
+  // This prevents the "blank edit form" bug when the form opens before the cache
+  // has hydrated the occurrence for the requested UID.
   useEffect(() => {
     if (eventFormOpen) {
-      const startParsed = occurrence ? parseDateTime(occurrence.start) : { date: getDefaultStartDate(), time: '09:00' }
-      const endParsed = occurrence ? parseDateTime(occurrence.end) : { date: getDefaultEndDate(), time: '10:00' }
+      const startParsed = occurrence ? parseDateTime(occurrence.start) : { date: todayIso(), time: '09:00' }
+      const endParsed = occurrence ? parseDateTime(occurrence.end) : { date: todayIso(), time: '10:00' }
       setTitle(occurrence?.title ?? '')
       setAllDay(occurrence?.allDay ?? false)
       setStartDate(startParsed.date)
       setStartTime(startParsed.time)
       setEndDate(endParsed.date)
       setEndTime(endParsed.time)
-      setRecurrence('none')
+      // WR-03 recurrence: derive from occurrence if present; default 'none' only when
+      // genuinely absent. Note: occurrence.recurrence is not in CalendarOccurrence type
+      // (the API expand contract does not expose it in v1 — D-03). We cast to any to
+      // read it if a future API version adds it, and default to 'none' when not present
+      // (WR-03 v1 comment: occurrence edits whose recurrence is not in the cache default
+      // to 'none'; this will be addressed when the occurrence/expand contract is extended).
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const derivedRecurrence = (occurrence as any)?.recurrence as RecurrencePreset | undefined
+      setRecurrence(derivedRecurrence ?? 'none')
       setLocation(occurrence?.location ?? '')
       setDescription(occurrence?.description ?? '')
     }
-  }, [eventFormOpen, eventFormMode, eventFormUid]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [eventFormOpen, eventFormMode, eventFormUid, occurrence?.uid]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Validation state ────────────────────────────────────────────────────────
 
@@ -268,6 +286,42 @@ export function EventForm() {
     document.addEventListener('keydown', onKeyDown)
     return () => document.removeEventListener('keydown', onKeyDown)
   }, [eventFormOpen]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ── Focus trap: Tab / Shift+Tab cycles within dialog (WR-07) ───────────────
+  //
+  // Queries all standard focusable elements inside the dialog on each keydown.
+  // If Tab is pressed on the last focusable element, wraps to the first.
+  // If Shift+Tab is pressed on the first focusable element, wraps to the last.
+  // No external library — implemented inline to avoid adding a dependency.
+
+  const handleDialogKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'Tab' || !dialogRef.current) return
+
+    const focusable = Array.from(
+      dialogRef.current.querySelectorAll<HTMLElement>(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+      ),
+    ).filter((el) => !el.hasAttribute('disabled') && el.getAttribute('tabindex') !== '-1')
+
+    if (focusable.length === 0) return
+
+    const first = focusable[0]
+    const last = focusable[focusable.length - 1]
+
+    if (e.shiftKey) {
+      // Shift+Tab: if on first element, wrap to last
+      if (document.activeElement === first) {
+        e.preventDefault()
+        last.focus()
+      }
+    } else {
+      // Tab: if on last element, wrap to first
+      if (document.activeElement === last) {
+        e.preventDefault()
+        first.focus()
+      }
+    }
+  }
 
   // ── Focus: move to title input on open ─────────────────────────────────────
 
@@ -376,10 +430,12 @@ export function EventForm() {
 
       {/* Dialog */}
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={label}
         tabIndex={-1}
+        onKeyDown={handleDialogKeyDown}
         style={dialogStyle}
       >
         {/* Header */}
