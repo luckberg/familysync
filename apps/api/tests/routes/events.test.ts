@@ -25,12 +25,33 @@ import {
   SAMPLE_VEVENT_RECURRING_ALLDAY,
 } from '../helpers/db.js'
 
+// ---------------------------------------------------------------------------
+// Configurable getAuth and devBypass so individual tests can control the auth
+// path without reloading the module. Uses vi.hoisted() to avoid TDZ issues
+// (D-03-04-hoisting: vi.hoisted() required when test file has static imports of
+// modules that vi.mock() references in their factory callbacks).
+// ---------------------------------------------------------------------------
+
+// getAuthImpl: default returns null (unauthenticated); CR-06 OIDC tests override it.
+const { getAuthImpl, devBypassInjectUser } = vi.hoisted(() => ({
+  getAuthImpl: { fn: null as (() => unknown) | null },
+  devBypassInjectUser: { active: true }, // true = inject dev user; false = passthrough
+}))
+
 // Mock @hono/oidc-auth so tests do not need a live Authelia instance.
 // The mock makes oidcAuthMiddleware a no-op passthrough.
+// getAuth delegates to getAuthImpl.fn so per-test overrides work at call time.
 vi.mock('@hono/oidc-auth', () => ({
   oidcAuthMiddleware: () => async (_c: unknown, next: () => Promise<void>) => next(),
   processOAuthCallback: () => async (c: { json: (v: unknown) => unknown }) => c.json({ ok: true }),
-  getAuth: () => null,
+  getAuth: () => (getAuthImpl.fn ? getAuthImpl.fn() : null),
+}))
+
+// Mock upsertUser for the OIDC path — CR-06 tests override mockUpsertUser.fn.
+const mockUpsertUserFn = vi.fn()
+vi.mock('../../src/auth/user.js', () => ({
+  upsertUser: (...args: unknown[]) => mockUpsertUserFn(...args),
+  COLOR_PALETTE: ['#4A90D9', '#E8734A', '#5BA85A', '#9B6DC5', '#E8A840', '#3AAFA9'],
 }))
 
 // ---------------------------------------------------------------------------
@@ -80,6 +101,11 @@ vi.mock('../../src/db/client.js', () => ({
 beforeEach(() => {
   mockDbRows = []
   vi.clearAllMocks()
+
+  // Reset auth stubs to safe defaults for each test
+  getAuthImpl.fn = null         // getAuth returns null (unauthenticated)
+  devBypassInjectUser.active = true  // inject dev user (most tests use dev bypass)
+  mockUpsertUserFn.mockResolvedValue({ id: 42, oidcIss: 'https://auth.example.com', oidcSub: 'sub-abc', displayName: 'OIDC User', color: '#E8734A' })
 
   // Restore select chain (vi.clearAllMocks wipes mockImplementation)
   mockWhereFn.mockImplementation(() => Promise.resolve(mockDbRows))
@@ -243,15 +269,16 @@ describe('GET /api/events', () => {
 //   - We mock '../auth/devBypass.js' to inject a fixed user into context.
 // ---------------------------------------------------------------------------
 
-// Mock devAuthBypass to inject a fixed dev user in ALL test requests.
-// This mirrors what DEV_AUTH_BYPASS=true does in the real app but without
-// requiring env-var manipulation across test isolation.
+// Mock devAuthBypass: delegates to devBypassInjectUser.active flag so CR-06 tests
+// can simulate the OIDC path by setting devBypassInjectUser.active = false.
 vi.mock('../../src/auth/devBypass.js', async (importOriginal) => {
   const original = await importOriginal<typeof import('../../src/auth/devBypass.js')>()
   return {
     ...original,
     devAuthBypass: () => async (c: { set: (k: string, v: unknown) => void }, next: () => Promise<void>) => {
-      c.set('user', { id: 1, oidcIss: 'dev', oidcSub: 'dev-user', displayName: 'Dev User', color: '#4A90D9' })
+      if (devBypassInjectUser.active) {
+        c.set('user', { id: 1, oidcIss: 'dev', oidcSub: 'dev-user', displayName: 'Dev User', color: '#4A90D9' })
+      }
       await next()
     },
   }
@@ -289,10 +316,10 @@ describe('POST /api/events/create', () => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        summary: 'New event',
+        title: 'New event',
         allDay: false,
-        dtstart: '2026-06-15T10:00:00Z',
-        dtend: '2026-06-15T11:00:00Z',
+        start: '2026-06-15T10:00:00Z',
+        end: '2026-06-15T11:00:00Z',
         calendarUrl: 'https://caldav.fastmail.com/dav/calendars/user/test@fm.com/Default/',
       }),
     })
@@ -324,10 +351,10 @@ describe('POST /api/events/create', () => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        summary: 'Unauthorized write',
+        title: 'Unauthorized write',
         allDay: false,
-        dtstart: '2026-06-15T10:00:00Z',
-        dtend: '2026-06-15T11:00:00Z',
+        start: '2026-06-15T10:00:00Z',
+        end: '2026-06-15T11:00:00Z',
         calendarUrl: 'https://caldav.fastmail.com/dav/calendars/user/other@fm.com/Personal/',
       }),
     })
@@ -363,10 +390,10 @@ describe('PATCH /api/events/:uid/edit', () => {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        summary: 'Updated title',
+        title: 'Updated title',
         allDay: false,
-        dtstart: '2026-06-15T10:00:00Z',
-        dtend: '2026-06-15T11:00:00Z',
+        start: '2026-06-15T10:00:00Z',
+        end: '2026-06-15T11:00:00Z',
         calendarUrl: 'https://caldav.fastmail.com/dav/calendars/user/test@fm.com/Default/',
       }),
     })
@@ -443,6 +470,160 @@ describe('GET /api/events/sync-status', () => {
     expect(res.status).toBe(200)
     const body = await res.json() as { uid: string; status: string }
     expect(body.status).toBe('done')
+  })
+})
+
+// ---------------------------------------------------------------------------
+// CR-01 contract tests — canonical client payload shape (title/start/end)
+//
+// The PWA sends {title, start, end, allDay, recurrence} — the exact
+// CreateEventPayload shape from apps/pwa/src/api/client.ts:119-128.
+// These tests assert the server schema accepts that shape (202), NOT 400.
+// RED before Task 1 schema rename; GREEN after.
+// ---------------------------------------------------------------------------
+describe('CR-01: canonical client payload (title/start/end) accepted by server', () => {
+  beforeEach(() => {
+    // Seed a calendar row for calendar ownership check in create
+    mockDbRows = [
+      {
+        id: 1,
+        url: 'https://caldav.fastmail.com/dav/calendars/user/test@fm.com/Default/',
+        displayName: 'Default',
+        color: '#4A90D9',
+        userId: 1,
+        isShared: false,
+      },
+    ]
+    const mockSimpleWhere = vi.fn().mockImplementation(() => Promise.resolve(mockDbRows))
+    mockFromFn.mockReturnValue({ where: mockSimpleWhere })
+    mockSelectFn.mockReturnValue({ from: mockFromFn })
+  })
+
+  it('POST /create with exact CreateEventPayload shape {title,start,end,allDay,recurrence} returns 202 not 400', async () => {
+    // This mirrors the exact payload apps/pwa/src/api/client.ts CreateEventPayload sends
+    const { app } = await import('../../src/index.js')
+    const res = await app.request('/api/events/create', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: 'Team standup',
+        allDay: false,
+        start: '2026-06-15T10:00:00Z',
+        end: '2026-06-15T10:30:00Z',
+        recurrence: 'none',
+        calendarUrl: 'https://caldav.fastmail.com/dav/calendars/user/test@fm.com/Default/',
+      }),
+    })
+    expect(res.status).toBe(202)
+    const body = await res.json() as { uid: string }
+    expect(body).toHaveProperty('uid')
+  })
+
+  it('PATCH /:uid/edit with exact CreateEventPayload shape {title,start,end,allDay,recurrence} returns 202 not 400', async () => {
+    // Seed an event row for edit lookup
+    mockDbRows = [
+      {
+        uid: 'uid-cr01@familysync',
+        etag: '"etag-cr01"',
+        objectUrl: 'https://caldav.fastmail.com/dav/calendars/user/test@fm.com/Default/uid-cr01.ics',
+        calendarId: 1,
+        calendarUrl: 'https://caldav.fastmail.com/dav/calendars/user/test@fm.com/Default/',
+        userId: 1,
+      },
+    ]
+    const mockSimpleWhere = vi.fn().mockImplementation(() => Promise.resolve(mockDbRows))
+    mockFromFn.mockReturnValue({ where: mockSimpleWhere })
+    mockSelectFn.mockReturnValue({ from: mockFromFn })
+
+    const { app } = await import('../../src/index.js')
+    const res = await app.request('/api/events/uid-cr01%40familysync/edit', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: 'Updated standup',
+        allDay: false,
+        start: '2026-06-15T10:00:00Z',
+        end: '2026-06-15T10:30:00Z',
+        recurrence: 'weekly',
+        calendarUrl: 'https://caldav.fastmail.com/dav/calendars/user/test@fm.com/Default/',
+      }),
+    })
+    expect(res.status).toBe(202)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// CR-06 contract tests — real OIDC iss/sub → users.id resolution on write handlers
+//
+// The current handler returns 401 unconditionally when c.get('user') is null,
+// even if getAuth() returns a valid OIDC session. These tests assert:
+//   - OIDC session (no dev bypass) → resolveUserId calls upsertUser → 202 (not 401)
+//   - No session at all → 401 (still unauthenticated)
+//
+// RED before Task 2 resolveUserId async rewrite; GREEN after.
+// ---------------------------------------------------------------------------
+describe('CR-06: OIDC iss/sub → users.id resolution on write handlers', () => {
+  beforeEach(() => {
+    // Disable dev bypass — simulate production OIDC path
+    devBypassInjectUser.active = false
+
+    // Seed a calendar row for the create endpoint's ownership check
+    mockDbRows = [
+      {
+        id: 1,
+        url: 'https://caldav.fastmail.com/dav/calendars/user/test@fm.com/Default/',
+        displayName: 'Default',
+        color: '#4A90D9',
+        userId: 42, // matches the upserted user id
+        isShared: false,
+      },
+    ]
+    const mockSimpleWhere = vi.fn().mockImplementation(() => Promise.resolve(mockDbRows))
+    mockFromFn.mockReturnValue({ where: mockSimpleWhere })
+    mockSelectFn.mockReturnValue({ from: mockFromFn })
+  })
+
+  it('POST /create with valid OIDC session (no dev bypass) returns 202, not 401', async () => {
+    // getAuth returns a real OIDC payload — upsertUser resolves user.id = 42
+    getAuthImpl.fn = () => ({ iss: 'https://auth.example.com', sub: 'sub-abc', email: 'user@example.com' })
+    mockUpsertUserFn.mockResolvedValue({ id: 42, oidcIss: 'https://auth.example.com', oidcSub: 'sub-abc', displayName: 'OIDC User', color: '#E8734A' })
+
+    const { app } = await import('../../src/index.js')
+    const res = await app.request('/api/events/create', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: 'OIDC event',
+        allDay: false,
+        start: '2026-06-15T10:00:00Z',
+        end: '2026-06-15T10:30:00Z',
+        recurrence: 'none',
+        calendarUrl: 'https://caldav.fastmail.com/dav/calendars/user/test@fm.com/Default/',
+      }),
+    })
+    // Handler must NOT return 401 — the OIDC session is valid and resolves a user
+    expect(res.status).toBe(202)
+    // upsertUser was called with the OIDC iss/sub
+    expect(mockUpsertUserFn).toHaveBeenCalledWith('https://auth.example.com', 'sub-abc', 'user@example.com')
+  })
+
+  it('POST /create with no session (getAuth returns null) returns 401', async () => {
+    // getAuth returns null → no session; should return 401
+    getAuthImpl.fn = () => null
+
+    const { app } = await import('../../src/index.js')
+    const res = await app.request('/api/events/create', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: 'Unauthenticated event',
+        allDay: false,
+        start: '2026-06-15T10:00:00Z',
+        end: '2026-06-15T10:30:00Z',
+        recurrence: 'none',
+      }),
+    })
+    expect(res.status).toBe(401)
   })
 })
 
