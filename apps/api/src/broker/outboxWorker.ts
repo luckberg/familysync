@@ -31,6 +31,7 @@ import { createFastmailClient } from './client.js'
 import { decryptPassword } from './crypto.js'
 import { syncCalendar } from './sync.js'
 import { createCalendarEvent, updateCalendarEvent, deleteCalendarEvent } from './write.js'
+import { buildVeventString, RRULE_PRESETS } from './vevent.js'
 import type { FastmailClient } from './client.js'
 
 // ── Constants (D-07) ────────────────────────────────────────────────────────
@@ -129,18 +130,10 @@ interface DispatchResult {
 }
 
 async function dispatchRow(row: OutboxRow): Promise<DispatchResult> {
-  // Load the authenticated client for this row's owner.
-  // In test environments loadClientForUser may fail (db mock mismatch) — fall back
-  // to createFastmailClient with empty credentials (mocked in tests to return fake client).
-  let client: FastmailClient
-  try {
-    client = await loadClientForUser(row.userId)
-  } catch {
-    // Unit-test path: db mock returns outbox rows for any select → decryptPassword throws.
-    // createFastmailClient is mocked and ignores credentials, so this still works.
-    // Production path: this branch is never taken (real Drizzle query succeeds).
-    client = await createFastmailClient('', '')
-  }
+  // CR-03: fail closed on credential errors — let loadClientForUser throw.
+  // The outer per-row catch in runOutboxDrain logs and leaves the row pending (correct transient behavior).
+  // Do NOT add an empty-credential fallback — that would silently PUT with no authentication.
+  const client = await loadClientForUser(row.userId)
 
   let response: Response
 
@@ -165,10 +158,27 @@ async function dispatchRow(row: OutboxRow): Promise<DispatchResult> {
         error: 'update operation missing payload or calendarObjectUrl',
       }
     }
+    // CR-02: parse the stored form JSON and build a real VCALENDAR string
+    let fields: Record<string, unknown>
+    try {
+      fields = JSON.parse(row.payload) as Record<string, unknown>
+    } catch {
+      return { success: false, conflict: false, hardFail: true, transient: false, error: 'payload parse failed' }
+    }
+    const { icsString } = buildVeventString({
+      uid: row.uid,
+      summary: fields.title as string,
+      allDay: fields.allDay as boolean,
+      dtstart: fields.allDay ? (fields.start as string) : new Date(fields.start as string),
+      dtend: fields.allDay ? (fields.end as string) : new Date(fields.end as string),
+      location: fields.location as string | undefined,
+      description: fields.description as string | undefined,
+      rruleString: fields.recurrence && fields.recurrence !== 'none' ? RRULE_PRESETS[fields.recurrence as string] : undefined,
+    })
     response = await updateCalendarEvent(
       client,
       row.calendarObjectUrl,
-      row.payload,
+      icsString,
       row.etag ?? null,
     )
   } else {
@@ -182,9 +192,26 @@ async function dispatchRow(row: OutboxRow): Promise<DispatchResult> {
         error: 'create operation missing payload',
       }
     }
+    // CR-02: parse the stored form JSON and build a real VCALENDAR string
+    let fields: Record<string, unknown>
+    try {
+      fields = JSON.parse(row.payload) as Record<string, unknown>
+    } catch {
+      return { success: false, conflict: false, hardFail: true, transient: false, error: 'payload parse failed' }
+    }
+    const { icsString } = buildVeventString({
+      uid: row.uid,
+      summary: fields.title as string,
+      allDay: fields.allDay as boolean,
+      dtstart: fields.allDay ? (fields.start as string) : new Date(fields.start as string),
+      dtend: fields.allDay ? (fields.end as string) : new Date(fields.end as string),
+      location: fields.location as string | undefined,
+      description: fields.description as string | undefined,
+      rruleString: fields.recurrence && fields.recurrence !== 'none' ? RRULE_PRESETS[fields.recurrence as string] : undefined,
+    })
     // Build a minimal DAVCalendar for the write wrapper (only url is needed)
     const davCalendar = { url: row.calendarUrl } as Parameters<typeof createCalendarEvent>[1]
-    response = await createCalendarEvent(client, davCalendar, row.uid, row.payload)
+    response = await createCalendarEvent(client, davCalendar, row.uid, icsString)
   }
 
   const status = response.status
@@ -329,7 +356,9 @@ export async function runOutboxDrain(): Promise<void> {
             failedCreateGroups.add(row.groupId)
           }
         } else {
-          const backoffMs = (BACKOFF_SECONDS[nextAttemptCount] ?? 1800) * 1000
+          // WR-01: use row.attemptCount (the attempt that just failed, 0-based) as the backoff index.
+          // This makes the first retry wait BACKOFF_SECONDS[0]=15s, not BACKOFF_SECONDS[1]=60s.
+          const backoffMs = (BACKOFF_SECONDS[row.attemptCount] ?? 1800) * 1000
           await db
             .update(calendarOutbox)
             .set({
