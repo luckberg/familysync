@@ -126,16 +126,12 @@ function wireMockChain() {
   mockUpdate.mockReturnValue({ set: mockUpdateSet })
   // mockFromFn differentiates by table argument:
   // - memberCredentials table → returns FAKE_CRED_ROW (so loadClientForUser succeeds by default)
-  // - anything else → returns mockPendingRows (outbox query)
+  // - anything else (calendarOutbox, calendarEvents) → returns mockWherePending
+  // Use Symbol.for('drizzle:Name') to identify the table — JSON.stringify throws on circular Drizzle
+  // table structures so it cannot be used for table identification.
   mockFromFn.mockImplementation((table: unknown) => {
-    // Drizzle table objects have a Symbol.for('drizzle:Name') property and a [Table.Symbol.Name].
-    // The safest approach: JSON.stringify often includes the table config name.
-    let isCred = false
-    try {
-      isCred = JSON.stringify(table).includes('member_credentials')
-    } catch {
-      // table not serializable — not a credential table
-    }
+    const tableName = (table as Record<symbol, string>)[Symbol.for('drizzle:Name')] ?? ''
+    const isCred = tableName === 'member_credentials'
     return {
       where: isCred
         ? vi.fn().mockResolvedValue([FAKE_CRED_ROW])
@@ -306,6 +302,16 @@ describe('runOutboxDrain — edit-as-move ordering (D-04)', () => {
 
     // Both rows in the pending list
     mockPendingRows = [deleteRow, createRow]
+
+    // The durable sibling-status check (CR-04) runs for the delete row with groupId.
+    // It queries calendarOutbox for the sibling create's status. By the time the delete
+    // is processed (create was sorted and dispatched first), we simulate the sibling as 'done'.
+    // The base mockWherePending returns mockPendingRows for all calendarOutbox selects; we
+    // override just the sibling-status call with mockImplementationOnce queued after the
+    // pending-rows select call.
+    mockWherePending
+      .mockImplementationOnce(() => Promise.resolve([deleteRow, createRow])) // pending-rows select
+      .mockImplementationOnce(() => Promise.resolve([{ status: 'done' }]))   // sibling-status select
 
     await runOutboxDrain()
 
