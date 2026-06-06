@@ -118,8 +118,8 @@ function initialCalendarRange(): { start: string; end: string } {
   }
 }
 
-/** Today as an ISO date string (YYYY-MM-DD). */
-function todayIso(): string {
+/** Today as an ISO date string (YYYY-MM-DD). Exported for use in EventForm (IN-03). */
+export function todayIso(): string {
   return new Date().toISOString().slice(0, 10)
 }
 
