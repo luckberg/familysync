@@ -32,20 +32,24 @@ const {
   mockUpdateSet,
   mockUpdate,
   mockWherePending,
+  mockWhereCalEvents,
   mockFromFn,
   mockSelectFn,
   mockDecryptPassword,
 } = vi.hoisted(() => {
   const mockUpdateSet = vi.fn().mockReturnValue({ where: vi.fn().mockResolvedValue(undefined) })
   const mockUpdate = vi.fn().mockReturnValue({ set: mockUpdateSet })
-  // mockWherePending is the terminal node of the select chain:
-  //   db.select().from(table).where(and(cond1, cond2)) — resolves to the row array
+  // mockWherePending: terminal node for calendarOutbox selects (pending-rows + sibling-status)
+  //   db.select().from(calendarOutbox).where(...) — resolves to the row array
   const mockWherePending = vi.fn().mockImplementation(() => Promise.resolve([] as unknown[]))
+  // mockWhereCalEvents: terminal node for calendarEvents selects (etag re-read for WR-02)
+  //   db.select({etag}).from(calendarEvents).where(...) — resolves to the etag array
+  const mockWhereCalEvents = vi.fn().mockImplementation(() => Promise.resolve([] as unknown[]))
   const mockFromFn = vi.fn().mockReturnValue({ where: mockWherePending })
   const mockSelectFn = vi.fn().mockReturnValue({ from: mockFromFn })
   // By default returns a dummy password so loadClientForUser succeeds
   const mockDecryptPassword = vi.fn().mockReturnValue('app-password')
-  return { mockUpdateSet, mockUpdate, mockWherePending, mockFromFn, mockSelectFn, mockDecryptPassword }
+  return { mockUpdateSet, mockUpdate, mockWherePending, mockWhereCalEvents, mockFromFn, mockSelectFn, mockDecryptPassword }
 })
 
 let mockPendingRows: unknown[] = []
@@ -124,24 +128,22 @@ const makeResponse = (status: number): Response =>
 function wireMockChain() {
   mockUpdateSet.mockReturnValue({ where: vi.fn().mockResolvedValue(undefined) })
   mockUpdate.mockReturnValue({ set: mockUpdateSet })
-  // mockFromFn differentiates by table argument:
-  // - memberCredentials table → returns FAKE_CRED_ROW (so loadClientForUser succeeds by default)
-  // - anything else → returns mockPendingRows (outbox query)
+  // mockFromFn differentiates by table argument using Symbol.for('drizzle:Name'):
+  // - memberCredentials → returns FAKE_CRED_ROW (so loadClientForUser succeeds by default)
+  // - calendarEvents → returns mockWhereCalEvents (etag re-read for WR-02)
+  // - calendarOutbox (and anything else) → returns mockWherePending (pending-rows + sibling-status)
+  // JSON.stringify throws on circular Drizzle table structures; use Symbol identity instead.
   mockFromFn.mockImplementation((table: unknown) => {
-    // Drizzle table objects have a Symbol.for('drizzle:Name') property and a [Table.Symbol.Name].
-    // The safest approach: JSON.stringify often includes the table config name.
-    let isCred = false
-    try {
-      isCred = JSON.stringify(table).includes('member_credentials')
-    } catch {
-      // table not serializable — not a credential table
+    const tableName = (table as Record<symbol, string>)[Symbol.for('drizzle:Name')] ?? ''
+    if (tableName === 'member_credentials') {
+      return { where: vi.fn().mockResolvedValue([FAKE_CRED_ROW]) }
     }
-    return {
-      where: isCred
-        ? vi.fn().mockResolvedValue([FAKE_CRED_ROW])
-        : mockWherePending,
+    if (tableName === 'calendar_events') {
+      return { where: mockWhereCalEvents }
     }
+    return { where: mockWherePending }
   })
+  mockWhereCalEvents.mockImplementation(() => Promise.resolve([]))
   mockWherePending.mockImplementation(() => Promise.resolve(mockPendingRows))
   mockSelectFn.mockReturnValue({ from: mockFromFn })
   // Default: decryptPassword succeeds
@@ -150,7 +152,7 @@ function wireMockChain() {
 
 describe('runOutboxDrain — state transitions', () => {
   beforeEach(() => {
-    vi.clearAllMocks()
+    vi.resetAllMocks()
     mockPendingRows = []
     wireMockChain()
   })
@@ -224,7 +226,7 @@ describe('runOutboxDrain — state transitions', () => {
 
 describe('runOutboxDrain — ICS building from form JSON (CR-02)', () => {
   beforeEach(() => {
-    vi.clearAllMocks()
+    vi.resetAllMocks()
     mockPendingRows = []
     wireMockChain()
   })
@@ -275,7 +277,7 @@ describe('runOutboxDrain — ICS building from form JSON (CR-02)', () => {
 
 describe('runOutboxDrain — edit-as-move ordering (D-04)', () => {
   beforeEach(() => {
-    vi.clearAllMocks()
+    vi.resetAllMocks()
     mockPendingRows = []
     wireMockChain()
   })
@@ -307,6 +309,16 @@ describe('runOutboxDrain — edit-as-move ordering (D-04)', () => {
     // Both rows in the pending list
     mockPendingRows = [deleteRow, createRow]
 
+    // The durable sibling-status check (CR-04) runs for the delete row with groupId.
+    // It queries calendarOutbox for the sibling create's status. By the time the delete
+    // is processed (create was sorted and dispatched first), we simulate the sibling as 'done'.
+    // The base mockWherePending returns mockPendingRows for all calendarOutbox selects; we
+    // override just the sibling-status call with mockImplementationOnce queued after the
+    // pending-rows select call.
+    mockWherePending
+      .mockImplementationOnce(() => Promise.resolve([deleteRow, createRow])) // pending-rows select
+      .mockImplementationOnce(() => Promise.resolve([{ status: 'done' }]))   // sibling-status select
+
     await runOutboxDrain()
 
     // CREATE must be called before DELETE
@@ -319,9 +331,190 @@ describe('runOutboxDrain — edit-as-move ordering (D-04)', () => {
   })
 })
 
+describe('runOutboxDrain — durable create-before-delete (CR-04) + concurrency guard (CR-05)', () => {
+  beforeEach(() => {
+    vi.resetAllMocks()
+    mockPendingRows = []
+    wireMockChain()
+  })
+
+  it('CR-04 cross-batch: drain 1 (sibling create still pending) leaves the delete pending and never calls deleteCalendarEvent', async () => {
+    const { deleteCalendarEvent } = await import('../../src/broker/write.js')
+    vi.mocked(deleteCalendarEvent).mockResolvedValue(makeResponse(204))
+
+    const groupId = 'edit-move-group-001'
+    const deleteRow = makeRow({
+      id: 2,
+      operation: 'delete',
+      calendarObjectUrl: 'https://caldav.fastmail.com/dav/calendars/user/test/Old/uid.ics',
+      etag: '"etag-old"',
+      payload: null,
+      groupId,
+    })
+
+    // Drain 1: only the delete row is returned as pending (the create hasn't been fetched yet)
+    // First mockWherePending call → pending-rows select (only the delete row)
+    // Second mockWherePending call → sibling-status select (create is still 'pending')
+    mockWherePending
+      .mockImplementationOnce(() => Promise.resolve([deleteRow]))
+      .mockImplementationOnce(() => Promise.resolve([{ status: 'pending' }]))
+
+    await runOutboxDrain()
+
+    // The delete must NOT have been dispatched — sibling create is not yet done
+    expect(deleteCalendarEvent).not.toHaveBeenCalled()
+
+    // The delete row's status must NOT have been updated to done or failed
+    const statusCalls = mockUpdateSet.mock.calls.filter((call) => {
+      const arg = call[0] as { status?: string }
+      return arg?.status === 'done' || arg?.status === 'failed'
+    })
+    expect(statusCalls.length).toBe(0)
+  })
+
+  it('CR-04 cross-batch: drain 2 (sibling create now done) dispatches the delete exactly once', async () => {
+    const { deleteCalendarEvent } = await import('../../src/broker/write.js')
+    vi.mocked(deleteCalendarEvent).mockResolvedValue(makeResponse(204))
+
+    const groupId = 'edit-move-group-001'
+    const deleteRow = makeRow({
+      id: 2,
+      operation: 'delete',
+      calendarObjectUrl: 'https://caldav.fastmail.com/dav/calendars/user/test/Old/uid.ics',
+      etag: '"etag-old"',
+      payload: null,
+      groupId,
+    })
+
+    // Drain 2: delete row is pending again, sibling create is now 'done'
+    mockWherePending
+      .mockImplementationOnce(() => Promise.resolve([deleteRow]))
+      .mockImplementationOnce(() => Promise.resolve([{ status: 'done' }]))
+
+    await runOutboxDrain()
+
+    expect(deleteCalendarEvent).toHaveBeenCalledTimes(1)
+  })
+
+  it('CR-04 paired-create-failed: if sibling create is failed, delete is marked failed and never dispatched (D-04 preserved)', async () => {
+    const { deleteCalendarEvent } = await import('../../src/broker/write.js')
+    vi.mocked(deleteCalendarEvent).mockResolvedValue(makeResponse(204))
+
+    const groupId = 'edit-move-group-001'
+    const deleteRow = makeRow({
+      id: 2,
+      operation: 'delete',
+      calendarObjectUrl: 'https://caldav.fastmail.com/dav/calendars/user/test/Old/uid.ics',
+      etag: '"etag-old"',
+      payload: null,
+      groupId,
+    })
+
+    // Sibling create is 'failed' — the delete must be permanently skipped
+    mockWherePending
+      .mockImplementationOnce(() => Promise.resolve([deleteRow]))
+      .mockImplementationOnce(() => Promise.resolve([{ status: 'failed' }]))
+
+    await runOutboxDrain()
+
+    // The original event must be preserved — delete must NOT be dispatched
+    expect(deleteCalendarEvent).not.toHaveBeenCalled()
+
+    // The delete row must be marked failed (permanently, not just skipped this cycle)
+    const failedCall = mockUpdateSet.mock.calls.find((call) => {
+      const arg = call[0] as { status?: string; lastError?: string }
+      return arg?.status === 'failed' && typeof arg?.lastError === 'string'
+    })
+    expect(failedCall).toBeDefined()
+    const failArg = failedCall![0] as { lastError: string }
+    expect(failArg.lastError).toMatch(/paired create/)
+  })
+
+  it('CR-05: two overlapping runOutboxDrain calls invoke createCalendarEvent exactly once', async () => {
+    const { createCalendarEvent } = await import('../../src/broker/write.js')
+    // Simulate a slow create so the second drain starts while first is still running
+    vi.mocked(createCalendarEvent).mockImplementation(
+      () => new Promise((resolve) => setTimeout(() => resolve(makeResponse(201)), 20)),
+    )
+
+    mockPendingRows = [makeRow({ id: 1 })]
+
+    // Start both drains concurrently WITHOUT awaiting the first
+    const drain1 = runOutboxDrain()
+    const drain2 = runOutboxDrain()
+    await Promise.all([drain1, drain2])
+
+    // Only one dispatch must have happened — the second drain must have been a no-op
+    expect(createCalendarEvent).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('runOutboxDrain — fresh etag re-read before PUT (WR-02)', () => {
+  beforeEach(() => {
+    // Use resetAllMocks here (not clearAllMocks) so that unconsumed mockImplementationOnce
+    // queues from prior tests do not bleed into subsequent tests via the shared mockWherePending.
+    vi.resetAllMocks()
+    mockPendingRows = []
+    wireMockChain()
+  })
+
+  it('WR-02 fresh etag: update PUT uses freshest calendarEvents.etag, not stale enqueue-time etag', async () => {
+    const { updateCalendarEvent } = await import('../../src/broker/write.js')
+    let capturedEtag: string | null = null
+    vi.mocked(updateCalendarEvent).mockImplementation(async (_client, _url, _ics, etag) => {
+      capturedEtag = etag
+      return makeResponse(204)
+    })
+
+    const updateRow = makeRow({
+      operation: 'update',
+      calendarObjectUrl: 'https://caldav.fastmail.com/dav/calendars/user/test/uid.ics',
+      etag: 'old-etag', // stale enqueue-time etag
+    })
+    mockPendingRows = [updateRow]
+
+    // Mock the calendarEvents etag lookup to return a fresher etag.
+    // In RED (no fresh-etag code yet), mockWhereCalEvents is never called, so
+    // the PUT uses row.etag = 'old-etag'. The assertion expects 'new-etag' → fails RED.
+    mockWhereCalEvents.mockResolvedValue([{ etag: 'new-etag' }])
+
+    await runOutboxDrain()
+
+    // The PUT must use the freshest etag from calendarEvents, not the stale row.etag
+    expect(capturedEtag).toBe('new-etag')
+    expect(capturedEtag).not.toBe('old-etag')
+  })
+
+  it('WR-02 etag fallback: update PUT falls back to row.etag when calendarEvents has no matching row', async () => {
+    const { updateCalendarEvent } = await import('../../src/broker/write.js')
+    let capturedEtag: string | null = null
+    vi.mocked(updateCalendarEvent).mockImplementation(async (_client, _url, _ics, etag) => {
+      capturedEtag = etag
+      return makeResponse(204)
+    })
+
+    const updateRow = makeRow({
+      operation: 'update',
+      calendarObjectUrl: 'https://caldav.fastmail.com/dav/calendars/user/test/uid.ics',
+      etag: 'fallback-etag',
+    })
+    mockPendingRows = [updateRow]
+
+    // mockWhereCalEvents is already configured to return [] by default in wireMockChain.
+    // No row for the uid → worker falls back to row.etag.
+    // In RED, mockWhereCalEvents is never called so the test passes (row.etag used directly).
+    // In GREEN, mockWhereCalEvents returns [] so the fallback is exercised.
+
+    await runOutboxDrain()
+
+    // When calendarEvents has no row for the uid, fall back to row.etag
+    expect(capturedEtag).toBe('fallback-etag')
+  })
+})
+
 describe('runOutboxDrain — fail closed on bad credentials (CR-03) + backoff index fix (WR-01)', () => {
   beforeEach(() => {
-    vi.clearAllMocks()
+    vi.resetAllMocks()
     mockPendingRows = []
     wireMockChain()
   })
