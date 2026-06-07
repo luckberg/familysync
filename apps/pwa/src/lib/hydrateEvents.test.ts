@@ -76,6 +76,23 @@ describe('hydrateEvents — RED stubs (Wave 0)', () => {
       expect(evt.end).toBeInstanceOf(Temporal.PlainDate)
     })
 
+    it('converts an all-day exclusive DTEND to an inclusive last day for Schedule-X', () => {
+      // Single-day event: iCal DTSTART:24 / DTEND:25 (exclusive). Schedule-X end is
+      // inclusive, so a 1-day event must have start === end (renders on one day only).
+      const single = hydrateEvents([
+        makeOccurrence({ allDay: true, start: '2026-06-24', end: '2026-06-25' }),
+      ])[0]
+      expect((single.start as Temporal.PlainDate).toString()).toBe('2026-06-24')
+      expect((single.end as Temporal.PlainDate).toString()).toBe('2026-06-24')
+
+      // Two-day event: DTSTART:26 / DTEND:28 (exclusive) → inclusive last day = 27.
+      const multi = hydrateEvents([
+        makeOccurrence({ allDay: true, start: '2026-06-26', end: '2026-06-28' }),
+      ])[0]
+      expect((multi.start as Temporal.PlainDate).toString()).toBe('2026-06-26')
+      expect((multi.end as Temporal.PlainDate).toString()).toBe('2026-06-27')
+    })
+
     it('converts timed occurrence (allDay:false) to Temporal.ZonedDateTime for start and end', () => {
       const occurrences = [
         makeOccurrence({
