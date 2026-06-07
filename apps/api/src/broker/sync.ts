@@ -18,7 +18,7 @@
 import type { DAVCalendar } from 'tsdav'
 import type { FastmailClient } from './client.js'
 import ICAL from 'ical.js'
-import { and, eq } from 'drizzle-orm'
+import { and, eq, notInArray } from 'drizzle-orm'
 import { db } from '../db/client.js'
 import { calendars, calendarEvents } from '../db/schema.js'
 
@@ -73,6 +73,9 @@ export async function syncCalendar(
   const objects = await client.fetchCalendarObjects({ calendar: davCal })
 
   // 4. Parse each VCALENDAR/VEVENT and upsert into calendar_events.
+  //    Track every uid we see on the server so step 5 can prune cache rows that
+  //    no longer exist on Fastmail (deletes — local or external).
+  const seenUids: string[] = []
   for (const obj of objects) {
     if (!obj.data) continue
 
@@ -92,6 +95,7 @@ export async function syncCalendar(
     const dtstart = vevent.getFirstPropertyValue('dtstart') as ICAL.Time | null
     const uid = vevent.getFirstPropertyValue('uid') as string | null
     if (!uid) continue
+    seenUids.push(uid)
 
     // D-13 / Pitfall #3: isDate=true → DATE column; isDate=false → TIMESTAMP column
     const allDay: boolean = dtstart?.isDate ?? false
@@ -132,5 +136,20 @@ export async function syncCalendar(
           updatedAt: new Date(),
         },
       })
+  }
+
+  // 5. Prune deletes: remove cached events for THIS calendar whose uid is no
+  //    longer present on the server. Without this, a deleted event (local delete
+  //    via the outbox, or an external delete in another client) lingers in
+  //    calendar_events forever — GET /api/events keeps returning it and the UI
+  //    shows a ghost event that "won't delete". Scoped to cal.id so it never
+  //    touches another calendar or the other household member's rows (BUG B).
+  //    When the server returns zero events, prune the whole calendar's cache.
+  if (seenUids.length > 0) {
+    await db
+      .delete(calendarEvents)
+      .where(and(eq(calendarEvents.calendarId, cal.id), notInArray(calendarEvents.uid, seenUids)))
+  } else {
+    await db.delete(calendarEvents).where(eq(calendarEvents.calendarId, cal.id))
   }
 }

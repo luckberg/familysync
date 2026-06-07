@@ -26,12 +26,16 @@ const mockLimit = vi.fn().mockResolvedValue([{ id: 42 }])
 const mockWhere = vi.fn().mockReturnValue({ limit: mockLimit })
 const mockFrom = vi.fn().mockReturnValue({ where: mockWhere })
 const mockSelect = vi.fn().mockReturnValue({ from: mockFrom })
+// Prune chain: db.delete(calendarEvents).where(...)
+const mockDeleteWhere = vi.fn().mockResolvedValue([])
+const mockDelete = vi.fn().mockReturnValue({ where: mockDeleteWhere })
 
 // Mock the db singleton at module level (Vitest hoisting)
 vi.mock('../../src/db/client.js', () => ({
   db: {
     insert: mockInsert,
     select: mockSelect,
+    delete: mockDelete,
   },
 }))
 
@@ -46,6 +50,8 @@ describe('syncCalendar', () => {
     mockWhere.mockReturnValue({ limit: mockLimit })
     mockFrom.mockReturnValue({ where: mockWhere })
     mockSelect.mockReturnValue({ from: mockFrom })
+    mockDeleteWhere.mockResolvedValue([])
+    mockDelete.mockReturnValue({ where: mockDeleteWhere })
   })
 
   it('stores all-day events with dtstart_date (DATE) and dtstart_utc=NULL', async () => {
@@ -312,5 +318,51 @@ describe('syncCalendar', () => {
     const calValuesArg = mockValues.mock.calls[0][0]
     expect(calValuesArg.ctag).toBe('new-ctag-123')
     expect(calValuesArg.syncToken).toBe('sync-token-abc')
+  })
+
+  // Regression: deletes must be reconciled out of the cache. Before this fix,
+  // syncCalendar only upserted present events, so a deleted event lingered in
+  // calendar_events forever and the UI showed a ghost that "wouldn't delete".
+  it('prunes cached events whose uid is absent from the server (delete reconciliation)', async () => {
+    const { syncCalendar } = await import('../../src/broker/sync.js')
+
+    // Server returns ONE timed event; any other cached uid for this calendar must be pruned.
+    const mockClient = {
+      fetchCalendarObjects: vi.fn().mockResolvedValue([
+        { data: SAMPLE_VEVENT_TIMED, etag: '"etag-timed"', url: '/cal/timed.ics' },
+      ]),
+    }
+    const mockDavCal = {
+      url: 'https://caldav.fastmail.com/dav/calendars/user/test@fm.com/Default/',
+      displayName: 'Test Calendar',
+      ctag: 'ctag-v2',
+      syncToken: null,
+    }
+
+    await syncCalendar(mockClient as never, mockDavCal as never, 1)
+
+    // A prune DELETE must run, scoped by calendarId AND excluding the seen uid(s).
+    expect(mockDelete).toHaveBeenCalledTimes(1)
+    expect(mockDeleteWhere).toHaveBeenCalledTimes(1)
+  })
+
+  it('prunes the entire calendar cache when the server returns zero events', async () => {
+    const { syncCalendar } = await import('../../src/broker/sync.js')
+
+    const mockClient = {
+      fetchCalendarObjects: vi.fn().mockResolvedValue([]),
+    }
+    const mockDavCal = {
+      url: 'https://caldav.fastmail.com/dav/calendars/user/test@fm.com/Default/',
+      displayName: 'Test Calendar',
+      ctag: 'ctag-empty',
+      syncToken: null,
+    }
+
+    await syncCalendar(mockClient as never, mockDavCal as never, 1)
+
+    // Empty server result → prune-all DELETE (scoped to this calendar id only).
+    expect(mockDelete).toHaveBeenCalledTimes(1)
+    expect(mockDeleteWhere).toHaveBeenCalledTimes(1)
   })
 })

@@ -410,12 +410,17 @@ export async function runOutboxDrain(): Promise<void> {
             failedCreateGroups.add(row.groupId)
           }
         } else if (result.success) {
-          // Success — mark done, trigger targeted re-sync to refresh the cache (D-06)
+          // Success — refresh the local cache BEFORE marking done. The PWA's
+          // SyncStateToast polls sync-status and invalidates ['events'] the
+          // instant it sees status='done'; if we marked done first, that refetch
+          // raced the re-sync and returned stale cache (deleted event still
+          // present, edit not yet applied) — forcing a manual refresh. Re-syncing
+          // first means 'done' guarantees the cache already reflects the write.
+          await triggerTargetedResync(row.calendarUrl, row.userId)
           await db
             .update(calendarOutbox)
             .set({ status: 'done' })
             .where(eq(calendarOutbox.id, row.id))
-          await triggerTargetedResync(row.calendarUrl, row.userId)
         } else if (result.hardFail) {
           // Hard fail — mark failed immediately, no retry (D-07)
           await db
