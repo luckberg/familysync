@@ -8,7 +8,7 @@
  * Source: RESEARCH.md § "User upsert with color assignment"
  */
 
-import { and, eq, sql } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { db } from '../db/client.js'
 import { users } from '../db/schema.js'
 
@@ -101,13 +101,18 @@ export async function upsertUser(
     return existing[0]
   }
 
-  // 2. Count existing users to determine round-robin color slot
-  const countResult = await db
-    .select({ count: sql<number>`COUNT(*)` })
-    .from(users)
-
-  const count = Number(countResult[0]?.count ?? 0)
-  const color = COLOR_PALETTE[count % COLOR_PALETTE.length]
+  // 2. Assign the first palette color NOT already in use by another member.
+  //    A plain COUNT(*) % palette collides under deletions: a deleted user
+  //    shifts the count so the next insert reuses an in-use slot (observed in
+  //    Gate 2 — two members both got #E8734A). Selecting the first unused color
+  //    guarantees distinct, stable colors for up to COLOR_PALETTE.length members
+  //    (AUTH-03). Falls back to round-robin by count only once the palette is
+  //    exhausted (more members than colors).
+  const usedRows = await db.select({ color: users.color }).from(users)
+  const usedColors = new Set(usedRows.map((r) => r.color))
+  const color =
+    COLOR_PALETTE.find((c) => !usedColors.has(c)) ??
+    COLOR_PALETTE[usedColors.size % COLOR_PALETTE.length]
 
   // 3. Insert new user row
   // mysql2 has no RETURNING clause — use $returningId() then re-select
