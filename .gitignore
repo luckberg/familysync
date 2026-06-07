@@ -35,3 +35,10 @@ pnpm-debug.log*
 # Test coverage
 coverage/
 .nyc_output/
+
+# Playwright CLI artifacts + ad-hoc screenshots (local verification only)
+.playwright-cli/
+gate2-*.png
+
+# Operator-only credential seed (run out-of-band; never tracked)
+apps/api/scripts/seed-credential.mjs
