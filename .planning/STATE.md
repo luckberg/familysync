@@ -7,11 +7,11 @@ stopped_at: "Phase 03 (event-write-back-pwa-install) COMPLETE — Gate 2 verifie
 last_updated: "2026-06-07T23:30:00.000Z"
 last_activity: 2026-06-07
 progress:
-  total_phases: 5
+  total_phases: 6
   completed_phases: 3
   total_plans: 21
   completed_plans: 21
-  percent: 60
+  percent: 50
 ---
 
 # Project State
@@ -30,7 +30,7 @@ Plan: Not started
 Status: Phase 03 complete — ready to plan Phase 04
 Last activity: 2026-06-07
 
-Progress: [██████░░░░] 60% (3 of 5 phases)
+Progress: [█████░░░░░] 50% (3 of 6 phases)
 
 ## Performance Metrics
 
@@ -86,6 +86,10 @@ Recent decisions affecting current work:
 - [Phase ?]: D-01 calendar default: last-used URL from localStorage (eventForm.lastCalendarUrl), first writable calendar as fallback
 - [Phase ?]: D-02 calendar picker: hidden when writableCalendars.length === 1, shown when >1 — authoritative from GET /api/events/writable-calendars
 - [Phase ?]: T-03-15 XSS: EventForm renders all values as plain-text JSX children; no dangerouslySetInnerHTML in code
+
+### Roadmap Evolution
+
+- Phase 6 added (2026-06-07): UX Polish — all-day visual distinction, event-form date/recurrence behavior, recurring-series edit, auth-flow smoothing. Candidate scope pulls from backlog 999.2/999.3/999.6/999.7/999.8/999.9.
 
 ### Pending Todos
 
