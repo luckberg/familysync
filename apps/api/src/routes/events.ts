@@ -31,7 +31,7 @@ import { db } from '../db/client.js'
 import { calendarEvents, calendars, users, calendarOutbox } from '../db/schema.js'
 import { expandOccurrences } from '../broker/expand.js'
 import { getAuth } from '../auth/middleware.js'
-import { upsertUser } from '../auth/user.js'
+import { upsertUser, deriveDisplayName } from '../auth/user.js'
 // Side-effect import: brings in the ContextVariableMap augmentation for c.get('user')
 import '../auth/devBypass.js'
 
@@ -66,16 +66,10 @@ async function resolveUserId(c: any): Promise<number | null> {
   const iss = (auth.iss as string | undefined) ?? ''
   const sub = auth.sub ?? ''
 
-  // Derive displayName with same preference order as me.ts (name → preferred_username
-  // → email → sub fallback). Both call sites must agree so a write-path upsert does not
-  // overwrite a correctly-derived name with a worse one.
-  const claimStr = (v: unknown): string | undefined =>
-    typeof v === 'string' && v.trim() !== '' ? v.trim() : undefined
-  const displayName =
-    claimStr(auth.name) ??
-    claimStr(auth.preferred_username) ??
-    claimStr(auth.email) ??
-    `Member ${String(sub).slice(0, 8)}`
+  // Derive displayName via the shared helper (name → preferred_username → email
+  // → sub fallback) so the write-path upsert agrees with me.ts and never
+  // overwrites a correctly-derived name with a worse one.
+  const displayName = deriveDisplayName(auth, sub)
 
   const user = await upsertUser(iss, sub, displayName)
   return user?.id ?? null
