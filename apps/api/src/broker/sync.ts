@@ -18,7 +18,7 @@
 import type { DAVCalendar } from 'tsdav'
 import type { FastmailClient } from './client.js'
 import ICAL from 'ical.js'
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { db } from '../db/client.js'
 import { calendars, calendarEvents } from '../db/schema.js'
 
@@ -56,10 +56,17 @@ export async function syncCalendar(
     })
 
   // 2. Select the calendar row to get its DB id (insertId is unreliable on ON DUPLICATE KEY UPDATE).
-  const [cal] = await db.select().from(calendars).where(eq(calendars.url, davCal.url)).limit(1)
+  //    BUG B: scope by (userId, url) — the same collection URL exists for both members
+  //    (shared Fastmail account, D-16). A url-only lookup returned the OTHER member's
+  //    row (lowest id), so events were cached under the wrong calendarId.
+  const [cal] = await db
+    .select()
+    .from(calendars)
+    .where(and(eq(calendars.userId, userId), eq(calendars.url, davCal.url)))
+    .limit(1)
   if (!cal) {
     // Should never happen — we just upserted it
-    throw new Error(`syncCalendar: could not find calendar row for url=${davCal.url}`)
+    throw new Error(`syncCalendar: could not find calendar row for userId=${userId} url=${davCal.url}`)
   }
 
   // 3. Fetch all calendar objects (REPORT calendar-query).

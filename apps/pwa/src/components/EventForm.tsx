@@ -40,6 +40,7 @@ import {
   type RecurrencePreset,
 } from '../api/client.js'
 import type { CalendarOccurrence } from '../api/client.js'
+import { serializeEventDateTime } from '../lib/eventDateTime.js'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -262,11 +263,23 @@ export function EventForm() {
   const handleSubmit = () => {
     if (!validate()) return
 
+    // BUG A fix: serialize timed events to an unambiguous UTC instant here in
+    // the browser (operator's zone is known) instead of sending a naive local
+    // wall-clock string. The API container is UTC; a naive string was being read
+    // as UTC, shifting 09:00 local to 09:00Z (4h off). See lib/eventDateTime.ts.
+    const { start: serializedStart, end: serializedEnd } = serializeEventDateTime(
+      allDay,
+      startDate,
+      startTime,
+      endDate,
+      endTime,
+    )
+
     const payload: CreateEventPayload = {
       title: title.trim(),
       allDay,
-      start: allDay ? startDate : `${startDate}T${startTime}:00`,
-      end: allDay ? endDate : `${endDate}T${endTime}:00`,
+      start: serializedStart,
+      end: serializedEnd,
       recurrence,
       ...(location.trim() ? { location: location.trim() } : {}),
       ...(description.trim() ? { description: description.trim() } : {}),

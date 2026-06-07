@@ -247,6 +247,52 @@ describe('syncCalendar', () => {
     expect(eventUpdateArg.set).toHaveProperty('hasRrule', true)
   })
 
+  it('BUG B: scopes the calendar-row select to (userId, url), not url alone', async () => {
+    // Capture the predicate passed to db.select().from(calendars).where(...).limit(1).
+    const capturedWhere: unknown[] = []
+    mockWhere.mockImplementation((pred: unknown) => {
+      capturedWhere.push(pred)
+      return { limit: mockLimit }
+    })
+
+    const { syncCalendar } = await import('../../src/broker/sync.js')
+    const mockClient = { fetchCalendarObjects: vi.fn().mockResolvedValue([]) }
+    const mockDavCal = {
+      url: 'https://caldav.fastmail.com/dav/calendars/user/test@fm.com/Default/',
+      displayName: 'Test',
+      ctag: 'v1',
+      syncToken: null,
+    }
+
+    await syncCalendar(mockClient as never, mockDavCal as never, 99)
+
+    expect(capturedWhere.length).toBeGreaterThan(0)
+    const serialized = JSON.stringify(capturedWhere[0], (_k, v) =>
+      typeof v === 'object' && v !== null && 'name' in (v as Record<string, unknown>)
+        ? (v as { name?: unknown }).name
+        : v,
+    )
+    expect(serialized).toContain('user_id')
+    expect(serialized).toContain('url')
+  })
+
+  it('BUG B: calendar upsert is idempotent — onDuplicateKeyUpdate fires for the calendar row', async () => {
+    const { syncCalendar } = await import('../../src/broker/sync.js')
+    const mockClient = { fetchCalendarObjects: vi.fn().mockResolvedValue([]) }
+    const mockDavCal = {
+      url: 'https://caldav.fastmail.com/dav/calendars/user/test@fm.com/Default/',
+      displayName: 'Test',
+      ctag: 'v1',
+      syncToken: null,
+    }
+    await syncCalendar(mockClient as never, mockDavCal as never, 1)
+    // The calendar insert (call 0) must use onDuplicateKeyUpdate so the (userId,url)
+    // unique key makes re-polls update-in-place instead of inserting duplicate rows.
+    expect(mockOnDuplicateKeyUpdate).toHaveBeenCalled()
+    const calUpdateArg = mockOnDuplicateKeyUpdate.mock.calls[0][0]
+    expect(calUpdateArg.set).toHaveProperty('ctag')
+  })
+
   it('updates the calendar ctag/syncToken after a successful sync', async () => {
     const { syncCalendar } = await import('../../src/broker/sync.js')
 

@@ -16,7 +16,7 @@
  */
 
 import { schedule } from 'node-cron'
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { db } from '../db/client.js'
 import { memberCredentials, calendars } from '../db/schema.js'
 import { decryptPassword } from './crypto.js'
@@ -44,11 +44,15 @@ export async function runPoll(): Promise<void> {
       const davCalendars = await client.fetchCalendars()
 
       for (const davCal of davCalendars) {
-        // Look up the stored calendar row to get the known ctag (D-13)
+        // Look up the stored calendar row to get the known ctag (D-13).
+        // BUG B: scope by (userId, url). The two members share one Fastmail account
+        // (D-16), so the same collection URL exists for both. A url-only predicate
+        // matched the OTHER member's row → wrong ctag compared, and syncCalendar
+        // wrote events under the wrong calendar. Match on this member's row only.
         const [stored] = await db
           .select()
           .from(calendars)
-          .where(eq(calendars.url, davCal.url))
+          .where(and(eq(calendars.userId, cred.userId), eq(calendars.url, davCal.url)))
           .limit(1)
 
         // ctag/syncToken: defensive null handling (Pitfall #6)
