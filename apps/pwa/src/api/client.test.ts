@@ -309,6 +309,74 @@ describe('fetchSyncStatus', () => {
   })
 })
 
+// ── fetchMe tests ─────────────────────────────────────────────────────────────
+
+describe('fetchMe', () => {
+  beforeEach(() => {
+    vi.stubGlobal('fetch', vi.fn())
+  })
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('requests /api/me with credentials:include AND redirect:manual', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce({
+      ok: true,
+      type: 'basic',
+      status: 200,
+      json: async () => ({ user: { id: 2, displayName: 'Me', color: '#E8734A' } }),
+    } as Response)
+
+    const { fetchMe } = await import('./client.js')
+    await fetchMe()
+
+    expect(vi.mocked(fetch)).toHaveBeenCalledWith(
+      '/api/me',
+      expect.objectContaining({ credentials: 'include', redirect: 'manual' }),
+    )
+  })
+
+  it('returns the user envelope on 200', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce({
+      ok: true,
+      type: 'basic',
+      status: 200,
+      json: async () => ({ user: { id: 2, displayName: 'Me', color: '#E8734A' } }),
+    } as Response)
+
+    const { fetchMe } = await import('./client.js')
+    const result = await fetchMe()
+    expect(result).toEqual({ user: { id: 2, displayName: 'Me', color: '#E8734A' } })
+  })
+
+  it('throws on an opaqueredirect (OIDC guard 302 to Authelia) — the auth-required signal', async () => {
+    // redirect:'manual' surfaces a 302 as an opaqueredirect with status 0 and
+    // ok:false instead of following it (which would hang the fetch).
+    vi.mocked(fetch).mockResolvedValueOnce({
+      ok: false,
+      type: 'opaqueredirect',
+      status: 0,
+      json: async () => {
+        throw new Error('body not accessible on opaqueredirect')
+      },
+    } as unknown as Response)
+
+    const { fetchMe } = await import('./client.js')
+    await expect(fetchMe()).rejects.toThrow(/authentication required/i)
+  })
+
+  it('throws on a 401', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce({
+      ok: false,
+      type: 'basic',
+      status: 401,
+    } as Response)
+
+    const { fetchMe } = await import('./client.js')
+    await expect(fetchMe()).rejects.toThrow(/authentication required/i)
+  })
+})
+
 // ── Zustand store new keys tests ──────────────────────────────────────────────
 
 describe('calendarStore — eventForm keys', () => {
