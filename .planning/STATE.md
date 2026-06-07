@@ -3,40 +3,40 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 03-11-PLAN.md (gap-closure waves done; 03-08 Gate 2 human checkpoint remains)
-last_updated: "2026-06-06T00:34:09.142Z"
-last_activity: 2026-06-06 -- Phase 03 execution started
+stopped_at: "Phase 03 (event-write-back-pwa-install) COMPLETE — Gate 2 verified live (auth, iOS standalone login, full write round-trips). Ready to plan Phase 04 (Shared Lists + Live Sync), whose entry gate is the 5-min SSE-over-Pangolin smoke test (D-14)."
+last_updated: "2026-06-07T23:30:00.000Z"
+last_activity: 2026-06-07
 progress:
-  total_phases: 6
-  completed_phases: 2
+  total_phases: 5
+  completed_phases: 3
   total_plans: 21
-  completed_plans: 16
-  percent: 33
+  completed_plans: 21
+  percent: 60
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-06-03)
+See: .planning/PROJECT.md (updated 2026-06-07)
 
 **Core value:** One color-coded family calendar (shared + personal) and shared lists from a single low-friction PWA — cross-ecosystem, no app store
-**Current focus:** Phase 03 — event-write-back-pwa-install
+**Current focus:** Phase 04 — Shared Lists + Live Sync (entry gate: SSE-over-Pangolin smoke test, D-14)
 
 ## Current Position
 
-Phase: 03 (event-write-back-pwa-install) — EXECUTING
-Plan: 11 of 12 (gap-closure 03-09/10/11/12 complete; 03-08 Gate 2 live/iOS human checkpoint remains)
-Status: Gap-closure waves complete — write path now reachable end-to-end
-Last activity: 2026-06-06 -- Phase 03 gap-closure (03-09..03-12) executed and merged
+Phase: 4
+Plan: Not started
+Status: Phase 03 complete — ready to plan Phase 04
+Last activity: 2026-06-07
 
-Progress: [███████░░░] 65%
+Progress: [██████░░░░] 60% (3 of 5 phases)
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 5
+- Total plans completed: 17
 - Average duration: -
 - Total execution time: 0 hours
 
@@ -45,6 +45,7 @@ Progress: [███████░░░] 65%
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 02 | 5 | - | - |
+| 03 | 12 | - | - |
 
 **Recent Trend:**
 
@@ -120,6 +121,6 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-07 — Completed quick task 260607-l6l (write-path bug batch)
-Stopped at: Edit/delete 503 blocker RESOLVED (missing calendars join), displayName + GET-events-filter fixed. Code on gsd/v1.0-milestone; build clean, 100/100 api tests pass. NEXT: operator must rebuild (docker compose up -d --build) and browser re-test delete/edit + legend name. Remaining Gate 2 items (A2/A3 session+2nd-member-color, B iOS install, C SSE smoke) are human/device checkpoints — see HANDOFF.json.
-Resume file: .planning/HANDOFF.json (updated — 3 code bugs cleared, gate-2 human checkpoints remain)
+Last session: 2026-06-07 — Phase 03 closed (Gate 2 live-verified end to end)
+Stopped at: Phase 03 complete and transitioned. Next: plan Phase 04 (Shared Lists + Live Sync). ENTRY GATE — run the 5-min SSE-over-Pangolin smoke test (docs/deployment.md) before building live sync (D-14, issue #1034). Carried forward: B5 (Android install), backlog 999.3–999.9.
+Resume file: None
