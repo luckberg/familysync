@@ -65,9 +65,19 @@ async function resolveUserId(c: any): Promise<number | null> {
 
   const iss = (auth.iss as string | undefined) ?? ''
   const sub = auth.sub ?? ''
-  const email = typeof auth.email === 'string' ? auth.email : undefined
 
-  const user = await upsertUser(iss, sub, email)
+  // Derive displayName with same preference order as me.ts (name → preferred_username
+  // → email → sub fallback). Both call sites must agree so a write-path upsert does not
+  // overwrite a correctly-derived name with a worse one.
+  const claimStr = (v: unknown): string | undefined =>
+    typeof v === 'string' && v.trim() !== '' ? v.trim() : undefined
+  const displayName =
+    claimStr(auth.name) ??
+    claimStr(auth.preferred_username) ??
+    claimStr(auth.email) ??
+    `Member ${String(sub).slice(0, 8)}`
+
+  const user = await upsertUser(iss, sub, displayName)
   return user?.id ?? null
 }
 
@@ -116,6 +126,10 @@ const syncStatusQuerySchema = z.object({
 // Response shape: { occurrences: CalendarOccurrence[] }
 // ---------------------------------------------------------------------------
 eventsRouter.get('/', zValidator('query', eventsQuerySchema), async (c) => {
+  // Resolve the current user first — only return events for owned + shared calendars (T-03-06).
+  const currentUserId = await resolveUserId(c)
+  if (currentUserId === null) return c.json({ error: 'Unauthorized' }, 401)
+
   const { start, end } = c.req.valid('query')
 
   // --- Window span guard (T-02b-02) ---
@@ -153,31 +167,38 @@ eventsRouter.get('/', zValidator('query', eventsQuerySchema), async (c) => {
       .innerJoin(calendars, eq(calendarEvents.calendarId, calendars.id))
       .innerJoin(users, eq(calendars.userId, users.id))
       .where(
-        or(
-          // Recurring masters: may have occurrences inside the window even if dtstartUtc is old.
-          // Two sub-cases:
-          //   (a) Timed recurring masters: dtstartUtc < windowEnd
-          //   (b) All-day recurring masters: dtstartUtc is NULL (DATE-only), use dtstartDate < end
-          // A NULL dtstartUtc causes the timed comparison to be NULL/false, so (b) carries it.
-          and(
-            sql`${calendarEvents.hasRrule} = 1`,
-            or(
+        and(
+          // Ownership predicate (BUG 3 fix): restrict to calendars owned by the current user
+          // OR shared-family calendars (isShared=true). Mirrors the /writable-calendars idiom
+          // (~line 509) so both endpoints agree on the authoritative writable set (D-03).
+          or(eq(calendars.userId, currentUserId), eq(calendars.isShared, true)),
+          // Date-window pre-filter (RESEARCH.md §Open Questions 3 / Pitfall 5):
+          or(
+            // Recurring masters: may have occurrences inside the window even if dtstartUtc is old.
+            // Two sub-cases:
+            //   (a) Timed recurring masters: dtstartUtc < windowEnd
+            //   (b) All-day recurring masters: dtstartUtc is NULL (DATE-only), use dtstartDate < end
+            // A NULL dtstartUtc causes the timed comparison to be NULL/false, so (b) carries it.
+            and(
+              sql`${calendarEvents.hasRrule} = 1`,
+              or(
+                sql`${calendarEvents.dtstartUtc} < ${windowEndDate}`,
+                sql`${calendarEvents.dtstartDate} < ${end}`,
+              ),
+            ),
+            // Non-recurring timed events: dtstartUtc falls in [windowStart, windowEnd)
+            and(
+              sql`${calendarEvents.hasRrule} = 0`,
+              sql`${calendarEvents.dtstartUtc} IS NOT NULL`,
+              sql`${calendarEvents.dtstartUtc} >= ${windowStartDate}`,
               sql`${calendarEvents.dtstartUtc} < ${windowEndDate}`,
+            ),
+            // All-day events: dtstartDate falls in [start, end) — DATE comparison, no time component
+            and(
+              sql`${calendarEvents.dtstartDate} IS NOT NULL`,
+              sql`${calendarEvents.dtstartDate} >= ${start}`,
               sql`${calendarEvents.dtstartDate} < ${end}`,
             ),
-          ),
-          // Non-recurring timed events: dtstartUtc falls in [windowStart, windowEnd)
-          and(
-            sql`${calendarEvents.hasRrule} = 0`,
-            sql`${calendarEvents.dtstartUtc} IS NOT NULL`,
-            sql`${calendarEvents.dtstartUtc} >= ${windowStartDate}`,
-            sql`${calendarEvents.dtstartUtc} < ${windowEndDate}`,
-          ),
-          // All-day events: dtstartDate falls in [start, end) — DATE comparison, no time component
-          and(
-            sql`${calendarEvents.dtstartDate} IS NOT NULL`,
-            sql`${calendarEvents.dtstartDate} >= ${start}`,
-            sql`${calendarEvents.dtstartDate} < ${end}`,
           ),
         ),
       )
@@ -290,8 +311,9 @@ eventsRouter.patch('/:uid/edit', zValidator('json', eventFieldsSchema), async (c
 
   try {
     // --- Look up the event and verify ownership ---
-    // We look up calendarEvents joined to calendars via a where condition on calendarId.
-    // The calendar's userId must match the current user (or be shared).
+    // Join calendarEvents → calendars so we can read calendars.url and calendars.userId
+    // in the same query. Without the join, referencing calendars.* produces invalid SQL
+    // (Drizzle throws at toSQL() time) → 503. Mirrors the GET / join idiom at line 153.
     const [eventRow] = await db
       .select({
         uid: calendarEvents.uid,
@@ -302,6 +324,7 @@ eventsRouter.patch('/:uid/edit', zValidator('json', eventFieldsSchema), async (c
         userId: calendars.userId,
       })
       .from(calendarEvents)
+      .innerJoin(calendars, eq(calendarEvents.calendarId, calendars.id))
       .where(eq(calendarEvents.uid, uid))
 
     if (!eventRow) {
@@ -388,7 +411,9 @@ eventsRouter.delete('/:uid', async (c) => {
   const uid = c.req.param('uid')
 
   try {
-    // Look up the event
+    // Look up the event — join calendars so calendars.url / calendars.userId are accessible.
+    // Same innerJoin idiom as the GET / handler (line 153). Without this join, Drizzle
+    // throws at toSQL() time → 503.
     const [eventRow] = await db
       .select({
         uid: calendarEvents.uid,
@@ -399,6 +424,7 @@ eventsRouter.delete('/:uid', async (c) => {
         userId: calendars.userId,
       })
       .from(calendarEvents)
+      .innerJoin(calendars, eq(calendarEvents.calendarId, calendars.id))
       .where(eq(calendarEvents.uid, uid))
 
     if (!eventRow) {
