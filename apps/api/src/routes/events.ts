@@ -290,8 +290,9 @@ eventsRouter.patch('/:uid/edit', zValidator('json', eventFieldsSchema), async (c
 
   try {
     // --- Look up the event and verify ownership ---
-    // We look up calendarEvents joined to calendars via a where condition on calendarId.
-    // The calendar's userId must match the current user (or be shared).
+    // Join calendarEvents → calendars so we can read calendars.url and calendars.userId
+    // in the same query. Without the join, referencing calendars.* produces invalid SQL
+    // (Drizzle throws at toSQL() time) → 503. Mirrors the GET / join idiom at line 153.
     const [eventRow] = await db
       .select({
         uid: calendarEvents.uid,
@@ -302,6 +303,7 @@ eventsRouter.patch('/:uid/edit', zValidator('json', eventFieldsSchema), async (c
         userId: calendars.userId,
       })
       .from(calendarEvents)
+      .innerJoin(calendars, eq(calendarEvents.calendarId, calendars.id))
       .where(eq(calendarEvents.uid, uid))
 
     if (!eventRow) {
@@ -388,7 +390,9 @@ eventsRouter.delete('/:uid', async (c) => {
   const uid = c.req.param('uid')
 
   try {
-    // Look up the event
+    // Look up the event — join calendars so calendars.url / calendars.userId are accessible.
+    // Same innerJoin idiom as the GET / handler (line 153). Without this join, Drizzle
+    // throws at toSQL() time → 503.
     const [eventRow] = await db
       .select({
         uid: calendarEvents.uid,
@@ -399,6 +403,7 @@ eventsRouter.delete('/:uid', async (c) => {
         userId: calendars.userId,
       })
       .from(calendarEvents)
+      .innerJoin(calendars, eq(calendarEvents.calendarId, calendars.id))
       .where(eq(calendarEvents.uid, uid))
 
     if (!eventRow) {
