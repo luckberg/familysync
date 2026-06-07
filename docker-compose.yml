@@ -5,6 +5,7 @@ services:
       dockerfile: apps/api/Dockerfile
       target: production
     environment:
+      NODE_ENV: production
       DB_HOST: mariadb
       DB_PORT: 3306
       DB_USER: familysync
@@ -16,6 +17,11 @@ services:
       OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
       OIDC_REDIRECT_URI: ${OIDC_REDIRECT_URI:-}
       OIDC_AUTH_EXTERNAL_URL: ${OIDC_AUTH_EXTERNAL_URL:-}
+      # Constrain requested scopes — @hono/oidc-auth requests ALL of the IdP's
+      # scopes_supported when OIDC_SCOPES is empty (Authelia then rejects with
+      # invalid_scope). offline_access is required for refresh-token session
+      # persistence (D-12/AUTH-02) and must also be allowed on the Authelia client.
+      OIDC_SCOPES: ${OIDC_SCOPES:-openid profile email offline_access}
       APP_PASSWORD_ENCRYPTION_KEY: ${APP_PASSWORD_ENCRYPTION_KEY:-}
     depends_on:
       mariadb:

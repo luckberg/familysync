@@ -21,6 +21,17 @@ WORKDIR /app/apps/api
 COPY --from=builder /app /app
 CMD ["node", "--watch", "dist/index.js"]
 
+# PWA build stage — produces apps/pwa/dist (relative API paths, env-agnostic).
+# Runs in parallel with `builder` under BuildKit; output is copied into the
+# production image's ./public so the API serves the PWA on the same port (:3000).
+FROM base AS pwa-builder
+COPY pnpm-workspace.yaml pnpm-lock.yaml package.json ./
+COPY apps/api/package.json ./apps/api/
+COPY apps/pwa/package.json ./apps/pwa/
+RUN pnpm install --frozen-lockfile --filter @familysync/pwa...
+COPY apps/pwa ./apps/pwa
+RUN pnpm --filter @familysync/pwa build
+
 FROM base AS production
 COPY pnpm-workspace.yaml pnpm-lock.yaml package.json ./
 COPY apps/api/package.json ./apps/api/
@@ -28,6 +39,8 @@ COPY apps/pwa/package.json ./apps/pwa/
 RUN pnpm install --frozen-lockfile --prod --filter @familysync/api...
 COPY --from=builder /app/apps/api/dist ./apps/api/dist
 WORKDIR /app/apps/api
-# PWA static assets (apps/pwa) are built and served separately; /health works
-# without them and the catch-all static route 404s gracefully.
+# PWA static assets built from apps/pwa and served by this API from ./public
+# (single-port deployment for the Pangolin/newt tunnel). serveStatic resolves
+# ./public relative to the runtime CWD, which is this WORKDIR (/app/apps/api).
+COPY --from=pwa-builder /app/apps/pwa/dist ./public
 CMD ["node", "dist/index.js"]
