@@ -69,7 +69,7 @@ async function resolveUserId(c: any): Promise<number | null> {
   // Derive displayName via the shared helper (name → preferred_username → email
   // → sub fallback) so the write-path upsert agrees with me.ts and never
   // overwrites a correctly-derived name with a worse one.
-  const displayName = deriveDisplayName(auth, sub)
+  const displayName = deriveDisplayName(auth)
 
   const user = await upsertUser(iss, sub, displayName)
   return user?.id ?? null
