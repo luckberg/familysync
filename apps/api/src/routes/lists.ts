@@ -30,8 +30,7 @@ import { rankForAppend } from '../lib/rank.js'
 // Side-effect import: brings in the ContextVariableMap augmentation for c.get('user')
 import '../auth/devBypass.js'
 
-// Uncomment in Plan 06 when SSE endpoint exists:
-// import { publishListEvent } from '../lib/listEmitter.js'
+import { publishListEvent } from '../lib/listEmitter.js'
 
 export const listsRouter = new Hono()
 
@@ -284,8 +283,8 @@ listsRouter.post('/', zValidator('json', createListSchema), async (c) => {
       .where(eq(lists.id, listId))
       .limit(1)
 
-    // Plan 06 SSE seam:
-    // publishListEvent(listId, { type: 'list:updated', listId, payload: newList })
+    // Fan-out: notify accessible subscribers that this list was created/updated (LIST-04)
+    publishListEvent(listId, { type: 'list:updated', listId, payload: { id: listId, name: newList.name } })
 
     return c.json(
       {
@@ -376,8 +375,8 @@ listsRouter.patch('/:id', zValidator('json', patchListSchema), async (c) => {
       .where(eq(lists.id, listId))
       .limit(1)
 
-    // Plan 06 SSE seam:
-    // publishListEvent(listId, { type: 'list:updated', listId, payload: updated })
+    // Fan-out: notify accessible subscribers that this list metadata changed (LIST-04)
+    publishListEvent(listId, { type: 'list:updated', listId, payload: { id: listId, name: updated.name } })
 
     return c.json({
       id: updated.id,
@@ -422,8 +421,8 @@ listsRouter.delete('/:id', async (c) => {
 
     await db.delete(lists).where(eq(lists.id, listId))
 
-    // Plan 06 SSE seam:
-    // publishListEvent(listId, { type: 'list:deleted', listId, payload: { id: listId } })
+    // Fan-out: notify accessible subscribers that this list was deleted (LIST-04)
+    publishListEvent(listId, { type: 'list:deleted', listId, payload: { id: listId } })
 
     return c.json({ id: listId })
   } catch (err) {
@@ -488,8 +487,8 @@ listsRouter.post('/:id/items', zValidator('json', createItemSchema), async (c) =
       .where(eq(listItems.id, inserted.id))
       .limit(1)
 
-    // Plan 06 SSE seam:
-    // publishListEvent(listId, { type: 'item:added', listId, payload: newItem })
+    // Fan-out: notify accessible subscribers that an item was added (LIST-04)
+    publishListEvent(listId, { type: 'item:added', listId, payload: { id: newItem.id, listId, text: newItem.text } })
 
     return c.json(
       {
@@ -631,8 +630,8 @@ listItemsRouter.patch('/:itemId', zValidator('json', patchItemSchema), async (c)
       .where(eq(listItems.id, itemId))
       .limit(1)
 
-    // Plan 06 SSE seam:
-    // publishListEvent(item.listId, { type: 'item:updated', listId: item.listId, payload: updated })
+    // Fan-out: notify accessible subscribers that an item was updated (LIST-04)
+    publishListEvent(item.listId, { type: 'item:updated', listId: item.listId, payload: { id: updated.id, listId: updated.listId } })
 
     return c.json({
       id: updated.id,
@@ -682,8 +681,8 @@ listItemsRouter.delete('/:itemId', async (c) => {
     // Delete-wins (D-09): delete is final; no rollback path.
     await db.delete(listItems).where(eq(listItems.id, itemId))
 
-    // Plan 06 SSE seam:
-    // publishListEvent(item.listId, { type: 'item:deleted', listId: item.listId, payload: { id: itemId } })
+    // Fan-out: notify accessible subscribers that an item was deleted (LIST-04)
+    publishListEvent(item.listId, { type: 'item:deleted', listId: item.listId, payload: { id: itemId } })
 
     return c.json({ id: itemId })
   } catch (err) {

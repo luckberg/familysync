@@ -313,7 +313,7 @@ describe('useListSSE — D-11 bounded backoff', () => {
     })
 
     expect(mockInstances.length).toBe(instanceCountAfterUnmount) // no new connection post-unmount
-    expect(firstEs.closeCalled ?? (firstEs as unknown as { close: () => void; closeCalled?: boolean }).closeCalled).toBeTruthy()
+    expect((firstEs as unknown as { closeCalled?: boolean }).closeCalled).toBeTruthy()
   })
 
   it('uses withCredentials: true on EventSource (Pitfall 7 — session cookie)', async () => {
