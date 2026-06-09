@@ -56,8 +56,8 @@ created: 2026-06-09
 
 ## Wave 0 Requirements
 
-- [ ] `apps/api/src/routes/lists.test.ts` — LIST-01/02/03/04 API behavior
-- [ ] `apps/api/src/lib/listEmitter.test.ts` — scoped fan-out correctness (D-04)
+- [ ] `apps/api/tests/routes/lists.test.ts` — LIST-01/02/03/04 API behavior
+- [ ] `apps/api/tests/lib/listEmitter.test.ts` — scoped fan-out correctness (D-04)
 - [ ] `apps/pwa/src/hooks/useListSSE.test.ts` — D-11 bounded backoff with mock EventSource
 - [ ] `apps/pwa/src/routes/ListDetail.test.tsx` — optimistic update + rollback (D-07)
 

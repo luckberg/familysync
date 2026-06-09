@@ -38,8 +38,8 @@ key_files:
     - apps/pwa/src/store/listsStore.ts
     - apps/pwa/src/api/listsClient.ts (fetchLists + List/ListItem types)
     - apps/api/test/setup.ts
-    - apps/api/src/routes/lists.test.ts
-    - apps/api/src/lib/listEmitter.test.ts
+    - apps/api/tests/routes/lists.test.ts
+    - apps/api/tests/lib/listEmitter.test.ts
     - apps/pwa/src/hooks/useListSSE.test.ts
     - apps/pwa/src/routes/ListDetail.test.tsx
     - apps/api/src/db/migrations/0002_lists_schema.sql

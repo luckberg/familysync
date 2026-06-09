@@ -10,6 +10,8 @@
  * Run: pnpm --filter @familysync/api test
  */
 
+import { describe, it } from 'vitest'
+
 describe('GET /api/lists — LIST-01: returns only accessible lists', () => {
   it.todo('returns empty array when user has no lists')
   it.todo('returns lists owned by the current user')

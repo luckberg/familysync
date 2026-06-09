@@ -1020,8 +1020,8 @@ useMutation({
 
 ### Wave 0 Gaps
 
-- [ ] `apps/api/src/routes/lists.test.ts` — covers LIST-01/02/03/04 API behavior
-- [ ] `apps/api/src/lib/listEmitter.test.ts` — covers scoped fan-out correctness (D-04)
+- [ ] `apps/api/tests/routes/lists.test.ts` — covers LIST-01/02/03/04 API behavior
+- [ ] `apps/api/tests/lib/listEmitter.test.ts` — covers scoped fan-out correctness (D-04)
 - [ ] `apps/pwa/src/hooks/useListSSE.test.ts` — covers D-11 bounded backoff with mock EventSource
 - [ ] `apps/pwa/src/routes/ListDetail.test.tsx` — covers optimistic update + rollback (D-07)
 

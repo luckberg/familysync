@@ -9,6 +9,8 @@
  * Run: pnpm --filter @familysync/api test
  */
 
+import { describe, it } from 'vitest'
+
 describe('listEmitter — scoped fan-out correctness (D-04)', () => {
   it.todo('publishListEvent emits only to subscribers for the matching listId')
   it.todo('publishListEvent does NOT emit to subscribers for a different listId')
