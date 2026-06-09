@@ -4,13 +4,13 @@ milestone: v1.0
 milestone_name: milestone
 status: executing
 stopped_at: Completed 04-03-PLAN.md
-last_updated: "2026-06-09T16:47:43.764Z"
-last_activity: 2026-06-09 -- Phase 04 execution started
+last_updated: "2026-06-09T17:04:33.907Z"
+last_activity: 2026-06-09
 progress:
   total_phases: 15
   completed_phases: 3
   total_plans: 27
-  completed_plans: 24
+  completed_plans: 25
   percent: 20
 ---
 
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-06-07)
 ## Current Position
 
 Phase: 04 (shared-lists-live-sync) — EXECUTING
-Plan: 3 of 6
+Plan: 4 of 6
 Status: Ready to execute
-Last activity: 2026-06-09 -- Phase 04 execution started
+Last activity: 2026-06-09
 
-Progress: [█████░░░░░] 50% (3 of 6 phases)
+Progress: [█████████░] 93%
 
 ## Performance Metrics
 
@@ -61,6 +61,7 @@ Progress: [█████░░░░░] 50% (3 of 6 phases)
 | Phase 03 P03-05 | 6 | 3 tasks | 6 files |
 | Phase 04 P01 | 65 | 4 tasks | 17 files |
 | Phase 04 P03 | 12 | 2 tasks | 9 files |
+| Phase 04 P04 | 11 | 2 tasks | 10 files |
 
 ## Accumulated Context
 
@@ -90,6 +91,9 @@ Recent decisions affecting current work:
 - [Phase ?]: T-03-15 XSS: EventForm renders all values as plain-text JSX children; no dangerouslySetInnerHTML in code
 - [Phase ?]: Phase 4 Plan 1
 - [Phase ?]: D-04 GET scoped: two-select + Set union (owner + list_shares); ListDeleteDialog props-driven to preserve calendarStore dialog; zValidator returns 400 not 422 per existing convention
+- [Phase 04-04]: listItemsRouter separate from listsRouter, mounted at /api/list-items for PATCH/DELETE item routes per RESEARCH architecture diagram
+- [Phase 04-04]: Uncheck rank recomputed to active-bottom (generateKeyBetween(lastActiveRank, null)) in same DB write (Open Question 2 resolved)
+- [Phase 04-04]: Delete-wins no-rollback: deleteMutation has no onError handler; item removal from cache is final (D-09)
 
 ### Roadmap Evolution
 
@@ -130,6 +134,6 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-09T16:47:43.755Z
+Last session: 2026-06-09T17:04:33.874Z
 Stopped at: Completed 04-03-PLAN.md
-Resume file: .planning/phases/04-shared-lists-live-sync/04-UI-SPEC.md
+Resume file: None
