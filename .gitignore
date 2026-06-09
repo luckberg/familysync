@@ -42,3 +42,6 @@ gate2-*.png
 
 # Operator-only credential seed (run out-of-band; never tracked)
 apps/api/scripts/seed-credential.mjs
+
+# Graphify build cache (regenerable; committed artifacts live in .planning/graphs/)
+graphify-out/
