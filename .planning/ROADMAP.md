@@ -143,7 +143,7 @@ Plans:
 
 **Entry gate status (2026-06-08):** CLEARED — SSE-over-Pangolin smoke test PASSED (35 heartbeats over ~6 min, buffering off, no cut). Live sync may be built directly on SSE; polling fallback (D-12) retained as belt-and-suspenders.
 
-**Plans**: 6 plans
+**Plans**: 7 plans (6 + 1 gap-closure)
 Plans:
 **Wave 1**
 
@@ -165,6 +165,10 @@ Plans:
 **Wave 5** *(blocked on Waves 2 + 4)*
 
 - [x] 04-06-PLAN.md — Live-sync slice: scoped /api/sse/lists + fan-out triggers + useListSSE bounded-backoff hook + LiveSyncIndicator + polling fallback (LIST-04, D-04/D-10/D-11/D-12)
+
+**Wave 6** *(gap closure — blocked on Waves 2 + 4)*
+
+- [ ] 04-07-PLAN.md — Gap closure: migrate list_items.rank to COLLATE utf8mb4_bin (LIST-03 drag-to-top) + owner-only guard on PATCH isShared (T-04-08/T-04-05) — two TDD features (LIST-03)
 
 **UI hint**: yes
 
