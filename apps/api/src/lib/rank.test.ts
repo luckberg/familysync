@@ -75,4 +75,48 @@ describe('rankBetween', () => {
     expect(c < e).toBe(true)
     expect(e < b).toBe(true)
   })
+
+  /**
+   * Precision regression test — LIST-03, Pitfall 2.
+   *
+   * Repeated "zipper" inserts (always between the first two items) must produce
+   * strictly increasing, unique, non-empty rank strings across many iterations.
+   * Float-based approaches would exhaust precision around iteration 52; the
+   * fractional-indexing string approach degrades gracefully by growing string
+   * length instead.
+   */
+  it('repeated mid-point inserts produce unique strictly-increasing ranks over 100 iterations (precision — Pitfall 2)', () => {
+    const ranks: string[] = [rankBetween(null, null), rankBetween(null, null)]
+    // Set up: two items with known ranks
+    ranks[0] = rankBetween(null, null)         // 'a0'
+    ranks[1] = rankBetween(ranks[0], null)     // 'a1'
+
+    // Insert 100 times between the first item and the second item
+    // This is the worst-case "zipper" pattern — always inserting at the same gap
+    for (let i = 0; i < 100; i++) {
+      const newRank = rankBetween(ranks[0], ranks[1])
+      // Must be strictly between
+      expect(newRank > ranks[0]).toBe(true)
+      expect(newRank < ranks[1]).toBe(true)
+      // Must be a non-empty string
+      expect(newRank.length).toBeGreaterThan(0)
+      // Must be unique (not equal to any existing rank)
+      expect(ranks).not.toContain(newRank)
+      // New item goes at index 1 (after first, before old second) — shift old items
+      ranks.splice(1, 0, newRank)
+    }
+
+    // Verify the final list is fully sorted ASC
+    for (let i = 1; i < ranks.length; i++) {
+      expect(ranks[i] > ranks[i - 1]).toBe(true)
+    }
+  })
+
+  it('rank between two neighbors is strictly between them (D-13 reorder contract)', () => {
+    const prev = 'a0'
+    const next = 'a3'
+    const middle = rankBetween(prev, next)
+    expect(middle > prev).toBe(true)
+    expect(middle < next).toBe(true)
+  })
 })
