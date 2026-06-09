@@ -138,7 +138,10 @@ export interface CreateEventPayload {
   allDay: boolean
   start: string            // 'YYYY-MM-DD' for allDay; ISO 8601 for timed
   end: string              // same format as start
-  recurrence: RecurrencePreset
+  // WR-01: optional. CREATE always sends it; EDIT omits it so the API/worker preserve
+  // the event's existing RRULE (the occurrence contract does not expose recurrence, so
+  // the form cannot echo it back without silently resetting it to 'none').
+  recurrence?: RecurrencePreset
   location?: string
   description?: string
   calendarUrl?: string     // omit to use the member's default writable calendar (D-01)
