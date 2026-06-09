@@ -11,17 +11,20 @@
  * Run: pnpm --filter @familysync/api exec vitest run tests/lib/listAccess.test.ts
  */
 
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect } from 'vitest'
+import { randomUUID } from 'node:crypto'
 import { db } from '../../src/db/client.js'
 import { users, lists, listShares } from '../../src/db/schema.js'
 import { getAccessibleListIds } from '../../src/lib/listAccess.js'
 
 // Seed helpers — insert minimal rows and return their IDs.
-async function seedUser(suffix: string): Promise<number> {
+// oidc_sub uses a UUID suffix so rows never collide across test runs
+// even when the users table is not truncated between runs.
+async function seedUser(label: string): Promise<number> {
   const [result] = await db.insert(users).values({
     oidcIss: 'https://auth.test',
-    oidcSub: `sub-${suffix}`,
-    displayName: `User ${suffix}`,
+    oidcSub: `sub-${label}-${randomUUID()}`,
+    displayName: `User ${label}`,
     color: '#000000',
   }).$returningId()
   return result.id
