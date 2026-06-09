@@ -15,6 +15,13 @@
       "when": 1781020500000,
       "tag": "0001_lists_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1781029240528,
+      "tag": "0002_yielding_mattie_franklin",
+      "breakpoints": true
     }
   ]
 }
