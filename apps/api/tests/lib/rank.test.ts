@@ -2,11 +2,11 @@
  * Unit tests for rank.ts — fractional-indexing helpers (D-13).
  *
  * Pure function tests, no DB needed.
- * Run: pnpm --filter @familysync/api exec vitest run src/lib/rank.test.ts
+ * Run: pnpm --filter @familysync/api exec vitest run tests/lib/rank.test.ts
  */
 
 import { describe, it, expect } from 'vitest'
-import { rankForAppend, rankBetween } from './rank.js'
+import { rankForAppend, rankBetween } from '../../src/lib/rank.js'
 
 describe('rankForAppend', () => {
   it('returns "a0" when list is empty (no existing rank)', () => {
