@@ -139,7 +139,15 @@ function wireMockChain() {
       return { where: vi.fn().mockResolvedValue([FAKE_CRED_ROW]) }
     }
     if (tableName === 'calendar_events') {
-      return { where: mockWhereCalEvents }
+      // CR-02: the freshest-etag re-read now scopes to the writing member's calendar:
+      //   .from(calendarEvents).innerJoin(calendars, ...).where(...).limit(1)
+      // mockWhereCalEvents stays the awaited terminal (returned by .limit) so existing
+      // mockWhereCalEvents.mockResolvedValue([{ etag }]) overrides still drive the etag.
+      return {
+        innerJoin: vi.fn().mockReturnValue({
+          where: vi.fn().mockReturnValue({ limit: mockWhereCalEvents }),
+        }),
+      }
     }
     return { where: mockWherePending }
   })
