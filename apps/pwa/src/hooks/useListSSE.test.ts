@@ -10,6 +10,8 @@
  * Run: pnpm --filter @familysync/pwa test
  */
 
+import { describe, it } from 'vitest'
+
 describe('useListSSE — D-11 bounded backoff', () => {
   it.todo('starts connected when EventSource fires the open event')
   it.todo('attempts to reconnect with exponential backoff on error')

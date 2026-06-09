@@ -11,6 +11,8 @@
  *   - Grid is primary focal point; AppNav is secondary chrome
  */
 
+import { NavLink } from 'react-router'
+import { CalendarDays, List } from 'lucide-react'
 import { ColorLegend, type LegendMember } from './ColorLegend.js'
 
 interface AppNavProps {
@@ -102,8 +104,23 @@ function PhoneNav({
   )
 }
 
-/** Tablet/Desktop: 240px left sidebar — app name + color legend */
+/** Tablet/Desktop: 240px left sidebar — app name + nav links + color legend */
 function DesktopNav({ members }: { members: LegendMember[] }) {
+  const navLinkStyle = ({ isActive }: { isActive: boolean }): React.CSSProperties => ({
+    display: 'flex',
+    alignItems: 'center',
+    gap: '10px',
+    padding: 'var(--space-2) var(--space-3, 12px)',
+    borderRadius: 'var(--space-1, 4px)',
+    textDecoration: 'none',
+    fontSize: 'var(--text-body-size, 15px)',
+    fontWeight: isActive ? 600 : 400,
+    color: isActive ? 'var(--color-member-0)' : 'var(--color-text-primary)',
+    background: isActive ? 'color-mix(in srgb, var(--color-member-0) 10%, transparent)' : 'transparent',
+    minHeight: '44px',
+    transition: 'color 0.1s ease, background 0.1s ease',
+  })
+
   return (
     <nav
       style={{
@@ -131,6 +148,25 @@ function DesktopNav({ members }: { members: LegendMember[] }) {
         }}
       >
         FamilySync
+      </div>
+
+      {/* Section nav links */}
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 'var(--space-1, 4px)',
+          marginBottom: 'var(--space-6)',
+        }}
+      >
+        <NavLink to="/calendar" style={navLinkStyle} aria-label="Calendar">
+          <CalendarDays size={18} aria-hidden="true" />
+          Calendar
+        </NavLink>
+        <NavLink to="/lists" style={navLinkStyle} aria-label="Lists">
+          <List size={18} aria-hidden="true" />
+          Lists
+        </NavLink>
       </div>
 
       {/* Color legend */}

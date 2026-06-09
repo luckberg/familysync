@@ -18,6 +18,7 @@ import React from 'react'
 import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { MemoryRouter } from 'react-router'
 
 // window.matchMedia is polyfilled in src/test-setup.ts (loaded via vitest.config setupFiles)
 
@@ -128,7 +129,9 @@ function makeQueryClient() {
 function renderWithClient(ui: React.ReactElement) {
   const client = makeQueryClient()
   return render(
-    <QueryClientProvider client={client}>{ui}</QueryClientProvider>,
+    <MemoryRouter initialEntries={['/calendar']}>
+      <QueryClientProvider client={client}>{ui}</QueryClientProvider>
+    </MemoryRouter>,
   )
 }
 

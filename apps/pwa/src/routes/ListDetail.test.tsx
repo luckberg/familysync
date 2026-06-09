@@ -9,6 +9,8 @@
  * Run: pnpm --filter @familysync/pwa test
  */
 
+import { describe, it } from 'vitest'
+
 describe('ListDetail — D-07 optimistic update + rollback', () => {
   it.todo('checking an item immediately updates the UI before server responds')
   it.todo('unchecking an item immediately updates the UI before server responds')
