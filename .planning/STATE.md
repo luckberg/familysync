@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 04-06-PLAN.md
-last_updated: "2026-06-09T17:35:35.144Z"
-last_activity: 2026-06-09
+stopped_at: Completed 04-07-PLAN.md
+last_updated: "2026-06-09T18:23:42Z"
+last_activity: 2026-06-09 -- Phase 04 plan 07 complete (gap-closure: LIST-03 + T-04-08)
 progress:
   total_phases: 15
   completed_phases: 4
-  total_plans: 27
-  completed_plans: 27
-  percent: 27
+  total_plans: 28
+  completed_plans: 28
+  percent: 100
 ---
 
 # Project State
@@ -25,12 +25,12 @@ See: .planning/PROJECT.md (updated 2026-06-07)
 
 ## Current Position
 
-Phase: 04 (shared-lists-live-sync) — EXECUTING
-Plan: 6 of 6
-Status: Ready to execute
-Last activity: 2026-06-09
+Phase: 04 (shared-lists-live-sync) — COMPLETE
+Plan: 7 of 7 (all plans complete)
+Status: Phase 04 complete; ready for Phase 05
+Last activity: 2026-06-09 -- Phase 04 plan 07 complete (gap-closure: LIST-03 + T-04-08)
 
-Progress: [█████████░] 93%
+Progress: [██████████] 100%
 
 ## Performance Metrics
 
@@ -64,6 +64,7 @@ Progress: [█████████░] 93%
 | Phase 04 P04 | 11 | 2 tasks | 10 files |
 | Phase 04 P05 | 10 | 2 tasks | 4 files |
 | Phase 04 P06 | 11 | 2 tasks | 7 files |
+| Phase 04 P07 | 6 | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -97,6 +98,8 @@ Recent decisions affecting current work:
 - [Phase 04-04]: Uncheck rank recomputed to active-bottom (generateKeyBetween(lastActiveRank, null)) in same DB write (Open Question 2 resolved)
 - [Phase 04-04]: Delete-wins no-rollback: deleteMutation has no onError handler; item removal from cache is final (D-09)
 - [Phase ?]: LIST-04: SSE connection lives in ListDetail (not hoisted to Lists route); Phase 5 push will own session lifecycle
+- [Phase 04-07]: D-04-07-collation: Drizzle 0.45.x has no first-class collation option on varchar; used customType to emit varchar(255) COLLATE utf8mb4_bin for list_items.rank — keeps schema-as-code + generate+migrate workflow
+- [Phase 04-07]: D-04-07-guard: isShared owner-only guard placed after access check, before updateValues construction; mirrors DELETE handler idiom (if !access.isOwner → 403)
 
 ### Roadmap Evolution
 
@@ -137,6 +140,6 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-09T17:35:35.134Z
-Stopped at: Completed 04-06-PLAN.md
+Last session: 2026-06-09T18:23:42Z
+Stopped at: Completed 04-07-PLAN.md (Phase 04 fully complete)
 Resume file: None
