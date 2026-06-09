@@ -237,7 +237,7 @@ describe('POST /api/lists — create list (LIST-01, D-01)', () => {
     expect(body.isShared).toBe(true)
   })
 
-  it('rejects a name longer than 255 characters with 422', async () => {
+  it('rejects a name longer than 255 characters with 400 (zod validation)', async () => {
     const userId = await seedUser('post-long-name')
     currentDevUserId = userId
 
@@ -245,10 +245,11 @@ describe('POST /api/lists — create list (LIST-01, D-01)', () => {
     const res = await app.request(
       jsonRequest('POST', '/api/lists', { name: 'a'.repeat(256), isShared: true }),
     )
-    expect(res.status).toBe(422)
+    // @hono/zod-validator returns 400 on schema violations (matches events.ts convention)
+    expect(res.status).toBe(400)
   })
 
-  it('rejects an empty name with 422', async () => {
+  it('rejects an empty name with 400 (zod validation)', async () => {
     const userId = await seedUser('post-empty-name')
     currentDevUserId = userId
 
@@ -256,7 +257,7 @@ describe('POST /api/lists — create list (LIST-01, D-01)', () => {
     const res = await app.request(
       jsonRequest('POST', '/api/lists', { name: '', isShared: true }),
     )
-    expect(res.status).toBe(422)
+    expect(res.status).toBe(400)
   })
 
   it('returns 401 when no session is set', async () => {
@@ -420,7 +421,8 @@ describe('PATCH /api/lists/:id (authorized update)', () => {
 
     const app = await getApp()
     const res = await app.request(jsonRequest('PATCH', `/api/lists/${listId}`, {}))
-    expect(res.status).toBe(422)
+    // @hono/zod-validator returns 400 on schema violations (matches events.ts convention)
+    expect(res.status).toBe(400)
   })
 
   it('zod rejects a name longer than 255 characters (T-04-07)', async () => {
@@ -430,7 +432,7 @@ describe('PATCH /api/lists/:id (authorized update)', () => {
 
     const app = await getApp()
     const res = await app.request(jsonRequest('PATCH', `/api/lists/${listId}`, { name: 'a'.repeat(256) }))
-    expect(res.status).toBe(422)
+    expect(res.status).toBe(400)
   })
 
   it('sharee can rename a shared list they have access to', async () => {
