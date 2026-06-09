@@ -104,7 +104,7 @@ function exclusiveEndToInclusiveDate(dateStr: string): string {
  * Both date and time use getFullYear/getMonth/getDate/getHours/getMinutes so
  * the pair describes the same wall-clock consistently in the viewer's zone.
  */
-function parseDateTime(iso: string): { date: string; time: string } {
+function parseDateTime(iso: string): { date: string; time: string; ok: boolean } {
   try {
     // Strip IANA bracket suffix e.g. '[America/Toronto]'
     const clean = iso.replace(/\[[^\]]*\]$/, '')
@@ -113,7 +113,7 @@ function parseDateTime(iso: string): { date: string; time: string } {
     // to new Date(clean); using `clean` matches the "strip IANA suffix" intent above.
     if (/^\d{4}-\d{2}-\d{2}$/.test(clean)) {
       // All-day date string — use as-is (no time component)
-      return { date: clean, time: '09:00' }
+      return { date: clean, time: '09:00', ok: true }
     }
     const d = new Date(clean)
     if (isNaN(d.getTime())) throw new Error('Invalid date')
@@ -124,10 +124,33 @@ function parseDateTime(iso: string): { date: string; time: string } {
     const day = String(d.getDate()).padStart(2, '0')
     const hours = String(d.getHours()).padStart(2, '0')
     const mins = String(d.getMinutes()).padStart(2, '0')
-    return { date: `${year}-${month}-${day}`, time: `${hours}:${mins}` }
+    return { date: `${year}-${month}-${day}`, time: `${hours}:${mins}`, ok: true }
   } catch {
-    return { date: todayIso(), time: '09:00' }
+    // IN-02: signal failure so the CREATE path can fall back to today/09:00 (a benign
+    // default for a brand-new event) while the EDIT path leaves the field blank and
+    // blocks submit — never silently rewriting a corrupt cached value to today/09:00.
+    return { date: todayIso(), time: '09:00', ok: false }
   }
+}
+
+/**
+ * IN-02: resolve the form's initial date/time for a pre-filled occurrence value.
+ * In CREATE mode (or when there is no occurrence) a parse failure falls back to the
+ * benign today/09:00 default. In EDIT mode a parse failure leaves the field BLANK so
+ * the user sees the value did not load and submit is blocked (validate() treats a blank
+ * start/end as invalid), rather than silently substituting today/09:00 and saving it.
+ */
+function initFormDateTime(
+  iso: string | undefined,
+  isEdit: boolean,
+  fallbackTime: string,
+): { date: string; time: string } {
+  if (iso === undefined) return { date: todayIso(), time: fallbackTime }
+  const parsed = parseDateTime(iso)
+  if (parsed.ok) return { date: parsed.date, time: parsed.time }
+  // Parse failed
+  if (isEdit) return { date: '', time: '' }
+  return { date: todayIso(), time: fallbackTime }
 }
 
 // ── Component ─────────────────────────────────────────────────────────────────
@@ -165,13 +188,15 @@ export function EventForm() {
 
   // ── Form state ──────────────────────────────────────────────────────────────
 
-  const initStart = occurrence ? parseDateTime(occurrence.start) : { date: todayIso(), time: '09:00' }
-  const initEnd = occurrence ? parseDateTime(occurrence.end) : { date: todayIso(), time: '10:00' }
+  const isEditMode = eventFormMode === 'edit' && !!eventFormUid
+  const initStart = initFormDateTime(occurrence?.start, isEditMode, '09:00')
+  const initEnd = initFormDateTime(occurrence?.end, isEditMode, '10:00')
   // CR-03: occurrence.end for an all-day event is the EXCLUSIVE DTEND; the form's
   // end-date input is the INCLUSIVE last day. Convert when pre-filling so a re-edit
   // does not re-advance the span (buildVeventString rolls forward again on write).
+  // IN-02: skip the roll-back when initEnd.date is blank (parse failure in edit mode).
   const initEndDate =
-    occurrence?.allDay ? exclusiveEndToInclusiveDate(initEnd.date) : initEnd.date
+    occurrence?.allDay && initEnd.date ? exclusiveEndToInclusiveDate(initEnd.date) : initEnd.date
 
   const [title, setTitle] = useState(occurrence?.title ?? '')
   const [allDay, setAllDay] = useState(occurrence?.allDay ?? false)
@@ -206,12 +231,16 @@ export function EventForm() {
   // has hydrated the occurrence for the requested UID.
   useEffect(() => {
     if (eventFormOpen) {
-      const startParsed = occurrence ? parseDateTime(occurrence.start) : { date: todayIso(), time: '09:00' }
-      const endParsed = occurrence ? parseDateTime(occurrence.end) : { date: todayIso(), time: '10:00' }
+      const editMode = eventFormMode === 'edit' && !!eventFormUid
+      const startParsed = initFormDateTime(occurrence?.start, editMode, '09:00')
+      const endParsed = initFormDateTime(occurrence?.end, editMode, '10:00')
       // CR-03: see exclusiveEndToInclusiveDate — pre-fill the inclusive last day for
       // all-day events so re-saving an edit does not grow the span by a day each time.
+      // IN-02: skip the roll-back when endParsed.date is blank (parse failure in edit mode).
       const endDateValue =
-        occurrence?.allDay ? exclusiveEndToInclusiveDate(endParsed.date) : endParsed.date
+        occurrence?.allDay && endParsed.date
+          ? exclusiveEndToInclusiveDate(endParsed.date)
+          : endParsed.date
       setTitle(occurrence?.title ?? '')
       setAllDay(occurrence?.allDay ?? false)
       setStartDate(startParsed.date)
@@ -264,9 +293,15 @@ export function EventForm() {
       setStartTime('09:00')
       setEndTime('10:00')
     }
-    if (next && endDate < startDate) {
-      // All-day ON: advance end date to match start date if it's behind
-      setEndDate(startDate)
+    if (next) {
+      // WR-02: turning all-day ON discards the time inputs, so a midnight-spanning
+      // timed event (start 06-10 23:00, end 06-11 01:00) would otherwise leave endDate
+      // at 06-11 — a 2-day all-day span the user did not intend. Clamp endDate to
+      // max(startDate, endDate) deterministically: when the end day is behind the start
+      // it snaps forward to a single-day event; an already-valid multi-day all-day span
+      // is preserved. Also clear any stale end-time error left over from the timed view.
+      setEndDate((prev) => (prev < startDate ? startDate : prev))
+      setErrors((prev) => (prev.endTime ? { ...prev, endTime: undefined } : prev))
     }
   }
 
@@ -275,6 +310,15 @@ export function EventForm() {
 
     if (!title.trim()) {
       newErrors.title = 'Title is required'
+    }
+
+    // IN-02: a blank start/end date means a cached value failed to parse in edit mode
+    // (initFormDateTime left it empty rather than substituting today/09:00). Block submit
+    // so the corrupt value is never silently saved as today/09:00.
+    if (!startDate || !endDate || (!allDay && (!startTime || !endTime))) {
+      newErrors.endTime = "Couldn't read this event's date — re-open it from the calendar"
+      setErrors(newErrors)
+      return false
     }
 
     if (!allDay) {
@@ -739,6 +783,21 @@ export function EventForm() {
             <option value="monthly">Monthly</option>
             <option value="yearly">Yearly</option>
           </select>
+          {/* WR-01: surface the v1 constraint so a user editing a recurring event is not
+              silently surprised that the schedule is locked. Additive helper text only —
+              the existing RRULE is preserved server-side on edit. */}
+          {eventFormMode === 'edit' && (
+            <div
+              style={{
+                fontSize: 'var(--text-label-size)',
+                color: 'var(--color-text-secondary)',
+                marginTop: 'var(--space-1)',
+              }}
+            >
+              {/* Plain text — XSS guard (T-03-15) */}
+              Repeat can&apos;t be changed yet — edits keep the existing schedule.
+            </div>
+          )}
         </div>
 
         {/* Location */}
