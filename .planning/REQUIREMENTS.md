@@ -28,10 +28,10 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Lists
 
-- [ ] **LIST-01**: User can create and delete named lists (e.g. Groceries, Gift Ideas)
-- [ ] **LIST-02**: User can add items to a list, check them off, and delete them
-- [ ] **LIST-03**: User can reorder items within a list
-- [ ] **LIST-04**: Both members' list edits appear live for the other member without manual refresh
+- [x] **LIST-01**: User can create and delete named lists (e.g. Groceries, Gift Ideas)
+- [x] **LIST-02**: User can add items to a list, check them off, and delete them
+- [x] **LIST-03**: User can reorder items within a list
+- [x] **LIST-04**: Both members' list edits appear live for the other member without manual refresh
 
 ### Notifications
 
@@ -103,10 +103,10 @@ Explicitly excluded. Documented to prevent scope creep. Anti-features sourced fr
 | CAL-07 | Phase 3 | Complete |
 | PWA-01 | Phase 3 | Complete |
 | PWA-02 | Phase 3 | Complete |
-| LIST-01 | Phase 4 | Pending |
-| LIST-02 | Phase 4 | Pending |
-| LIST-03 | Phase 4 | Pending |
-| LIST-04 | Phase 4 | Pending |
+| LIST-01 | Phase 4 | Complete |
+| LIST-02 | Phase 4 | Complete |
+| LIST-03 | Phase 4 | Complete |
+| LIST-04 | Phase 4 | Complete |
 | NOTIF-01 | Phase 5 | Pending |
 | NOTIF-02 | Phase 5 | Pending |
 | NOTIF-03 | Phase 5 | Pending |
