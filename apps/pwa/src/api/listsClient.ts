@@ -4,8 +4,8 @@
  * credentials: 'include' is required so the OIDC session cookie is sent with
  * every request (same pattern as client.ts).
  *
- * This file provides only the functions needed in Plan 04-01 (ListsIndex empty
- * state). Plans 04-02 and 04-03 expand it with createList, deleteList, item CRUD.
+ * Exports: fetchLists, createList, patchList, deleteList
+ * Types: List, ListItem, ListsResponse
  */
 
 const BASE = '/api'
@@ -26,6 +26,10 @@ export interface List {
   name: string
   isShared: boolean
   ownerId: number
+  activeCount: number
+  doneCount: number
+  createdAt?: string
+  updatedAt?: string
 }
 
 export interface ListItem {
@@ -44,4 +48,32 @@ export interface ListsResponse {
 
 export async function fetchLists(): Promise<ListsResponse> {
   return apiFetch('/lists').then((r) => r.json() as Promise<ListsResponse>)
+}
+
+export async function createList(payload: {
+  name: string
+  isShared: boolean
+}): Promise<List> {
+  return apiFetch('/lists', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  }).then((r) => r.json() as Promise<List>)
+}
+
+export async function patchList(
+  id: number,
+  patch: { name?: string; isShared?: boolean },
+): Promise<List> {
+  return apiFetch(`/lists/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(patch),
+  }).then((r) => r.json() as Promise<List>)
+}
+
+export async function deleteList(id: number): Promise<{ id: number }> {
+  return apiFetch(`/lists/${id}`, {
+    method: 'DELETE',
+  }).then((r) => r.json() as Promise<{ id: number }>)
 }
