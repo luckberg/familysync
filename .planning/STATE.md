@@ -2,10 +2,10 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: executing
-stopped_at: "Completed 06-06: Phase 06 all 6 plans complete"
-last_updated: "2026-06-10T18:00:00.000Z"
-last_activity: "2026-06-10 -- Completed 06-04/05/06: sync animations, auth gating, EventForm integration + phase-level UX fixes"
+status: "v1.0 milestone shipped -- PR #1 (gsd/v1.0-milestone -> main)"
+stopped_at: "Completed 06-03: hasRrule server-side exposure"
+last_updated: "2026-06-10T21:23:49.165Z"
+last_activity: "2026-06-10 -- Shipped v1.0 milestone (all 6 phases) -- Gitea PR #1"
 progress:
   total_phases: 17
   completed_phases: 5
@@ -27,8 +27,8 @@ See: .planning/PROJECT.md (updated 2026-06-07)
 
 Phase: 06 (ux-polish) — COMPLETE (all 6 plans executed)
 Plan: 6 of 6
-Status: Phase 06 complete — pending final phase-level verification (06-VALIDATION.md)
-Last activity: 2026-06-10 -- Completed 06-04/05/06: sync animations, auth gating, EventForm integration + phase-level UX fixes
+Status: v1.0 milestone shipped -- PR #1 (gsd/v1.0-milestone -> main)
+Last activity: 2026-06-10 -- Shipped v1.0 milestone (all 6 phases) -- Gitea PR #1
 
 Progress: [█████████░] 89%
 
