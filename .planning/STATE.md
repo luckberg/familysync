@@ -2,35 +2,33 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: "v1.0 milestone shipped -- PR #1 (gsd/v1.0-milestone -> main)"
-stopped_at: "Completed 06-03: hasRrule server-side exposure"
-last_updated: "2026-06-10T21:23:49.165Z"
-last_activity: "2026-06-10 -- Shipped v1.0 milestone (all 6 phases) -- Gitea PR #1"
+status: Awaiting next milestone
+stopped_at: "v1.0 MVP shipped (Gitea PR #1) and archived 2026-06-10"
+last_updated: "2026-06-10T21:42:55.525Z"
+last_activity: 2026-06-10 — Milestone v1.0 completed and archived
 progress:
-  total_phases: 17
-  completed_phases: 5
+  total_phases: 6
+  completed_phases: 6
   total_plans: 42
-  completed_plans: 39
-  percent: 29
+  completed_plans: 42
+  percent: 100
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-06-07)
+See: .planning/PROJECT.md (updated 2026-06-10)
 
 **Core value:** One color-coded family calendar (shared + personal) and shared lists from a single low-friction PWA — cross-ecosystem, no app store
-**Current focus:** Phase 06 — ux-polish
+**Current focus:** v1.0 MVP shipped + archived — planning next milestone (v1.x). Run `/gsd-new-milestone` or promote backlog via `/gsd-review-backlog`.
 
 ## Current Position
 
-Phase: 06 (ux-polish) — COMPLETE (all 6 plans executed)
-Plan: 6 of 6
-Status: v1.0 milestone shipped -- PR #1 (gsd/v1.0-milestone -> main)
-Last activity: 2026-06-10 -- Shipped v1.0 milestone (all 6 phases) -- Gitea PR #1
-
-Progress: [█████████░] 89%
+Phase: Milestone v1.0 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-06-10 — Milestone v1.0 completed and archived
 
 ## Performance Metrics
 
@@ -181,3 +179,7 @@ Recent decisions affecting current work:
 Last session: 2026-06-10T15:20:02.349Z
 Stopped at: Completed 06-03: hasRrule server-side exposure
 Resume file: None
+
+## Operator Next Steps
+
+- Start the next milestone with /gsd-new-milestone
