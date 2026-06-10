@@ -34,6 +34,7 @@ import { syncCalendar } from './sync.js'
 import { createCalendarEvent, updateCalendarEvent, deleteCalendarEvent } from './write.js'
 import { buildVeventString, extractRruleString, RRULE_PRESETS } from './vevent.js'
 import type { FastmailClient } from './client.js'
+import { dispatchEventChange } from '../lib/eventChangeDispatcher.js'
 
 // ── Constants (D-07) ────────────────────────────────────────────────────────
 
@@ -168,7 +169,18 @@ async function triggerTargetedResync(
       return
     }
 
-    await syncCalendar(client, davCal, userId)
+    // NOTIF-03: pass onChanges so this-member writes push to the other member.
+    // actor = userId (the member who wrote via the outbox — D-03).
+    await syncCalendar(client, davCal, userId, (changes) => {
+      for (const change of changes) {
+        dispatchEventChange(change, userId).catch((err: unknown) => {
+          console.error(
+            '[outboxWorker] dispatchEventChange error:',
+            err instanceof Error ? err.message : String(err),
+          )
+        })
+      }
+    })
   } catch (err) {
     // Re-sync failure is non-fatal — log and continue (T-03-13)
     console.error(

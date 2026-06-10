@@ -22,6 +22,7 @@ import { memberCredentials, calendars } from '../db/schema.js'
 import { decryptPassword } from './crypto.js'
 import { createFastmailClient } from './client.js'
 import { syncCalendar } from './sync.js'
+import { dispatchEventChange } from '../lib/eventChangeDispatcher.js'
 
 /**
  * Runs one full poll cycle:
@@ -64,7 +65,18 @@ export async function runPoll(): Promise<void> {
           continue
         }
 
-        await syncCalendar(client, davCal, cred.userId)
+        // NOTIF-03: pass onChanges so external event changes push to non-actor members.
+        // actor = cred.userId (the member whose Fastmail poll detected the change — D-03).
+        await syncCalendar(client, davCal, cred.userId, (changes) => {
+          for (const change of changes) {
+            dispatchEventChange(change, cred.userId).catch((err: unknown) => {
+              console.error(
+                '[broker/poller] dispatchEventChange error:',
+                err instanceof Error ? err.message : String(err),
+              )
+            })
+          }
+        })
       }
     } catch (err) {
       // Log the error but do NOT log the app password or key (T-03-04)
