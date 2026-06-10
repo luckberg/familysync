@@ -38,12 +38,20 @@ export interface AuthSplashProps {
    * Defaults to "Taking you to the sign-in page…" (cold-load copy per UI-SPEC §Surface 1).
    */
   body?: string
+  /**
+   * When true, renders with position:fixed inset:0 z-index:999 so the splash
+   * covers the entire viewport including the persistent AppNav (FIX 3).
+   * Use this when CalendarShell (a child of the app shell) needs to show an
+   * auth interstitial that hides the nav chrome.
+   */
+  overlay?: boolean
 }
 
 export function AuthSplash({
   state,
   heading = 'Signing you in',
   body = 'Taking you to the sign-in page…',
+  overlay = false,
 }: AuthSplashProps) {
   const isDeadEnd = state === 'dead-end'
   const showSpinner = !isDeadEnd
@@ -53,7 +61,9 @@ export function AuthSplash({
       role="status"
       aria-label="Signing you in"
       style={{
-        height: '100dvh',
+        ...(overlay
+          ? { position: 'fixed', inset: 0, zIndex: 999 }
+          : { height: '100dvh' }),
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
