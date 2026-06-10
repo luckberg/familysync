@@ -1,17 +1,16 @@
 ---
 gsd_state_version: 1.0
-milestone: v1.0
-milestone_name: milestone
-status: Awaiting next milestone
-stopped_at: "v1.0 MVP shipped (Gitea PR #1) and archived 2026-06-10"
-last_updated: "2026-06-10T21:42:55.525Z"
-last_activity: 2026-06-10 — Milestone v1.0 completed and archived
+milestone: v1.1
+milestone_name: Operability & Polish
+status: planning
+last_updated: "2026-06-10T22:50:59.197Z"
+last_activity: 2026-06-10
 progress:
-  total_phases: 6
-  completed_phases: 6
-  total_plans: 42
-  completed_plans: 42
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -25,10 +24,10 @@ See: .planning/PROJECT.md (updated 2026-06-10)
 
 ## Current Position
 
-Phase: Milestone v1.0 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-06-10 — Milestone v1.0 completed and archived
+Status: Defining requirements
+Last activity: 2026-06-10 — Milestone v1.1 started
 
 ## Performance Metrics
 
