@@ -49,4 +49,8 @@ graphify-out/
 # Intel / graph diff baselines (local-only; regenerated on each refresh/build)
 .planning/intel/.last-refresh.json
 .planning/graphs/.last-build-snapshot.json
+.planning/graphs/.last-build-status.json
 .planning/research/.cache/
+
+# Transient workflow scratch
+.planning/tmp/
