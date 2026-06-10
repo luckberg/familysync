@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: verifying
-stopped_at: Completed 05-06-PLAN.md
-last_updated: "2026-06-10T01:53:17.783Z"
+stopped_at: Completed 05-07-PLAN.md
+last_updated: "2026-06-10T02:06:02.393Z"
 last_activity: 2026-06-10
 progress:
   total_phases: 15
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 36
-  completed_plans: 35
-  percent: 27
+  completed_plans: 36
+  percent: 33
 ---
 
 # Project State
@@ -72,6 +72,7 @@ Progress: [█████████░] 89%
 | Phase 05 P05 | 8 | 2 tasks | 4 files |
 | Phase 05 P06 | 6 | 1 tasks | 2 files |
 | Phase 05 P08 | 9 | 3 tasks | 7 files |
+| Phase 05 P07 | 8 | 1 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -112,6 +113,7 @@ Recent decisions affecting current work:
 - [Phase ?]: coalesceListPush dispatch signature is (listId, actorId, count) — test scaffold canonical; richer payload deferred to Plan 05-05 caller
 - [Phase ?]: notifyListChange fires for all list/item mutations except reorder (position) and list-create per D-01
 - [Phase ?]: D-05-06-crossjoin: Drizzle cross-join in reminderScheduler pairs shared events with all pushSubscriptions; grouping by uid post-join ensures full fan-out per deduped event (reminderScheduler.ts)
+- [Phase ?]: D-03 actor exclusion: ne() at DB level + filter() in application code (defence-in-depth for eventChangeDispatcher tests)
 
 ### Roadmap Evolution
 
@@ -153,6 +155,6 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-10T01:53:17.776Z
-Stopped at: Completed 05-06-PLAN.md
+Last session: 2026-06-10T02:06:02.377Z
+Stopped at: Completed 05-07-PLAN.md
 Resume file: None
