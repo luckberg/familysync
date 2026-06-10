@@ -140,6 +140,8 @@ function renderWithClient(ui: React.ReactElement) {
 describe('CalendarShell — CAL-03 render smoke', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    // Reset the one-shot redirect guard between tests
+    sessionStorage.clear()
 
     // Default mock responses
     ;(fetchMe as Mock).mockResolvedValue({
