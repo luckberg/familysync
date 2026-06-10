@@ -72,7 +72,7 @@ function isPhone(): boolean {
 
 // ── Component ──────────────────────────────────────────────────────────────
 
-export function CalendarShell() {
+export function CalendarShell({ onOpenSettings }: { onOpenSettings?: () => void } = {}) {
   // Use per-field selectors so CalendarShell does NOT subscribe to openEventId.
   // Without selectors, any popover open/close triggers a full re-render here,
   // which rebuilds the Schedule-X config and causes a visible calendar flash (Bug B).
@@ -358,6 +358,7 @@ export function CalendarShell() {
           members={members}
           currentUserColor={meQuery.data?.user.color}
           currentUserName={meQuery.data?.user.displayName ?? undefined}
+          onOpenSettings={onOpenSettings}
         />
         <InstallPrompt />
         {calendarContent}
@@ -421,6 +422,7 @@ export function CalendarShell() {
         members={members}
         currentUserColor={meQuery.data?.user.color}
         currentUserName={meQuery.data?.user.displayName ?? undefined}
+        onOpenSettings={onOpenSettings}
       />
 
       {/* Main content area */}
