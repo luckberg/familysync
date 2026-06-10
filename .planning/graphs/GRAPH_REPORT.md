@@ -1,16 +1,16 @@
-# Graph Report - familysync  (2026-06-09)
+# Graph Report - familysync  (2026-06-10)
 
 ## Corpus Check
-- 257 files · ~528,165 words
+- 372 files · ~942,238 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 4090 nodes · 4249 edges · 427 communities (402 shown, 25 thin omitted)
+- 6380 nodes · 6612 edges · 593 communities (550 shown, 43 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 5 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `d521839a`
+- Built from commit: `a9c3304c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -427,35 +427,195 @@
 - [[_COMMUNITY_Community 424|Community 424]]
 - [[_COMMUNITY_Community 425|Community 425]]
 - [[_COMMUNITY_Community 426|Community 426]]
+- [[_COMMUNITY_Community 427|Community 427]]
+- [[_COMMUNITY_Community 428|Community 428]]
+- [[_COMMUNITY_Community 429|Community 429]]
+- [[_COMMUNITY_Community 430|Community 430]]
+- [[_COMMUNITY_Community 431|Community 431]]
+- [[_COMMUNITY_Community 432|Community 432]]
+- [[_COMMUNITY_Community 433|Community 433]]
+- [[_COMMUNITY_Community 434|Community 434]]
+- [[_COMMUNITY_Community 435|Community 435]]
+- [[_COMMUNITY_Community 436|Community 436]]
+- [[_COMMUNITY_Community 437|Community 437]]
+- [[_COMMUNITY_Community 438|Community 438]]
+- [[_COMMUNITY_Community 439|Community 439]]
+- [[_COMMUNITY_Community 440|Community 440]]
+- [[_COMMUNITY_Community 441|Community 441]]
+- [[_COMMUNITY_Community 442|Community 442]]
+- [[_COMMUNITY_Community 443|Community 443]]
+- [[_COMMUNITY_Community 444|Community 444]]
+- [[_COMMUNITY_Community 445|Community 445]]
+- [[_COMMUNITY_Community 446|Community 446]]
+- [[_COMMUNITY_Community 447|Community 447]]
+- [[_COMMUNITY_Community 448|Community 448]]
+- [[_COMMUNITY_Community 449|Community 449]]
+- [[_COMMUNITY_Community 450|Community 450]]
+- [[_COMMUNITY_Community 451|Community 451]]
+- [[_COMMUNITY_Community 452|Community 452]]
+- [[_COMMUNITY_Community 453|Community 453]]
+- [[_COMMUNITY_Community 454|Community 454]]
+- [[_COMMUNITY_Community 455|Community 455]]
+- [[_COMMUNITY_Community 456|Community 456]]
+- [[_COMMUNITY_Community 457|Community 457]]
+- [[_COMMUNITY_Community 458|Community 458]]
+- [[_COMMUNITY_Community 459|Community 459]]
+- [[_COMMUNITY_Community 460|Community 460]]
+- [[_COMMUNITY_Community 461|Community 461]]
+- [[_COMMUNITY_Community 462|Community 462]]
+- [[_COMMUNITY_Community 463|Community 463]]
+- [[_COMMUNITY_Community 464|Community 464]]
+- [[_COMMUNITY_Community 465|Community 465]]
+- [[_COMMUNITY_Community 466|Community 466]]
+- [[_COMMUNITY_Community 467|Community 467]]
+- [[_COMMUNITY_Community 468|Community 468]]
+- [[_COMMUNITY_Community 469|Community 469]]
+- [[_COMMUNITY_Community 470|Community 470]]
+- [[_COMMUNITY_Community 471|Community 471]]
+- [[_COMMUNITY_Community 472|Community 472]]
+- [[_COMMUNITY_Community 473|Community 473]]
+- [[_COMMUNITY_Community 474|Community 474]]
+- [[_COMMUNITY_Community 475|Community 475]]
+- [[_COMMUNITY_Community 476|Community 476]]
+- [[_COMMUNITY_Community 477|Community 477]]
+- [[_COMMUNITY_Community 478|Community 478]]
+- [[_COMMUNITY_Community 479|Community 479]]
+- [[_COMMUNITY_Community 480|Community 480]]
+- [[_COMMUNITY_Community 481|Community 481]]
+- [[_COMMUNITY_Community 482|Community 482]]
+- [[_COMMUNITY_Community 483|Community 483]]
+- [[_COMMUNITY_Community 484|Community 484]]
+- [[_COMMUNITY_Community 485|Community 485]]
+- [[_COMMUNITY_Community 486|Community 486]]
+- [[_COMMUNITY_Community 487|Community 487]]
+- [[_COMMUNITY_Community 488|Community 488]]
+- [[_COMMUNITY_Community 489|Community 489]]
+- [[_COMMUNITY_Community 490|Community 490]]
+- [[_COMMUNITY_Community 491|Community 491]]
+- [[_COMMUNITY_Community 492|Community 492]]
+- [[_COMMUNITY_Community 493|Community 493]]
+- [[_COMMUNITY_Community 494|Community 494]]
+- [[_COMMUNITY_Community 495|Community 495]]
+- [[_COMMUNITY_Community 496|Community 496]]
+- [[_COMMUNITY_Community 497|Community 497]]
+- [[_COMMUNITY_Community 498|Community 498]]
+- [[_COMMUNITY_Community 499|Community 499]]
+- [[_COMMUNITY_Community 500|Community 500]]
+- [[_COMMUNITY_Community 501|Community 501]]
+- [[_COMMUNITY_Community 502|Community 502]]
+- [[_COMMUNITY_Community 503|Community 503]]
+- [[_COMMUNITY_Community 504|Community 504]]
+- [[_COMMUNITY_Community 505|Community 505]]
+- [[_COMMUNITY_Community 506|Community 506]]
+- [[_COMMUNITY_Community 507|Community 507]]
+- [[_COMMUNITY_Community 508|Community 508]]
+- [[_COMMUNITY_Community 509|Community 509]]
+- [[_COMMUNITY_Community 510|Community 510]]
+- [[_COMMUNITY_Community 511|Community 511]]
+- [[_COMMUNITY_Community 512|Community 512]]
+- [[_COMMUNITY_Community 513|Community 513]]
+- [[_COMMUNITY_Community 514|Community 514]]
+- [[_COMMUNITY_Community 515|Community 515]]
+- [[_COMMUNITY_Community 516|Community 516]]
+- [[_COMMUNITY_Community 517|Community 517]]
+- [[_COMMUNITY_Community 518|Community 518]]
+- [[_COMMUNITY_Community 519|Community 519]]
+- [[_COMMUNITY_Community 520|Community 520]]
+- [[_COMMUNITY_Community 521|Community 521]]
+- [[_COMMUNITY_Community 522|Community 522]]
+- [[_COMMUNITY_Community 523|Community 523]]
+- [[_COMMUNITY_Community 524|Community 524]]
+- [[_COMMUNITY_Community 525|Community 525]]
+- [[_COMMUNITY_Community 526|Community 526]]
+- [[_COMMUNITY_Community 527|Community 527]]
+- [[_COMMUNITY_Community 528|Community 528]]
+- [[_COMMUNITY_Community 529|Community 529]]
+- [[_COMMUNITY_Community 530|Community 530]]
+- [[_COMMUNITY_Community 531|Community 531]]
+- [[_COMMUNITY_Community 532|Community 532]]
+- [[_COMMUNITY_Community 533|Community 533]]
+- [[_COMMUNITY_Community 534|Community 534]]
+- [[_COMMUNITY_Community 535|Community 535]]
+- [[_COMMUNITY_Community 536|Community 536]]
+- [[_COMMUNITY_Community 537|Community 537]]
+- [[_COMMUNITY_Community 538|Community 538]]
+- [[_COMMUNITY_Community 539|Community 539]]
+- [[_COMMUNITY_Community 540|Community 540]]
+- [[_COMMUNITY_Community 541|Community 541]]
+- [[_COMMUNITY_Community 542|Community 542]]
+- [[_COMMUNITY_Community 543|Community 543]]
+- [[_COMMUNITY_Community 544|Community 544]]
+- [[_COMMUNITY_Community 545|Community 545]]
+- [[_COMMUNITY_Community 546|Community 546]]
+- [[_COMMUNITY_Community 547|Community 547]]
+- [[_COMMUNITY_Community 548|Community 548]]
+- [[_COMMUNITY_Community 549|Community 549]]
+- [[_COMMUNITY_Community 550|Community 550]]
+- [[_COMMUNITY_Community 551|Community 551]]
+- [[_COMMUNITY_Community 552|Community 552]]
+- [[_COMMUNITY_Community 553|Community 553]]
+- [[_COMMUNITY_Community 554|Community 554]]
+- [[_COMMUNITY_Community 555|Community 555]]
+- [[_COMMUNITY_Community 556|Community 556]]
+- [[_COMMUNITY_Community 557|Community 557]]
+- [[_COMMUNITY_Community 558|Community 558]]
+- [[_COMMUNITY_Community 559|Community 559]]
+- [[_COMMUNITY_Community 560|Community 560]]
+- [[_COMMUNITY_Community 561|Community 561]]
+- [[_COMMUNITY_Community 562|Community 562]]
+- [[_COMMUNITY_Community 563|Community 563]]
+- [[_COMMUNITY_Community 564|Community 564]]
+- [[_COMMUNITY_Community 565|Community 565]]
+- [[_COMMUNITY_Community 566|Community 566]]
+- [[_COMMUNITY_Community 567|Community 567]]
+- [[_COMMUNITY_Community 568|Community 568]]
+- [[_COMMUNITY_Community 569|Community 569]]
+- [[_COMMUNITY_Community 570|Community 570]]
+- [[_COMMUNITY_Community 571|Community 571]]
+- [[_COMMUNITY_Community 572|Community 572]]
+- [[_COMMUNITY_Community 573|Community 573]]
+- [[_COMMUNITY_Community 574|Community 574]]
+- [[_COMMUNITY_Community 575|Community 575]]
+- [[_COMMUNITY_Community 576|Community 576]]
+- [[_COMMUNITY_Community 577|Community 577]]
+- [[_COMMUNITY_Community 578|Community 578]]
+- [[_COMMUNITY_Community 579|Community 579]]
+- [[_COMMUNITY_Community 580|Community 580]]
+- [[_COMMUNITY_Community 582|Community 582]]
+- [[_COMMUNITY_Community 588|Community 588]]
+- [[_COMMUNITY_Community 590|Community 590]]
+- [[_COMMUNITY_Community 591|Community 591]]
+- [[_COMMUNITY_Community 592|Community 592]]
+- [[_COMMUNITY_Community 593|Community 593]]
 
 ## God Nodes (most connected - your core abstractions)
-1. `Communities (210 total, 25 thin omitted)` - 171 edges
+1. `Communities (598 total, 44 thin omitted)` - 534 edges
 2. `entries` - 39 edges
 3. `workflow` - 32 edges
 4. `Phase 4: Shared Lists + Live Sync — Research` - 29 edges
 5. `Phase 3: Event Write-Back + PWA Install — Research` - 27 edges
 6. `entries` - 26 edges
-7. `entries` - 21 edges
-8. `API Surface` - 21 edges
-9. `entries` - 20 edges
-10. `Phase 2: Calendar Display - Research` - 20 edges
+7. `Phase 5: Web Push Notifications — Research` - 22 edges
+8. `entries` - 21 edges
+9. `API Surface` - 21 edges
+10. `entries` - 20 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `loadClientForUser()` --calls--> `createFastmailClient()`  [EXTRACTED]
-  apps/api/src/broker/outboxWorker.ts → apps/api/src/broker/client.ts
+- `runPoll()` --calls--> `createFastmailClient()`  [EXTRACTED]
+  apps/api/src/broker/poller.ts → apps/api/src/broker/client.ts
 - `main()` --calls--> `createFastmailClient()`  [EXTRACTED]
   apps/api/src/broker/spike.ts → apps/api/src/broker/client.ts
 - `loadClientForUser()` --calls--> `decryptPassword()`  [EXTRACTED]
   apps/api/src/broker/outboxWorker.ts → apps/api/src/broker/crypto.ts
 - `triggerTargetedResync()` --calls--> `syncCalendar()`  [EXTRACTED]
   apps/api/src/broker/outboxWorker.ts → apps/api/src/broker/sync.ts
-- `ListCardProps` --references--> `List`  [EXTRACTED]
-  apps/pwa/src/components/ListCard.tsx → apps/pwa/src/api/listsClient.ts
+- `triggerTargetedResync()` --calls--> `dispatchEventChange()`  [EXTRACTED]
+  apps/api/src/broker/outboxWorker.ts → apps/api/src/lib/eventChangeDispatcher.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (427 total, 25 thin omitted)
+## Communities (593 total, 43 thin omitted)
 
 ### Community 0 - "Community 0"
 Cohesion: 0.05
@@ -463,7 +623,7 @@ Nodes (43): 60 / 30 / 10 split, Agenda view (default: phone), AgendaRow, AppNav,
 
 ### Community 1 - "Community 1"
 Cohesion: 0.05
-Nodes (39): dependencies, @dnd-kit/core, @dnd-kit/sortable, fractional-indexing, ical.js, lucide-react, react, react-dom (+31 more)
+Nodes (42): dependencies, @dnd-kit/core, @dnd-kit/sortable, fractional-indexing, ical.js, lucide-react, react, react-dom (+34 more)
 
 ### Community 2 - "Community 2"
 Cohesion: 0.06
@@ -479,7 +639,7 @@ Nodes (31): Android install, CalendarPicker (within EventForm — conditional, D
 
 ### Community 5 - "Community 5"
 Cohesion: 0.06
-Nodes (32): dependencies, drizzle-orm, fractional-indexing, hono, @hono/node-server, @hono/oidc-auth, @hono/zod-validator, ical.js (+24 more)
+Nodes (33): dependencies, drizzle-orm, fractional-indexing, hono, @hono/node-server, @hono/oidc-auth, @hono/zod-validator, ical.js (+25 more)
 
 ### Community 6 - "Community 6"
 Cohesion: 0.06
@@ -506,8 +666,8 @@ Cohesion: 0.07
 Nodes (27): Alternatives Considered, Architecture, Authelia OIDC Integration, Backend, Backend Framework, Browser-based verification, Calendar Integration: CalDAV, Not JMAP, Constraints (+19 more)
 
 ### Community 12 - "Community 12"
-Cohesion: 0.14
-Nodes (19): BACKOFF_SECONDS, DispatchResult, dispatchRow(), HARD_FAIL_STATUSES, loadClientForUser(), OutboxPayloadFields, outboxPayloadSchema, OutboxRow (+11 more)
+Cohesion: 0.09
+Nodes (26): createFastmailClient(), FastmailClient, assembleRruleString(), BACKOFF_SECONDS, DispatchResult, dispatchRow(), HARD_FAIL_STATUSES, loadClientForUser() (+18 more)
 
 ### Community 13 - "Community 13"
 Cohesion: 0.08
@@ -522,16 +682,16 @@ Cohesion: 0.09
 Nodes (22): Canonical References, Claude's Discretion (deferred to research/planner), Deferred Ideas, Entry gate & transport, Established Patterns, Existing Code Insights, Implementation Decisions, Integration Points (+14 more)
 
 ### Community 16 - "Community 16"
-Cohesion: 0.18
-Nodes (13): createEvent(), CreateEventPayload, fetchWritableCalendars(), RecurrencePreset, updateEvent(), EventForm(), exclusiveEndToInclusiveDate(), initFormDateTime() (+5 more)
+Cohesion: 0.12
+Nodes (22): createEvent(), CreateEventPayload, CreateEventResponse, fetchSyncStatus(), fetchWritableCalendars(), handleAuthResponse(), MeResponse, MeUser (+14 more)
 
 ### Community 17 - "Community 17"
 Cohesion: 0.11
-Nodes (22): ContextVariableMap, DEV_USER, devAuthBypass(), claimStr(), COLOR_PALETTE, deriveDisplayName(), mockDb, upsertUser() (+14 more)
+Nodes (25): ContextVariableMap, DEV_USER, devAuthBypass(), persistSessionCookie(), claimStr(), COLOR_PALETTE, deriveDisplayName(), upsertUser() (+17 more)
 
 ### Community 18 - "Community 18"
-Cohesion: 0.09
-Nodes (21): Backlog, Overview, Phase 1: Foundation + Broker Spike, Phase 2: Calendar Display, Phase 3: Event Write-Back + PWA Install, Phase 4: Shared Lists + Live Sync, Phase 5: Web Push Notifications, Phase 6: UX Polish (+13 more)
+Cohesion: 0.13
+Nodes (14): Backlog, Milestones, Phase 999.10: Admin Settings / Administration section — manage app passwords + designate the shared calendar via UI (BACKLOG), Phase 999.11: Initial setup wizard — first-run config of env vars, app passwords, DB connection (BACKLOG), Phase 999.12: Assistant-driven mobile-browser UI testing (mobile viewport + authed PWA) (BACKLOG), Phase 999.13: Reduce event write-back latency to the calendar provider (outbox drain) (BACKLOG), Phase 999.14: Gitea CI — full regression on PR to main + build/publish Docker image (BACKLOG), Phase 999.1: Treat Fastmail as one calendar provider; framework supports adding more providers (BACKLOG) (+6 more)
 
 ### Community 19 - "Community 19"
 Cohesion: 0.09
@@ -567,7 +727,7 @@ Nodes (19): agent_skills, brave_search, claude_md_path, commit_docs, exa_search,
 
 ### Community 27 - "Community 27"
 Cohesion: 0.11
-Nodes (18): blockers, completed_tasks, context_notes, decisions, human_actions_pending, next_action, phase, phase_dir (+10 more)
+Nodes (17): blockers, completed_tasks, context_notes, decisions, human_actions_pending, next_action, phase, phase_dir (+9 more)
 
 ### Community 28 - "Community 28"
 Cohesion: 0.11
@@ -630,8 +790,8 @@ Cohesion: 0.12
 Nodes (15): 1. Register FamilySync as an Authelia OIDC confidential client, 2. Set OIDC_AUTH_EXTERNAL_URL in the app's .env, 3. Expose via Pangolin / Newt (Mode A local rig), 4. Apply database schema (first deploy only), 5. Bring up the app and confirm /health over the tunnel, Gate 2 Checklist, Header, /health Tunnel Verification (+7 more)
 
 ### Community 43 - "Community 43"
-Cohesion: 0.18
-Nodes (13): createFastmailClient(), FastmailClient, decryptPassword(), EncryptedPayload, encryptPassword(), getKey(), getCrypto(), runPoll() (+5 more)
+Cohesion: 0.16
+Nodes (15): decryptPassword(), EncryptedPayload, encryptPassword(), getKey(), getCrypto(), runPoll(), syncCalendar(), calendars (+7 more)
 
 ### Community 44 - "Community 44"
 Cohesion: 0.13
@@ -666,12 +826,12 @@ Cohesion: 0.13
 Nodes (14): Auto-fixed Issues, BUG 1 — Missing join on PATCH/:uid/edit and DELETE/:uid (BLOCKING), BUG 2 — Blank displayName from weak OIDC claim reading, BUG 3 — GET /api/events returning all users' events, Bug Details, Deviations from Plan, Known Stubs, Operator Actions Required (+6 more)
 
 ### Community 52 - "Community 52"
-Cohesion: 0.13
-Nodes (17): fetchEvents(), fetchMe(), CalendarShell(), isPhone(), resolveDefaultView(), ALLDAY_OCCURRENCE, makeQueryClient(), mockEventsServiceSet (+9 more)
+Cohesion: 0.15
+Nodes (11): fetchEvents(), fetchMe(), ALLDAY_OCCURRENCE, makeQueryClient(), mockEventsServiceSet, renderWithClient(), TIMED_OCCURRENCE, CalendarOccurrence (+3 more)
 
 ### Community 53 - "Community 53"
-Cohesion: 0.13
-Nodes (14): Dev-auth bypass (Phase 2+ local development), FamilySync — Deployment & Live-Verification Runbook, Gate 2 — Live verification checklist (`01-HUMAN-UAT.md`), Newt connector, Prerequisites (both modes), ⚠️ Same-parent-domain requirement (Pitfall 1), ⚠️ SSE idle timeout (Phase 4 dependency, issue #1034), Step 1 — Register the OIDC client in Authelia (+6 more)
+Cohesion: 0.17
+Nodes (11): Apply Database Migrations, Build and Start, Deployment Targets, Environment Setup, FamilySync — Deployment Guide, Health Check, Monitoring, Pangolin / Newt Tunnel (+3 more)
 
 ### Community 54 - "Community 54"
 Cohesion: 0.13
@@ -694,8 +854,8 @@ Cohesion: 0.14
 Nodes (13): Architectural Constraints & Anti-Patterns, Codebase Concerns, Dependencies at Risk, Fragile Areas, Infrastructure & Deployment Concerns, Known Bugs, Known Limitations (Documented as Design Decisions), Missing Critical Features (+5 more)
 
 ### Community 59 - "Community 59"
-Cohesion: 0.18
-Nodes (6): BeforeInstallPromptEvent, InstallPrompt(), IOS_STEPS, isIOSSafariNonStandalone(), useAndroidInstallPrompt(), WalkthroughSheetProps
+Cohesion: 0.06
+Nodes (21): BeforeInstallPromptEvent, InstallPrompt(), IOS_STEPS, isIOSSafariNonStandalone(), useAndroidInstallPrompt(), WalkthroughSheetProps, ANDROID_STEPS, InstructionSheet() (+13 more)
 
 ### Community 60 - "Community 60"
 Cohesion: 0.14
@@ -710,8 +870,8 @@ Cohesion: 0.14
 Nodes (13): Calendar → Fastmail (NOT self-hosted), Display + aggregation → custom app (the actual product), FamilySync Architecture Decisions, Frontend → React PWA, Household, Infrastructure, Lists → custom app backend (MariaDB), Net result (+5 more)
 
 ### Community 63 - "Community 63"
-Cohesion: 0.14
-Nodes (13): Authentication & Onboarding, Calendar, Calendar, Display, Lists, Notifications, Out of Scope, PWA & Install (+5 more)
+Cohesion: 0.06
+Nodes (34): Accessibility Contract, Animation Contract, Asset Manifest, Auth splash — unauthenticated cold load (999.2), Brand Assets & Iconography, Checker Sign-Off, Color, Copywriting Contract (+26 more)
 
 ### Community 64 - "Community 64"
 Cohesion: 0.14
@@ -738,8 +898,8 @@ Cohesion: 0.15
 Nodes (9): mockDelete, mockDeleteWhere, mockFrom, mockInsert, mockLimit, mockOnDuplicateKeyUpdate, mockSelect, mockValues (+1 more)
 
 ### Community 70 - "Community 70"
-Cohesion: 0.15
-Nodes (12): Accumulated Context, Blockers/Concerns, Current Position, Decisions, Deferred Items, Pending Todos, Performance Metrics, Project Reference (+4 more)
+Cohesion: 0.14
+Nodes (13): Accumulated Context, Blockers/Concerns, Current Position, Decisions, Deferred Items, Operator Next Steps, Pending Todos, Performance Metrics (+5 more)
 
 ### Community 71 - "Community 71"
 Cohesion: 0.17
@@ -798,16 +958,20 @@ Cohesion: 0.18
 Nodes (10): Deviations from Plan, Known Stubs, Quick Task 260606-tv8: Fix Missing Sign-in Redirect in the PWA — Summary, Self-Check: PASSED, Task 1: GET /api/login backend route + tests (commit 237ec49), Task 2: One-shot login-redirect helper + tests (commit 6dc9ccd), Task 3: CalendarShell meQuery wiring (commit c2e0ab1), Threat Flags (+2 more)
 
 ### Community 85 - "Community 85"
-Cohesion: 0.13
-Nodes (18): CalendarOccurrence, CreateEventResponse, deleteEvent(), fetchSyncStatus(), MeResponse, MeUser, OccurrencesResponse, SyncStatus (+10 more)
+Cohesion: 0.20
+Nodes (11): CalendarOccurrence, deleteEvent(), DeleteConfirmationDialog(), EventDetailPopover(), formatDateTime(), ScheduleXEventModalProps, ALLDAY_OCCURRENCE, {
+  mockSetOpenEventId,
+  mockSetEventForm,
+  mockSetDeleteDialog,
+} (+3 more)
 
 ### Community 86 - "Community 86"
-Cohesion: 0.14
-Nodes (14): CalendarOccurrence, expandOccurrences(), formatUtcOffset(), makeOccurrenceId(), OccurrenceMeta, serializeTime(), __dirname, FIXTURES (+6 more)
+Cohesion: 0.25
+Nodes (8): CalendarOccurrence, expandOccurrences(), formatUtcOffset(), makeOccurrenceId(), OccurrenceMeta, serializeTime(), __dirname, FIXTURES
 
 ### Community 87 - "Community 87"
-Cohesion: 0.06
-Nodes (38): addItem(), apiFetch(), createList(), deleteItem(), deleteList(), fetchListItems(), fetchLists(), List (+30 more)
+Cohesion: 0.08
+Nodes (35): addItem(), apiFetch(), createList(), deleteItem(), deleteList(), fetchListItems(), fetchLists(), List (+27 more)
 
 ### Community 88 - "Community 88"
 Cohesion: 0.18
@@ -822,8 +986,8 @@ Cohesion: 0.20
 Nodes (9): IN-01: `RRULE_PRESETS` round-trip is lossy for any parameterized RRULE, IN-02: Move-path RRULE preservation depends silently on `rawVevent` being non-empty, Info, Iteration-2 fixes — verified, Phase 3: Code Review Report (Re-Review, Iteration 3 — final --auto pass), Summary, Warnings, WR-01: Missing cached etag still produces an unconditional PUT/DELETE (D-08 gap) (+1 more)
 
 ### Community 91 - "Community 91"
-Cohesion: 0.01
-Nodes (171): Communities (210 total, 25 thin omitted), Community 0 - "Community 0", Community 100 - "Community 100", Community 101 - "Community 101", Community 102 - "Community 102", Community 103 - "Community 103", Community 104 - "Community 104", Community 105 - "Community 105" (+163 more)
+Cohesion: 0.00
+Nodes (534): Communities (598 total, 44 thin omitted), Community 0 - "Community 0", Community 100 - "Community 100", Community 101 - "Community 101", Community 102 - "Community 102", Community 103 - "Community 103", Community 104 - "Community 104", Community 105 - "Community 105" (+526 more)
 
 ### Community 92 - "Community 92"
 Cohesion: 0.20
@@ -834,8 +998,8 @@ Cohesion: 0.20
 Nodes (9): APIs & External Services, Authentication & Identity, CI/CD & Deployment, Data Storage, Environment Configuration, External Integrations, Monitoring & Observability, Network & Transport (+1 more)
 
 ### Community 94 - "Community 94"
-Cohesion: 0.22
-Nodes (5): AppNav(), AppNavProps, ColorLegend(), ColorLegendProps, LegendMember
+Cohesion: 0.12
+Nodes (11): AppNav(), AppNavProps, BottomTabBar(), isPhone(), tabActiveOverride, tabBase, ColorLegend(), ColorLegendProps (+3 more)
 
 ### Community 95 - "Community 95"
 Cohesion: 0.22
@@ -914,26 +1078,19 @@ Cohesion: 0.25
 Nodes (7): Commits, Deviations from Plan, Evidence Recorded (verbatim), Quick Task 260607-u8o: Record SSE-over-Pangolin Smoke Test PASS Summary, Self-Check: PASSED, Verification, What Was Done
 
 ### Community 114 - "Community 114"
-Cohesion: 0.13
-Nodes (11): WritableCalendar, renderPopover(), EDIT_OCCURRENCE, LATE_OCCURRENCE, {
-  mockSetEventForm,
+Cohesion: 0.10
+Nodes (16): WritableCalendar, makeQueryClient(), {
+  mockDeleteEvent,
+  mockSetDeleteDialog,
   mockSetLastSyncedUid,
-  mockCreateEvent,
-  mockUpdateEvent,
-  mockFetchWritableCalendars,
-}, ONE_CALENDAR, RECURRING_OCCURRENCE, renderForm() (+3 more)
+  mockSetOpenEventId,
+  mockDeleteDialogOpen,
+  mockDeleteDialogUid,
+}, renderDialog(), renderPopover(), ALL_DAY_OCCURRENCE, EDIT_OCCURRENCE, LATE_OCCURRENCE (+8 more)
 
 ### Community 115 - "Community 115"
-Cohesion: 0.25
-Nodes (4): DEFAULT_FORM_PAYLOAD, FAKE_CRED_ROW, mockPendingRows, {
-  mockUpdateSet,
-  mockUpdate,
-  mockWherePending,
-  mockWhereCalEvents,
-  mockFromFn,
-  mockSelectFn,
-  mockDecryptPassword,
-}
+Cohesion: 0.07
+Nodes (29): 44px touch target (all interactive elements), `apps/api/src/broker/reminderScheduler.ts`, `apps/api/src/db/schema.ts` — add `pushSubscriptions` table, `apps/api/src/index.ts` (modifications), `apps/api/src/lib/eventChangeDispatcher.ts`, `apps/api/src/lib/pushCoalescer.ts`, `apps/api/src/lib/pushDispatcher.ts`, `apps/api/src/routes/push.ts` (POST /api/push/subscription, DELETE, GET /api/push/vapid-public-key) (+21 more)
 
 ### Community 116 - "Community 116"
 Cohesion: 0.25
@@ -944,8 +1101,8 @@ Cohesion: 0.25
 Nodes (7): Codebase Structure, Directory Layout, Directory Purposes, Key File Locations, Naming Conventions, Special Directories, Where to Add New Code
 
 ### Community 118 - "Community 118"
-Cohesion: 0.25
-Nodes (4): ErrorBoundary, ErrorBoundaryProps, ErrorBoundaryState, queryClient
+Cohesion: 0.18
+Nodes (5): SessionExpiredError, ErrorBoundary, ErrorBoundaryProps, ErrorBoundaryState, queryClient
 
 ### Community 119 - "Community 119"
 Cohesion: 0.07
@@ -956,27 +1113,20 @@ Cohesion: 0.29
 Nodes (6): Architectural Decisions, Capability Proven End-to-End, Out of Scope (Deferred to Later Slices), Stack Touched in Phase 1, Subsequent Slice Plan, Walking Skeleton — FamilySync
 
 ### Community 121 - "Community 121"
-Cohesion: 0.50
-Nodes (4): DeleteConfirmationDialog(), makeQueryClient(), {
-  mockDeleteEvent,
-  mockSetDeleteDialog,
-  mockSetLastSyncedUid,
-  mockSetOpenEventId,
-  mockDeleteDialogOpen,
-  mockDeleteDialogUid,
-}, renderDialog()
+Cohesion: 0.07
+Nodes (26): Accessibility Requirements, Checker Sign-Off, Color, Component Inventory, Copywriting Contract, Design System, Event change — modified event (NOTIF-03, change), Event change — new event (NOTIF-03, new) (+18 more)
 
 ### Community 122 - "Community 122"
-Cohesion: 0.07
-Nodes (30): checkConstraint, compositePrimaryKeys, foreignKeys, columns, name, indexes, name, uniqueConstraints (+22 more)
+Cohesion: 0.22
+Nodes (9): checkConstraint, compositePrimaryKeys, foreignKeys, columns, name, name, uniqueConstraints, calendar_outbox_id (+1 more)
 
 ### Community 123 - "Community 123"
 Cohesion: 0.29
 Nodes (4): shimmerStyle, SkeletonCalendar(), SkeletonCalendarProps, SkeletonVariant
 
 ### Community 124 - "Community 124"
-Cohesion: 0.38
-Nodes (5): BreakpointGroup, CalendarStore, getBreakpointGroup(), readPersistedView(), viewStorageKey()
+Cohesion: 0.22
+Nodes (15): addDaysISO(), computeNewAllDayEnd(), computeNewTimedEnd(), dateDiffDays(), localDateISO(), localTimeHHMM(), localWallClockToUtcIso(), pad2() (+7 more)
 
 ### Community 125 - "Community 125"
 Cohesion: 0.33
@@ -1119,12 +1269,12 @@ Cohesion: 0.09
 Nodes (21): API Surface, `DELETE /api/events/:uid`, `DELETE /api/list-items/:itemId`, `DELETE /api/lists/:id`, `GET /api/events`, `GET /api/events/sync-status`, `GET /api/events/writable-calendars`, `GET /api/lists` (+13 more)
 
 ### Community 160 - "Community 160"
-Cohesion: 0.50
-Nodes (3): Adopt drizzle generate+migrate workflow (retire db:push on MariaDB), Goal, Tasks
+Cohesion: 0.08
+Nodes (25): `apps/api/src/broker/expand.ts` (service, transform) — D-08, `apps/api/src/broker/outboxWorker.ts` (service, CRUD) — D-06, `apps/api/src/broker/vevent.ts` (service, transform) — D-06, `apps/api/tests/broker/expand.test.ts` (test, transform) — D-06, D-08, `apps/api/tests/broker/vevent.test.ts` (test, transform) — D-06, `apps/pwa/src/api/client.ts` (service, request-response) — D-06, D-11, `apps/pwa/src/components/CalendarShell.tsx` (component, request-response) — D-10, D-11, `apps/pwa/src/components/EventForm.tsx` (component, request-response) — D-04, D-06, D-07, D-08 (+17 more)
 
 ### Community 161 - "Community 161"
-Cohesion: 0.50
-Nodes (3): Context to bring into the session, Kick off FamilySync with /gsd:new-project, Pre-work before running
+Cohesion: 0.08
+Nodes (25): list_shares_id, list_shares_user_id_users_id_fk, columns, isUnique, name, idx_list_shares_user_id, checkConstraint, compositePrimaryKeys (+17 more)
 
 ### Community 162 - "Community 162"
 Cohesion: 0.67
@@ -1162,13 +1312,17 @@ Nodes (3): Core (already installed — no new installs needed), New Dependencies
 Cohesion: 0.67
 Nodes (3): plan_review, source_grounding, source_grounding_authority
 
+### Community 193 - "Community 193"
+Cohesion: 0.67
+Nodes (3): graphify, auto_update, enabled
+
 ### Community 210 - "Community 210"
-Cohesion: 0.16
-Nodes (7): listItems, lists, listShares, memberCredentials, users, getAccessibleListIds(), getApp()
+Cohesion: 0.09
+Nodes (13): mockDb, db, pool, listItems, lists, listShares, users, getAccessibleListIds() (+5 more)
 
 ### Community 211 - "Community 211"
-Cohesion: 0.11
-Nodes (19): columns, autoincrement, name, notNull, primaryKey, type, color, ctag (+11 more)
+Cohesion: 0.08
+Nodes (25): columns, autoincrement, name, notNull, primaryKey, type, color, display_name (+17 more)
 
 ### Community 212 - "Community 212"
 Cohesion: 0.11
@@ -1183,20 +1337,20 @@ Cohesion: 0.12
 Nodes (16): CR-01: Sharee can de-share or re-share a list — privilege escalation on `isShared` toggle, CR-02: SSE subscription scope is stale — newly shared lists never delivered to live subscribers, CR-03: `Number(c.req.param(...))` — NaN propagates silently into DB queries, Critical Issues, IN-01: `useListSSE` connects to `/api/sse/lists` — not scoped to the current `listId`, IN-02: `getAccessibleListIds` issues two sequential DB round-trips that could be one query, IN-03: The 401 test in `lists.test.ts` is a no-op assertion, Info (+8 more)
 
 ### Community 215 - "Community 215"
-Cohesion: 0.12
-Nodes (17): checkConstraint, compositePrimaryKeys, foreignKeys, columns, name, indexes, name, uniqueConstraints (+9 more)
+Cohesion: 0.50
+Nodes (4): compositePrimaryKeys, columns, name, calendars_id
 
 ### Community 216 - "Community 216"
-Cohesion: 0.12
-Nodes (17): list_items_id, list_items_list_id_lists_id_fk, checkConstraint, compositePrimaryKeys, foreignKeys, columns, name, columnsFrom (+9 more)
+Cohesion: 0.22
+Nodes (9): list_items_id, checkConstraint, compositePrimaryKeys, foreignKeys, columns, name, name, uniqueConstraints (+1 more)
 
 ### Community 217 - "Community 217"
 Cohesion: 0.12
-Nodes (17): list_shares_id, columns, isUnique, name, idx_list_shares_user_id, checkConstraint, columns, compositePrimaryKeys (+9 more)
+Nodes (17): list_shares_id, columns, isUnique, name, idx_list_shares_user_id, checkConstraint, compositePrimaryKeys, foreignKeys (+9 more)
 
 ### Community 218 - "Community 218"
-Cohesion: 0.12
-Nodes (17): list_shares_list_id_lists_id_fk, list_shares_user_id_users_id_fk, foreignKeys, columnsFrom, columnsTo, name, onDelete, onUpdate (+9 more)
+Cohesion: 0.25
+Nodes (8): list_shares_list_id_lists_id_fk, columnsFrom, columnsTo, name, onDelete, onUpdate, tableFrom, tableTo
 
 ### Community 219 - "Community 219"
 Cohesion: 0.12
@@ -1235,52 +1389,52 @@ Cohesion: 0.15
 Nodes (13): indexes, columns, isUnique, name, columns, isUnique, name, columns (+5 more)
 
 ### Community 228 - "Community 228"
-Cohesion: 0.15
-Nodes (13): columns, group_id, last_error, autoincrement, name, notNull, primaryKey, type (+5 more)
+Cohesion: 0.06
+Nodes (32): API Reference, Authentication, Calendar Events, `DELETE /api/events/:uid`, `DELETE /api/list-items/:itemId`, `DELETE /api/lists/:id`, `DELETE /api/push/subscription`, Endpoints Overview (+24 more)
 
 ### Community 229 - "Community 229"
-Cohesion: 0.15
-Nodes (13): list_id, user_id, autoincrement, name, notNull, primaryKey, type, columns (+5 more)
+Cohesion: 0.11
+Nodes (19): id, rank, text, autoincrement, name, notNull, primaryKey, type (+11 more)
 
 ### Community 230 - "Community 230"
-Cohesion: 0.15
-Nodes (13): name, owner_id, columns, autoincrement, name, notNull, primaryKey, type (+5 more)
+Cohesion: 0.08
+Nodes (24): is_shared, name, lists_owner_id_users_id_fk, columns, isUnique, name, idx_lists_owner_id, autoincrement (+16 more)
 
 ### Community 231 - "Community 231"
-Cohesion: 0.15
-Nodes (13): rank, text, columns, autoincrement, name, notNull, primaryKey, type (+5 more)
+Cohesion: 0.09
+Nodes (21): 1. Install dependencies, 2. Start the dev database and Redis, 3. Configure environment variables, API dev loop, `apps/api` scripts, `apps/pwa` scripts, Build Commands, Code Style (+13 more)
 
 ### Community 232 - "Community 232"
-Cohesion: 0.15
-Nodes (13): indexes, columns, isUnique, name, columns, isUnique, name, columns (+5 more)
+Cohesion: 0.06
+Nodes (33): columnsFrom, columnsTo, name, onDelete, onUpdate, tableFrom, tableTo, checkConstraint (+25 more)
 
 ### Community 233 - "Community 233"
-Cohesion: 0.15
-Nodes (13): autoincrement, name, notNull, primaryKey, type, columns, autoincrement, name (+5 more)
+Cohesion: 0.11
+Nodes (19): autoincrement, name, notNull, primaryKey, type, columns, autoincrement, name (+11 more)
 
 ### Community 234 - "Community 234"
 Cohesion: 0.15
 Nodes (13): indexes, columns, isUnique, name, columns, isUnique, name, columns (+5 more)
 
 ### Community 235 - "Community 235"
-Cohesion: 0.15
-Nodes (13): name, owner_id, columns, autoincrement, name, notNull, primaryKey, type (+5 more)
+Cohesion: 0.10
+Nodes (20): is_shared, name, owner_id, autoincrement, default, name, notNull, primaryKey (+12 more)
 
 ### Community 236 - "Community 236"
-Cohesion: 0.15
-Nodes (13): rank, text, columns, autoincrement, name, notNull, primaryKey, type (+5 more)
+Cohesion: 0.10
+Nodes (20): autoincrement, default, name, notNull, primaryKey, type, checked, rank (+12 more)
 
 ### Community 237 - "Community 237"
-Cohesion: 0.17
-Nodes (12): checkConstraint, compositePrimaryKeys, foreignKeys, columns, name, name, uniqueConstraints, calendar_events_id (+4 more)
+Cohesion: 0.15
+Nodes (13): checkConstraint, foreignKeys, indexes, name, uniqueConstraints, columns, isUnique, name (+5 more)
 
 ### Community 238 - "Community 238"
-Cohesion: 0.17
-Nodes (12): list_shares_id, checkConstraint, compositePrimaryKeys, foreignKeys, columns, name, name, uniqueConstraints (+4 more)
+Cohesion: 0.08
+Nodes (25): list_shares_id, list_shares_list_id_lists_id_fk, columns, isUnique, name, idx_list_shares_user_id, checkConstraint, compositePrimaryKeys (+17 more)
 
 ### Community 239 - "Community 239"
-Cohesion: 0.17
-Nodes (12): checkConstraint, compositePrimaryKeys, foreignKeys, columns, name, name, uniqueConstraints, calendar_events_id (+4 more)
+Cohesion: 0.13
+Nodes (17): runReminderCheck(), sentReminders, startReminderScheduler(), yyyyMmDd(), calendarEvents, pushSubscriptions, notifyListChange(), sendListChangePush() (+9 more)
 
 ### Community 240 - "Community 240"
 Cohesion: 0.18
@@ -1288,19 +1442,19 @@ Nodes (10): Accepted Risks Log, Audit Observations (non-blocking, from 04-REVIEW
 
 ### Community 241 - "Community 241"
 Cohesion: 0.18
-Nodes (10): Community Hubs (Navigation), Corpus Check, God Nodes (most connected - your core abstractions), Graph Freshness, Graph Report - familysync  (2026-06-09), Import Cycles, Knowledge Gaps, Suggested Questions (+2 more)
+Nodes (10): Community Hubs (Navigation), Corpus Check, God Nodes (most connected - your core abstractions), Graph Freshness, Graph Report - familysync  (2026-06-10), Import Cycles, Knowledge Gaps, Suggested Questions (+2 more)
 
 ### Community 242 - "Community 242"
 Cohesion: 0.18
 Nodes (3): MockEventSource, MockEventSourceInstance, mockInstances
 
 ### Community 243 - "Community 243"
-Cohesion: 0.18
-Nodes (11): lists_owner_id_users_id_fk, columns, isUnique, name, idx_lists_owner_id, foreignKeys, indexes, name (+3 more)
+Cohesion: 0.09
+Nodes (21): Auth flow (999.2/999.3), Auth-flow polish (999.2 + 999.3), Canonical References, Claude's Discretion / delegated to UI-phase, Deferred Ideas, Established Patterns, Event-form end-tracking (999.7) — applies to ALL events, not just recurring, Event form / write-back (999.6/7/8/9) (+13 more)
 
 ### Community 244 - "Community 244"
-Cohesion: 0.18
-Nodes (11): lists_owner_id_users_id_fk, columns, isUnique, name, idx_lists_owner_id, foreignKeys, indexes, name (+3 more)
+Cohesion: 0.12
+Nodes (15): dialect, lists_owner_id_users_id_fk, id, columns, isUnique, name, idx_lists_owner_id, foreignKeys (+7 more)
 
 ### Community 245 - "Community 245"
 Cohesion: 0.22
@@ -1323,12 +1477,12 @@ Cohesion: 0.22
 Nodes (9): columns, isUnique, name, columns, isUnique, name, idx_list_items_list_id_checked, idx_list_items_list_id_rank (+1 more)
 
 ### Community 250 - "Community 250"
-Cohesion: 0.22
-Nodes (9): checkConstraint, compositePrimaryKeys, foreignKeys, columns, name, name, uniqueConstraints, calendar_outbox_id (+1 more)
+Cohesion: 0.25
+Nodes (8): columnsFrom, columnsTo, name, onDelete, onUpdate, tableFrom, tableTo, calendar_outbox_user_id_users_id_fk
 
 ### Community 251 - "Community 251"
-Cohesion: 0.22
-Nodes (9): foreignKeys, columnsFrom, columnsTo, name, onDelete, onUpdate, tableFrom, tableTo (+1 more)
+Cohesion: 0.25
+Nodes (8): list_items_list_id_lists_id_fk, columnsFrom, columnsTo, name, onDelete, onUpdate, tableFrom, tableTo
 
 ### Community 252 - "Community 252"
 Cohesion: 0.22
@@ -1371,8 +1525,8 @@ Cohesion: 0.25
 Nodes (8): POST /api/lists, auth, body, description, file, method, path, response
 
 ### Community 262 - "Community 262"
-Cohesion: 0.25
-Nodes (8): columnsFrom, columnsTo, name, onDelete, onUpdate, tableFrom, tableTo, calendar_events_calendar_id_calendars_id_fk
+Cohesion: 0.10
+Nodes (20): Canonical References, Carried forward — locked, NOT re-discussed, Claude's Discretion (researcher / planner decide), Deferred Ideas, Established Patterns, Existing Code Insights, Implementation Decisions, Integration code (read before implementing) (+12 more)
 
 ### Community 263 - "Community 263"
 Cohesion: 0.25
@@ -1383,24 +1537,24 @@ Cohesion: 0.25
 Nodes (8): updated_at, autoincrement, default, name, notNull, onUpdate, primaryKey, type
 
 ### Community 265 - "Community 265"
-Cohesion: 0.25
-Nodes (8): list_shares_list_id_lists_id_fk, columnsFrom, columnsTo, name, onDelete, onUpdate, tableFrom, tableTo
+Cohesion: 0.16
+Nodes (12): emitter, ListEvent, publishListEvent(), subscribeListEvents(), rankBetween(), rankForAppend(), createItemSchema, createListSchema (+4 more)
 
 ### Community 266 - "Community 266"
 Cohesion: 0.25
 Nodes (8): list_shares_user_id_users_id_fk, columnsFrom, columnsTo, name, onDelete, onUpdate, tableFrom, tableTo
 
 ### Community 267 - "Community 267"
-Cohesion: 0.25
-Nodes (8): columnsFrom, columnsTo, name, onDelete, onUpdate, tableFrom, tableTo, calendar_events_calendar_id_calendars_id_fk
+Cohesion: 0.10
+Nodes (20): CR-01: `recurrenceUntil` is not validated as a date before being spliced into an RRULE and written to Fastmail, Critical Issues, IN-01: Dead/misleading interface doc comment in `client.ts` CalendarOccurrence, IN-02: `resolveDefaultView` ignores its only branch's intent, IN-03: `members` list in CalendarShell is always length-1 (only the current user), IN-04: `recurrenceCount` default of `1` is sent-eligible the instant bound flips to "count", IN-05: Duplicated focus-trap implementation across two dialogs, IN-06: `weekly-count3.ics` fixture DESCRIPTION exceeds the typical 75-octet ICS line without folding (+12 more)
 
 ### Community 268 - "Community 268"
-Cohesion: 0.25
-Nodes (8): columnsFrom, columnsTo, name, onDelete, onUpdate, tableFrom, tableTo, calendar_outbox_user_id_users_id_fk
+Cohesion: 0.12
+Nodes (15): Authentication, Backend modules, Calendar background sync (poller), Calendar read (typical request), Calendar write (create/edit/delete), Component Interaction, Data Flow, Directory Rationale (+7 more)
 
 ### Community 269 - "Community 269"
-Cohesion: 0.25
-Nodes (8): checkConstraint, columns, compositePrimaryKeys, columns, name, name, calendars_id, calendars
+Cohesion: 0.12
+Nodes (17): checkConstraint, compositePrimaryKeys, foreignKeys, columns, name, indexes, name, uniqueConstraints (+9 more)
 
 ### Community 270 - "Community 270"
 Cohesion: 0.25
@@ -1439,8 +1593,8 @@ Cohesion: 0.29
 Nodes (7): autoincrement, default, name, notNull, primaryKey, type, all_day
 
 ### Community 279 - "Community 279"
-Cohesion: 0.29
-Nodes (7): autoincrement, default, name, notNull, primaryKey, type, attempt_count
+Cohesion: 0.11
+Nodes (19): autoincrement, name, notNull, primaryKey, type, columns, calendar_object_url, group_id (+11 more)
 
 ### Community 280 - "Community 280"
 Cohesion: 0.29
@@ -1448,11 +1602,11 @@ Nodes (7): columns, autoincrement, name, notNull, primaryKey, type, calendar_id
 
 ### Community 281 - "Community 281"
 Cohesion: 0.29
-Nodes (7): autoincrement, default, name, notNull, primaryKey, type, checked
+Nodes (7): autoincrement, default, name, notNull, primaryKey, type, attempt_count
 
 ### Community 282 - "Community 282"
-Cohesion: 0.29
-Nodes (7): created_at, autoincrement, default, name, notNull, primaryKey, type
+Cohesion: 0.10
+Nodes (20): Backlog, Overview, Phase 1: Foundation + Broker Spike, Phase 2: Calendar Display, Phase 3: Event Write-Back + PWA Install, Phase 4: Shared Lists + Live Sync, Phase 5: Web Push Notifications, Phase 6: UX Polish (+12 more)
 
 ### Community 283 - "Community 283"
 Cohesion: 0.29
@@ -1460,7 +1614,7 @@ Nodes (7): has_rrule, autoincrement, default, name, notNull, primaryKey, type
 
 ### Community 284 - "Community 284"
 Cohesion: 0.29
-Nodes (7): is_shared, autoincrement, default, name, notNull, primaryKey, type
+Nodes (7): created_at, autoincrement, default, name, notNull, primaryKey, type
 
 ### Community 285 - "Community 285"
 Cohesion: 0.29
@@ -1479,24 +1633,24 @@ Cohesion: 0.29
 Nodes (7): autoincrement, default, name, notNull, primaryKey, type, attempt_count
 
 ### Community 289 - "Community 289"
-Cohesion: 0.29
-Nodes (7): columns, autoincrement, name, notNull, primaryKey, type, calendar_id
+Cohesion: 0.10
+Nodes (20): columns, has_rrule, object_url, raw_vevent, autoincrement, default, name, notNull (+12 more)
 
 ### Community 290 - "Community 290"
-Cohesion: 0.29
-Nodes (7): autoincrement, default, name, notNull, primaryKey, type, checked
+Cohesion: 0.10
+Nodes (20): autoincrement, default, name, notNull, primaryKey, type, checked, rank (+12 more)
 
 ### Community 291 - "Community 291"
-Cohesion: 0.29
-Nodes (7): created_at, autoincrement, default, name, notNull, primaryKey, type
+Cohesion: 0.10
+Nodes (20): created_at, list_id, user_id, autoincrement, default, name, notNull, primaryKey (+12 more)
 
 ### Community 292 - "Community 292"
-Cohesion: 0.29
-Nodes (7): has_rrule, autoincrement, default, name, notNull, primaryKey, type
+Cohesion: 0.13
+Nodes (14): 1. Clone the repository, 2. Enable pnpm via corepack, 3. Install dependencies, 4. Copy the environment file, 5. Start the database services, 6. Run database migrations, 7. Build and start the API, 8. Start the PWA dev server (+6 more)
 
 ### Community 293 - "Community 293"
-Cohesion: 0.29
-Nodes (7): is_shared, autoincrement, default, name, notNull, primaryKey, type
+Cohesion: 0.11
+Nodes (18): CR-01: `recurrenceUntil` not validated as a date before RRULE splice, Fixed Issues, IN-01: Stale `CalendarOccurrence.id` doc comment in client.ts, IN-02: `resolveDefaultView` indirection, IN-03: `members` list in CalendarShell is always length-1, IN-04: `recurrenceCount` default of `1` is send-eligible the instant bound flips to "count", IN-05: Duplicated focus-trap implementation across two dialogs, IN-06: `weekly-count3.ics` DESCRIPTION line exceeds 75 octets without folding (+10 more)
 
 ### Community 294 - "Community 294"
 Cohesion: 0.29
@@ -1631,20 +1785,20 @@ Cohesion: 0.33
 Nodes (5): entries, _meta, commit, updated_at, version
 
 ### Community 327 - "Community 327"
-Cohesion: 0.53
-Nodes (4): emitter, ListEvent, publishListEvent(), subscribeListEvents()
+Cohesion: 0.14
+Nodes (13): Broker Encryption, Config File Reference, Database, Defaults Summary, Environment Variables, FamilySync — Configuration Reference, Local Development (host-side), OIDC / Authelia Authentication (+5 more)
 
 ### Community 328 - "Community 328"
-Cohesion: 0.33
-Nodes (6): autoincrement, name, notNull, primaryKey, type, calendar_object_url
+Cohesion: 0.11
+Nodes (18): CR-01: `recurrenceUntil` not validated as a date before RRULE splice, Fixed Issues, IN-01: Stale `CalendarOccurrence.id` doc comment in client.ts, IN-02: `resolveDefaultView` indirection, IN-03: `members` list in CalendarShell is always length-1, IN-04: `recurrenceCount` default of `1` is send-eligible the instant bound flips to "count", IN-05: Duplicated focus-trap implementation across two dialogs, IN-06: `weekly-count3.ics` DESCRIPTION line exceeds 75 octets without folding (+10 more)
 
 ### Community 329 - "Community 329"
-Cohesion: 0.33
-Nodes (6): autoincrement, name, notNull, primaryKey, type, calendar_url
+Cohesion: 0.08
+Nodes (25): columns, autoincrement, name, notNull, primaryKey, type, color, ctag (+17 more)
 
 ### Community 330 - "Community 330"
-Cohesion: 0.33
-Nodes (6): dtstart_date, autoincrement, name, notNull, primaryKey, type
+Cohesion: 0.15
+Nodes (13): list_id, user_id, autoincrement, name, notNull, primaryKey, type, columns (+5 more)
 
 ### Community 331 - "Community 331"
 Cohesion: 0.33
@@ -1655,16 +1809,16 @@ Cohesion: 0.33
 Nodes (6): etag, autoincrement, name, notNull, primaryKey, type
 
 ### Community 333 - "Community 333"
-Cohesion: 0.33
-Nodes (6): id, autoincrement, name, notNull, primaryKey, type
+Cohesion: 0.11
+Nodes (17): All-day events, Area selection, Attribution, Claude's Discretion, Copy & anti-spam, Dead-subscription recovery, Deferred Ideas, Detail level (+9 more)
 
 ### Community 334 - "Community 334"
-Cohesion: 0.33
-Nodes (6): last_synced_at, autoincrement, name, notNull, primaryKey, type
+Cohesion: 0.11
+Nodes (17): 1. iOS PWA install + notification permission grant, 2. iOS 15-minute reminder delivery, 3. iOS gesture gate validation (NEW-CR-01), 4. iOS subscription health-check (D-10 / success criterion 4), 5. Multi-device push delivery (end-to-end NOTIF-02 / NOTIF-03), Anti-Patterns Found, Behavioral Spot-Checks, D-05 Scope Narrowing Confirmation (+9 more)
 
 ### Community 335 - "Community 335"
-Cohesion: 0.33
-Nodes (6): object_url, autoincrement, name, notNull, primaryKey, type
+Cohesion: 0.29
+Nodes (7): created_at, autoincrement, default, name, notNull, primaryKey, type
 
 ### Community 336 - "Community 336"
 Cohesion: 0.33
@@ -1675,32 +1829,32 @@ Cohesion: 0.33
 Nodes (6): payload, autoincrement, name, notNull, primaryKey, type
 
 ### Community 338 - "Community 338"
-Cohesion: 0.33
-Nodes (6): raw_vevent, autoincrement, name, notNull, primaryKey, type
+Cohesion: 0.12
+Nodes (16): Decisions Made, Deviations from Plan, Grep sanity, Known Stubs, Phase quick-260610-hbu Plan 01: Reminder Scheduler Resilience Summary, pnpm --filter @familysync/api test (full suite), pnpm --filter @familysync/api test (reminderScheduler only), pnpm --filter @familysync/api typecheck (+8 more)
 
 ### Community 339 - "Community 339"
-Cohesion: 0.33
-Nodes (6): sync_token, autoincrement, name, notNull, primaryKey, type
+Cohesion: 0.17
+Nodes (11): Database migrations, Development, Environment variables, @familysync/api, Further reading, Prerequisites, Production, Running in the workspace (+3 more)
 
 ### Community 340 - "Community 340"
-Cohesion: 0.33
-Nodes (6): uid, autoincrement, name, notNull, primaryKey, type
+Cohesion: 0.17
+Nodes (12): checkConstraint, compositePrimaryKeys, foreignKeys, columns, name, name, uniqueConstraints, calendar_events_id (+4 more)
 
 ### Community 341 - "Community 341"
 Cohesion: 0.33
 Nodes (6): url, autoincrement, name, notNull, primaryKey, type
 
 ### Community 342 - "Community 342"
-Cohesion: 0.33
-Nodes (6): autoincrement, name, notNull, primaryKey, type, color
+Cohesion: 0.29
+Nodes (7): is_shared, autoincrement, default, name, notNull, primaryKey, type
 
 ### Community 343 - "Community 343"
-Cohesion: 0.33
-Nodes (6): ctag, autoincrement, name, notNull, primaryKey, type
+Cohesion: 0.08
+Nodes (25): columns, ctag, display_name, last_synced_at, url, autoincrement, name, notNull (+17 more)
 
 ### Community 344 - "Community 344"
-Cohesion: 0.33
-Nodes (6): display_name, autoincrement, name, notNull, primaryKey, type
+Cohesion: 0.12
+Nodes (17): checkConstraint, compositePrimaryKeys, foreignKeys, columns, name, indexes, name, uniqueConstraints (+9 more)
 
 ### Community 345 - "Community 345"
 Cohesion: 0.33
@@ -1711,8 +1865,8 @@ Cohesion: 0.33
 Nodes (6): dtstart_utc, autoincrement, name, notNull, primaryKey, type
 
 ### Community 347 - "Community 347"
-Cohesion: 0.33
-Nodes (6): etag, autoincrement, name, notNull, primaryKey, type
+Cohesion: 0.12
+Nodes (17): list_shares_id, columns, isUnique, name, idx_list_shares_user_id, checkConstraint, compositePrimaryKeys, foreignKeys (+9 more)
 
 ### Community 348 - "Community 348"
 Cohesion: 0.33
@@ -1720,51 +1874,51 @@ Nodes (6): group_id, autoincrement, name, notNull, primaryKey, type
 
 ### Community 349 - "Community 349"
 Cohesion: 0.33
-Nodes (6): id, autoincrement, name, notNull, primaryKey, type
+Nodes (6): ctag, autoincrement, name, notNull, primaryKey, type
 
 ### Community 350 - "Community 350"
 Cohesion: 0.33
 Nodes (6): last_error, autoincrement, name, notNull, primaryKey, type
 
 ### Community 351 - "Community 351"
-Cohesion: 0.33
-Nodes (6): last_synced_at, autoincrement, name, notNull, primaryKey, type
+Cohesion: 0.22
+Nodes (9): list_items_id, checkConstraint, compositePrimaryKeys, foreignKeys, columns, name, name, uniqueConstraints (+1 more)
 
 ### Community 352 - "Community 352"
-Cohesion: 0.33
-Nodes (6): list_id, autoincrement, name, notNull, primaryKey, type
+Cohesion: 0.12
+Nodes (15): 1. iOS/Standalone Cold-Load and OIDC Redirect (D-10/D-11), 2. PushPermissionPrompt Spinner on iOS Device (CP-04.3), Anti-Patterns Found, Behavioral Spot-Checks, Data-Flow Trace (Level 4), Gaps Summary, Goal Achievement, Human Verification Required (+7 more)
 
 ### Community 353 - "Community 353"
-Cohesion: 0.33
-Nodes (6): object_url, autoincrement, name, notNull, primaryKey, type
+Cohesion: 0.17
+Nodes (11): Calendar Integration, Commands, Deployment, FamilySync, Installation, License, Monorepo Structure, Prerequisites (+3 more)
 
 ### Community 354 - "Community 354"
-Cohesion: 0.33
-Nodes (6): operation, autoincrement, name, notNull, primaryKey, type
+Cohesion: 0.13
+Nodes (14): 1. iOS PWA install → push subscription → 15-min reminder receipt, (1-week elapsed time, non-gating). Test 4 deferred to Phase 6 verification, 2. iOS push subscription does not receive NotAllowedError, 3. iOS subscription health-check keeps subscription alive after 1+ week of inactivity, 4. Android FCM: event-change push arrives after the other member modifies a calendar event, 5. List-change push coalescing is observable, Current Test, delivery confirmation moved to Phase 6). Phase 5 UAT resolved. (+6 more)
 
 ### Community 355 - "Community 355"
 Cohesion: 0.33
 Nodes (6): payload, autoincrement, name, notNull, primaryKey, type
 
 ### Community 356 - "Community 356"
-Cohesion: 0.33
-Nodes (6): raw_vevent, autoincrement, name, notNull, primaryKey, type
+Cohesion: 0.13
+Nodes (14): Auto-fixed Issues, Checkpoint Verification (Task 4), Deviations from Plan, Follow-Up Fix After Checkpoint, Phase 06 Plan 05: Auth-Flow Gating + Session-Expiry (D-10/D-11) Summary, Residual Device-Only Item, Self-Check: PASSED, Task 1: SessionExpiredError + handleAuthResponse (TDD) (+6 more)
 
 ### Community 357 - "Community 357"
-Cohesion: 0.33
-Nodes (6): sync_token, autoincrement, name, notNull, primaryKey, type
+Cohesion: 0.20
+Nodes (9): CI integration, Coverage requirements, File naming and location, Integration tests requiring a real database, Running tests, Test framework and setup, Test helpers, Testing (+1 more)
 
 ### Community 358 - "Community 358"
 Cohesion: 0.33
 Nodes (6): uid, autoincrement, name, notNull, primaryKey, type
 
 ### Community 359 - "Community 359"
-Cohesion: 0.33
-Nodes (6): url, autoincrement, name, notNull, primaryKey, type
+Cohesion: 0.13
+Nodes (14): Architectural Responsibility Map, Architecture Patterns, Assumptions Log, Don't Hand-Roll, Environment Availability, Known Threat Patterns for this phase, Metadata, Open Questions (+6 more)
 
 ### Community 360 - "Community 360"
-Cohesion: 0.33
-Nodes (6): user_id, autoincrement, name, notNull, primaryKey, type
+Cohesion: 0.13
+Nodes (14): Authentication & Onboarding, Calendar, Calendar, Display, Lists, Notifications, Out of Scope, PWA & Install (+6 more)
 
 ### Community 361 - "Community 361"
 Cohesion: 0.40
@@ -1927,20 +2081,20 @@ Cohesion: 0.40
 Nodes (5): exports, imports, notes, type, apps/pwa/src/store/listsStore.ts
 
 ### Community 401 - "Community 401"
-Cohesion: 0.40
-Nodes (4): dialect, id, prevId, version
+Cohesion: 0.33
+Nodes (5): dialect, id, prevId, tables, version
 
 ### Community 402 - "Community 402"
-Cohesion: 0.40
-Nodes (5): columns, isUnique, name, idx_list_shares_user_id, indexes
+Cohesion: 0.14
+Nodes (13): Auto-added: VAPID container-transposability (orchestrator requirement), Deviations from Plan, Known Stubs, Package dependencies committed separately (Rule 3 — blocking issue), Phase 05 Plan 01: Wave-0 Foundation Summary, Self-Check, Self-Check: PASSED, Task 1: Package legitimacy gate + install push dependencies (+5 more)
 
 ### Community 403 - "Community 403"
-Cohesion: 0.40
-Nodes (4): dialect, id, prevId, version
+Cohesion: 0.14
+Nodes (13): Auto-fixed Issues, Deviations from Plan, Dispatch signature simplification, Known Stubs, Phase 05 Plan 03: pushCoalescer — per-(list,actor) debounce — Summary, Self-Check, Self-Check: PASSED, Task 1: RED — fix lint warning, add actorId assertion (+5 more)
 
 ### Community 404 - "Community 404"
-Cohesion: 0.40
-Nodes (5): indexes, columns, isUnique, name, idx_calendars_user_id
+Cohesion: 0.14
+Nodes (13): Architectural Responsibility Map, Assumptions Log, Don't Hand-Roll, Environment Availability, Metadata, Open Questions (RESOLVED), Package Legitimacy Audit, Phase 5: Web Push Notifications — Research (+5 more)
 
 ### Community 405 - "Community 405"
 Cohesion: 0.50
@@ -2018,33 +2172,597 @@ Nodes (4): state-ownership, decision, files, title
 Cohesion: 0.50
 Nodes (4): write-broker-boundary, decision, files, title
 
+### Community 424 - "Community 424"
+Cohesion: 0.14
+Nodes (13): Auto-fixed Issues, Checkpoint Verification (Task 4), Deviations from Plan, Integration Fix (commit `69e5ae8`), Known Stubs, Phase 06 Plan 06: EventForm Integration Slice (999.6/7/8/9) Summary, Self-Check: PASSED, Task 1: End-Tracking + Recurrence-Bound Control (D-04, D-06, D-07, D-05 verify) (+5 more)
+
 ### Community 425 - "Community 425"
-Cohesion: 0.50
-Nodes (4): uniqueConstraints, columns, name, uniq_calendar_user_url
+Cohesion: 0.14
+Nodes (13): Accomplishments, Auto-fixed Issues, Decisions Made, Deviations from Plan, Files Created/Modified, Issues Encountered, Next Phase Readiness, Performance (+5 more)
 
 ### Community 426 - "Community 426"
 Cohesion: 0.50
 Nodes (3): dialect, entries, version
 
+### Community 427 - "Community 427"
+Cohesion: 0.15
+Nodes (12): Auto-fixed issues, Deferred (iOS Device-Only Checks), Deviations from Plan, Known Stubs, Phase 05 Plan 04: Push Vertical Slice — Subscribe, SW, Prompt Summary, Self-Check, Self-Check: PASSED, Task 1: Push subscription API + startup VAPID wiring (+4 more)
+
+### Community 428 - "Community 428"
+Cohesion: 0.15
+Nodes (12): Auto-fixed Issues, Deviations from Plan, Known Stubs, Phase 05 Plan 05: listChangeDispatcher — NOTIF-02 List-Change Push — Summary, Self-Check, Self-Check: PASSED, Task 1: listChangeDispatcher — access-scoped, self-suppressed fan-out, Task 2: Hook notifyListChange into list/item mutations (reorder excluded) (+4 more)
+
+### Community 429 - "Community 429"
+Cohesion: 0.15
+Nodes (12): Auto-fixed Issues, Deferred (iOS Device-Only Checks), Deviations from Plan, Known Stubs, Phase 05 Plan 08: Opt-Out + Reliability Surface Summary, Self-Check, Self-Check: PASSED, Task 1: usePushSubscription health-check + permission state (D-10) (+4 more)
+
+### Community 430 - "Community 430"
+Cohesion: 0.15
+Nodes (12): Auto-fixed Issues, Deviations from Plan, Known Stubs, Phase 06 Plan 02: RRULE UNTIL/COUNT Serialization + FREQ Persistence Summary, Self-Check: PASSED, Task 1: RED, Task 2: GREEN, Tasks Completed (+4 more)
+
+### Community 431 - "Community 431"
+Cohesion: 0.15
+Nodes (12): `apps/api/src/broker/expand.ts`, `apps/api/tests/broker/expand.test.ts`, `apps/api/tests/fixtures/weekly-count3.ics`, Deviations from Plan, Known Stubs, Phase 06 Plan 03: hasRrule Server-Side Exposure Summary, Self-Check: PASSED, Tasks Completed (+4 more)
+
+### Community 432 - "Community 432"
+Cohesion: 0.15
+Nodes (13): Actual bugs, Actual state of `@keyframes spin` [VERIFIED: codebase read], All-day DTEND symmetry on series edit (D-05 / WR-04), CalendarShell cold-load flash — D-10 [VERIFIED: codebase read], Confirmation prompt (D-09), Focus 2: FREQ-Persistence Bug — D-07, Focus 3: Whole-Series Edit — D-08/D-09, Focus 5: Spinner Animation — D-13 (+5 more)
+
+### Community 433 - "Community 433"
+Cohesion: 0.27
+Nodes (9): AuthSplash(), AuthSplashProps, AuthSplashState, CalendarShell(), isPhone(), resolveDefaultView(), clearLoginRedirect(), maybeRedirectToLogin() (+1 more)
+
+### Community 434 - "Community 434"
+Cohesion: 0.15
+Nodes (13): indexes, columns, isUnique, name, columns, isUnique, name, columns (+5 more)
+
+### Community 435 - "Community 435"
+Cohesion: 0.06
+Nodes (33): columnsFrom, columnsTo, name, onDelete, onUpdate, tableFrom, tableTo, checkConstraint (+25 more)
+
+### Community 436 - "Community 436"
+Cohesion: 0.33
+Nodes (6): group_id, autoincrement, name, notNull, primaryKey, type
+
+### Community 437 - "Community 437"
+Cohesion: 0.15
+Nodes (13): indexes, columns, isUnique, name, columns, isUnique, name, columns (+5 more)
+
+### Community 438 - "Community 438"
+Cohesion: 0.11
+Nodes (19): id, list_id, user_id, autoincrement, name, notNull, primaryKey, type (+11 more)
+
+### Community 439 - "Community 439"
+Cohesion: 0.08
+Nodes (24): created_at, name, owner_id, autoincrement, default, name, notNull, primaryKey (+16 more)
+
+### Community 440 - "Community 440"
+Cohesion: 0.10
+Nodes (20): autoincrement, default, name, notNull, primaryKey, type, checked, rank (+12 more)
+
+### Community 441 - "Community 441"
+Cohesion: 0.15
+Nodes (13): indexes, columns, isUnique, name, columns, isUnique, name, columns (+5 more)
+
+### Community 442 - "Community 442"
+Cohesion: 0.15
+Nodes (13): indexes, columns, isUnique, name, columns, isUnique, name, columns (+5 more)
+
+### Community 443 - "Community 443"
+Cohesion: 0.15
+Nodes (12): Cost Observations, Cross-Milestone Trends, Cumulative Quality, Key Lessons, Milestone: v1.0 — MVP, Patterns Established, Process Evolution, Project Retrospective (+4 more)
+
+### Community 444 - "Community 444"
+Cohesion: 0.17
+Nodes (11): Architecture note (no deviation — design decision), Auto-fixed issues, Deviations from Plan, Known Stubs, Phase 05 Plan 06: reminderScheduler — shared timed 15-min reminder scan — Summary, Self-Check, Self-Check: PASSED, Task 1: Implement reminderScheduler.ts (GREEN) (+3 more)
+
+### Community 445 - "Community 445"
+Cohesion: 0.17
+Nodes (11): Architecture note: Generic notification copy (not actor-attributed), Auto-fixed: D-03 actor exclusion required application-level filter, Deviations from Plan, Known Stubs, Phase 05 Plan 07: eventChangeDispatcher + syncCalendar diff/title/onChanges — Summary, Self-Check, Self-Check: PASSED, Task 1: Implement eventChangeDispatcher.ts + syncCalendar changes (GREEN) (+3 more)
+
+### Community 446 - "Community 446"
+Cohesion: 0.17
+Nodes (12): 10. API test pattern, 11. Test setup truncates list tables only, 1. Migration workflow confirmed, 2. web-push NOT installed, 3. workbox-precaching NOT installed in apps/pwa, 4. vite.config.ts is generateSW mode, 5. listEmitter.ts publish points, 6. poller.ts calls syncCalendar on ctag change (+4 more)
+
+### Community 447 - "Community 447"
+Cohesion: 0.17
+Nodes (11): apps/api/src/broker/outboxWorker.ts, apps/api/src/broker/poller.ts, apps/api/src/broker/reminderScheduler.ts, Changes Made, Deviations from Plan, Known Stubs, Quick Task 260610-i4x: Replace node-cron with setInterval in Broker Workers Summary, Self-Check: PASSED (+3 more)
+
+### Community 448 - "Community 448"
+Cohesion: 0.17
+Nodes (11): apps/pwa/src/components/InstructionSheet.tsx, apps/pwa/src/sw.ts, Auto-fixed Issues, Changes Made, Deviations from Plan, Known Stubs, Phase 260610-ka9 Plan 01: Fix Silent Android Push Notifications Summary, Self-Check: PASSED (+3 more)
+
+### Community 449 - "Community 449"
+Cohesion: 0.20
+Nodes (9): Communication with the API, Development, @familysync/pwa, Further reading, PWA install notes, Scripts, Source layout, Stack (+1 more)
+
+### Community 450 - "Community 450"
+Cohesion: 0.17
+Nodes (12): checkConstraint, compositePrimaryKeys, foreignKeys, columns, name, name, uniqueConstraints, calendar_events_id (+4 more)
+
+### Community 451 - "Community 451"
+Cohesion: 0.18
+Nodes (10): Deviations from Plan, Known Stubs, Phase 05 Plan 02: pushDispatcher — VAPID send + 410/404 prune — Summary, Plan specifies `dispatchPush(subscription, notification, dbRowId)` — test uses 2-arg form, Self-Check, Self-Check: PASSED, Task 1: Implement pushDispatcher.ts (GREEN), Tasks Executed (+2 more)
+
+### Community 452 - "Community 452"
+Cohesion: 0.18
+Nodes (11): Anti-Patterns to Avoid, Architecture Patterns, Pattern 1: web-push VAPID dispatch (TypeScript / ESM), Pattern 2: Custom Service Worker (sw.ts) — injectManifest, Pattern 3: vite.config.ts migration to injectManifest, Pattern 4: Push subscription schema (Drizzle, MariaDB), Pattern 5: Reminder Scheduler (node-cron, 1-min interval), Pattern 6: List-change coalescing debounce (+3 more)
+
+### Community 453 - "Community 453"
+Cohesion: 0.18
+Nodes (10): Anti-Patterns Found, Behavioral Spot-Checks, Gaps Summary, Goal Achievement, Human Verification Required, Key Link Verification, Observable Truths, Quick Task 260610-cr8: Adopt drizzle-kit generate+migrate Workflow — Verification Report (+2 more)
+
+### Community 454 - "Community 454"
+Cohesion: 0.18
+Nodes (10): Deviations from Plan, Known Stubs, Phase 260610-k1z Plan 01: Persist OIDC Session Cookie with Max-Age Summary, Self-Check: PASSED, Tasks Completed, Threat Flags, typecheck, Verification Results (+2 more)
+
+### Community 455 - "Community 455"
+Cohesion: 0.20
+Nodes (9): Anti-Patterns Found, Behavioral Spot-Checks, Gaps Summary, Goal Achievement, Human Verification Required, Key Link Verification, Observable Truths, Quick Task 260610-hbu: Reminder Scheduler Resilience Verification Report (+1 more)
+
+### Community 456 - "Community 456"
+Cohesion: 0.20
+Nodes (9): Anti-Patterns Found, Behavioral Spot-Checks, Goal Achievement, Human Verification Required, Key Link Verification, Observable Truths, Quick Task 260610-i4x: Verification Report, Required Artifacts (+1 more)
+
+### Community 457 - "Community 457"
+Cohesion: 0.20
+Nodes (9): Anti-Patterns Found, Behavioral Spot-Checks (Vitest), Goal Achievement, Human Verification Required, Key Link Verification, Observable Truths, Phase 260610-k1z: Persist OIDC Session Cookie with Max-Age — Verification Report, Required Artifacts (+1 more)
+
+### Community 458 - "Community 458"
+Cohesion: 0.33
+Nodes (5): dialect, id, prevId, tables, version
+
+### Community 459 - "Community 459"
+Cohesion: 0.22
+Nodes (9): Common Pitfalls, Pitfall 1: iOS subscription silently revoked after ~3 silent pushes, Pitfall 2: pushManager.subscribe() outside a user gesture fails silently on iOS, Pitfall 3: vite-plugin-pwa injectManifest — missing workbox-precaching devDependency, Pitfall 4: /callback denylist lost after SW migration, Pitfall 5: Duplicate reminder fires for events at the window boundary, Pitfall 6: calendarEvents has no title column — must parse rawVevent, Pitfall 7: web-push ESM import — requires default import with @types/web-push (+1 more)
+
+### Community 460 - "Community 460"
+Cohesion: 0.22
+Nodes (8): Deviations from Plan, Phase 06 Plan 01: End-Tracking Duration Math (D-04) Summary, Self-Check: PASSED, Tasks Completed, TDD Gate Compliance, Test Coverage, Threat Flags, What Was Built
+
+### Community 461 - "Community 461"
+Cohesion: 0.22
+Nodes (8): Checkpoint Verification (Task 2), Deviations from Plan, Phase 06 Plan 04: Sync-Indicator Animations (D-13) Summary, Residual Device-Only Item, Self-Check: PASSED, Tasks Completed, Threat Flags, What Was Built
+
+### Community 462 - "Community 462"
+Cohesion: 0.22
+Nodes (8): All-day visual treatment (999.6), Backlog scope — pull in 999.4 / 999.5?, Claude's Discretion, Deferred Ideas, Event-form behavior (999.7 end-tracking + 999.8 recurrence bound), Phase 6: UX Polish - Discussion Log, Recurring-series edit (999.9), Visual feel & sync feedback (user-added, post-questions)
+
+### Community 463 - "Community 463"
+Cohesion: 0.12
+Nodes (17): checkConstraint, compositePrimaryKeys, foreignKeys, columns, name, name, uniqueConstraints, columnsFrom (+9 more)
+
+### Community 464 - "Community 464"
+Cohesion: 0.22
+Nodes (9): list_items_id, checkConstraint, compositePrimaryKeys, foreignKeys, columns, name, name, uniqueConstraints (+1 more)
+
+### Community 465 - "Community 465"
+Cohesion: 0.22
+Nodes (9): columns, isUnique, name, columns, isUnique, name, idx_list_items_list_id_checked, idx_list_items_list_id_rank (+1 more)
+
+### Community 466 - "Community 466"
+Cohesion: 0.22
+Nodes (9): checkConstraint, compositePrimaryKeys, foreignKeys, columns, name, name, uniqueConstraints, calendar_outbox_id (+1 more)
+
+### Community 467 - "Community 467"
+Cohesion: 0.25
+Nodes (8): columnsFrom, columnsTo, name, onDelete, onUpdate, tableFrom, tableTo, calendars_user_id_users_id_fk
+
+### Community 468 - "Community 468"
+Cohesion: 0.22
+Nodes (9): columns, isUnique, name, columns, isUnique, name, idx_list_items_list_id_checked, idx_list_items_list_id_rank (+1 more)
+
+### Community 469 - "Community 469"
+Cohesion: 0.25
+Nodes (7): Critical Issues, NEW-CR-01: iOS Gesture Gate Still Broken in `PushPermissionPrompt` — `await navigator.serviceWorker.ready` Before `subscribe()`, NEW-WR-01: `sync.ts` Delete-Change Pre-Capture Misses the All-Calendars-Empty Case, Phase 5: Code Review Report (Re-review), Resolution (iteration 3), Summary (historical — pre-fix), Warnings
+
+### Community 470 - "Community 470"
+Cohesion: 0.25
+Nodes (7): Accepted Risks Log, Notes (informational — not blockers), Phase 05 — Security, Security Audit Trail, Sign-Off, Threat Register, Trust Boundaries
+
+### Community 471 - "Community 471"
+Cohesion: 0.25
+Nodes (7): Manual-Only Verifications, Per-Task Verification Map, Phase 5 — Validation Strategy, Sampling Rate, Test Infrastructure, Validation Sign-Off, Wave 0 Requirements
+
+### Community 472 - "Community 472"
+Cohesion: 0.25
+Nodes (8): Glue/UI items (not TDD-eligible, use browser verification), Phase Requirements → Test Map, Playwright-cli scope (desktop-Chromium drivable vs iOS-only), Sampling Rate, TDD-Eligible Items (pure functions with defined I/O), Test Framework, Validation Architecture, Wave 0 Gaps
+
+### Community 473 - "Community 473"
+Cohesion: 0.25
+Nodes (7): Manual-Only Verifications, Per-Task Verification Map, Phase 6 — Validation Strategy, Sampling Rate, Test Infrastructure, Validation Sign-Off, Wave 0 Requirements
+
+### Community 474 - "Community 474"
+Cohesion: 0.25
+Nodes (7): Deviations from Plan, Known Stubs, Phase quick-260610-czd Plan 01: Fix docs/deployment.md local-dev command — Summary, Self-Check: PASSED, Tasks Completed, Threat Flags, Verification Output
+
+### Community 475 - "Community 475"
+Cohesion: 0.25
+Nodes (7): Deviations from Plan, Known Stubs, Phase quick-260610-jlp Plan 01: Fix Broken "How to Enable" Link in SettingsSheet, Quality Gate Results, Self-Check: PASSED, Tasks Completed, Threat Flags
+
+### Community 476 - "Community 476"
+Cohesion: 0.22
+Nodes (9): checkConstraint, compositePrimaryKeys, foreignKeys, columns, name, name, uniqueConstraints, calendar_outbox_id (+1 more)
+
+### Community 477 - "Community 477"
+Cohesion: 0.33
+Nodes (6): raw_vevent, autoincrement, name, notNull, primaryKey, type
+
+### Community 478 - "Community 478"
+Cohesion: 0.25
+Nodes (8): columnsFrom, columnsTo, name, onDelete, onUpdate, tableFrom, tableTo, calendar_events_calendar_id_calendars_id_fk
+
+### Community 479 - "Community 479"
+Cohesion: 0.33
+Nodes (6): autoincrement, name, notNull, primaryKey, type, calendar_id
+
+### Community 480 - "Community 480"
+Cohesion: 0.25
+Nodes (8): columnsFrom, columnsTo, name, onDelete, onUpdate, tableFrom, tableTo, calendars_user_id_users_id_fk
+
+### Community 481 - "Community 481"
+Cohesion: 0.25
+Nodes (8): updated_at, autoincrement, default, name, notNull, onUpdate, primaryKey, type
+
+### Community 482 - "Community 482"
+Cohesion: 0.25
+Nodes (8): list_items_list_id_lists_id_fk, columnsFrom, columnsTo, name, onDelete, onUpdate, tableFrom, tableTo
+
+### Community 483 - "Community 483"
+Cohesion: 0.25
+Nodes (8): list_shares_list_id_lists_id_fk, columnsFrom, columnsTo, name, onDelete, onUpdate, tableFrom, tableTo
+
+### Community 484 - "Community 484"
+Cohesion: 0.25
+Nodes (8): list_shares_user_id_users_id_fk, columnsFrom, columnsTo, name, onDelete, onUpdate, tableFrom, tableTo
+
+### Community 485 - "Community 485"
+Cohesion: 0.25
+Nodes (8): columnsFrom, columnsTo, name, onDelete, onUpdate, tableFrom, tableTo, calendar_events_calendar_id_calendars_id_fk
+
+### Community 486 - "Community 486"
+Cohesion: 0.25
+Nodes (8): list_items_list_id_lists_id_fk, columnsFrom, columnsTo, name, onDelete, onUpdate, tableFrom, tableTo
+
+### Community 487 - "Community 487"
+Cohesion: 0.10
+Nodes (21): name, owner_id, updated_at, columns, autoincrement, name, notNull, primaryKey (+13 more)
+
+### Community 488 - "Community 488"
+Cohesion: 0.25
+Nodes (8): list_shares_list_id_lists_id_fk, columnsFrom, columnsTo, name, onDelete, onUpdate, tableFrom, tableTo
+
+### Community 489 - "Community 489"
+Cohesion: 0.29
+Nodes (7): Common Pitfalls, Pitfall 1: UNTIL value-type mismatch with DTSTART, Pitfall 2: UNTIL in user's local timezone vs UTC, Pitfall 3: Adding UNTIL/COUNT to the preserved RRULE on series edit, Pitfall 4: `hasRrule` flow-through schema break, Pitfall 5: TanStack Query v5 global error handler API, Pitfall 6: React `useState` initializer runs once
+
+### Community 490 - "Community 490"
+Cohesion: 0.29
+Nodes (6): 1. PushPermissionPrompt spinner animates (installed iOS PWA) — CP-04.3, 2. Authelia iOS-Safari standalone cold-load + redirect (D-10/D-11), Current Test, Gaps, Summary, Tests
+
+### Community 491 - "Community 491"
+Cohesion: 0.29
+Nodes (6): apps/api/src/db/migrations/ (including the orphan 0001_calendars_user_url_unique.sql)., - Do NOT renumber, delete, or regenerate any existing migration SQL file or snapshot in, - Do NOT run `db:migrate` or `db:push` against the live/dev DB — it holds real data., - `drizzle-kit generate` is safe: it diffs schema.ts against the JSON snapshots in meta/,, Hard constraints (do NOT violate):, never the live DB. It needs no DB connection.
+
+### Community 492 - "Community 492"
+Cohesion: 0.29
+Nodes (6): Ground truth on the library's cookie + context behavior (do NOT edit the library):, - @hono/oidc-auth/dist/index.js sets a session-scoped cookie via, Logged-out / no-session requests do NOT set it. This is the guard signal., - oidcAuthJwt is set ONLY on requests where a valid session is created/refreshed., setCookie(c, OIDC_COOKIE_NAME, session_jwt, { path, httpOnly:true, secure:true [, domain if OIDC_COOKIE_DOMAIN] }), with NO maxAge/expires, then immediately calls c.set('oidcAuthJwt', session_jwt).
+
+### Community 493 - "Community 493"
+Cohesion: 0.29
+Nodes (6): duration_ms, exit_code, graphify_version, head_at_build, status, ts
+
+### Community 494 - "Community 494"
+Cohesion: 0.29
+Nodes (7): autoincrement, default, name, notNull, primaryKey, type, all_day
+
+### Community 495 - "Community 495"
+Cohesion: 0.10
+Nodes (20): autoincrement, default, name, notNull, primaryKey, type, autoincrement, name (+12 more)
+
+### Community 496 - "Community 496"
+Cohesion: 0.33
+Nodes (6): raw_vevent, autoincrement, name, notNull, primaryKey, type
+
+### Community 497 - "Community 497"
+Cohesion: 0.25
+Nodes (8): columnsFrom, columnsTo, name, onDelete, onUpdate, tableFrom, tableTo, calendar_outbox_user_id_users_id_fk
+
+### Community 498 - "Community 498"
+Cohesion: 0.25
+Nodes (8): columnsFrom, columnsTo, name, onDelete, onUpdate, tableFrom, tableTo, calendars_user_id_users_id_fk
+
+### Community 499 - "Community 499"
+Cohesion: 0.29
+Nodes (7): has_rrule, autoincrement, default, name, notNull, primaryKey, type
+
+### Community 500 - "Community 500"
+Cohesion: 0.29
+Nodes (7): is_shared, autoincrement, default, name, notNull, primaryKey, type
+
+### Community 501 - "Community 501"
+Cohesion: 0.29
+Nodes (7): next_attempt_at, autoincrement, default, name, notNull, primaryKey, type
+
+### Community 502 - "Community 502"
+Cohesion: 0.29
+Nodes (7): status, autoincrement, default, name, notNull, primaryKey, type
+
+### Community 503 - "Community 503"
+Cohesion: 0.29
+Nodes (7): autoincrement, default, name, notNull, primaryKey, type, all_day
+
+### Community 504 - "Community 504"
+Cohesion: 0.29
+Nodes (7): autoincrement, default, name, notNull, primaryKey, type, attempt_count
+
+### Community 505 - "Community 505"
+Cohesion: 0.29
+Nodes (7): columns, raw_vevent, autoincrement, name, notNull, primaryKey, type
+
+### Community 506 - "Community 506"
+Cohesion: 0.33
+Nodes (6): autoincrement, name, notNull, primaryKey, type, calendar_url
+
+### Community 507 - "Community 507"
+Cohesion: 0.33
+Nodes (6): etag, autoincrement, name, notNull, primaryKey, type
+
+### Community 508 - "Community 508"
+Cohesion: 0.29
+Nodes (7): has_rrule, autoincrement, default, name, notNull, primaryKey, type
+
+### Community 509 - "Community 509"
+Cohesion: 0.29
+Nodes (7): next_attempt_at, autoincrement, default, name, notNull, primaryKey, type
+
+### Community 510 - "Community 510"
+Cohesion: 0.29
+Nodes (7): status, autoincrement, default, name, notNull, primaryKey, type
+
+### Community 511 - "Community 511"
+Cohesion: 0.33
+Nodes (5): Fix verification detail, IN-04: `recurrenceCount` default of `1` is send-eligible the instant bound flips to "count", Info, Phase 6: Code Review Report (re-review), Summary
+
+### Community 512 - "Community 512"
+Cohesion: 0.33
+Nodes (6): last_error, autoincrement, name, notNull, primaryKey, type
+
+### Community 513 - "Community 513"
+Cohesion: 0.15
+Nodes (13): list_id, user_id, autoincrement, name, notNull, primaryKey, type, columns (+5 more)
+
+### Community 514 - "Community 514"
+Cohesion: 0.11
+Nodes (19): columns, autoincrement, name, notNull, primaryKey, type, calendar_id, object_url (+11 more)
+
+### Community 515 - "Community 515"
+Cohesion: 0.33
+Nodes (6): operation, autoincrement, name, notNull, primaryKey, type
+
+### Community 516 - "Community 516"
+Cohesion: 0.25
+Nodes (8): list_shares_user_id_users_id_fk, columnsFrom, columnsTo, name, onDelete, onUpdate, tableFrom, tableTo
+
+### Community 517 - "Community 517"
+Cohesion: 0.25
+Nodes (8): columnsFrom, columnsTo, name, onDelete, onUpdate, tableFrom, tableTo, calendar_outbox_user_id_users_id_fk
+
+### Community 518 - "Community 518"
+Cohesion: 0.33
+Nodes (6): dtstart_date, autoincrement, name, notNull, primaryKey, type
+
+### Community 519 - "Community 519"
+Cohesion: 0.33
+Nodes (6): dtstart_utc, autoincrement, name, notNull, primaryKey, type
+
+### Community 520 - "Community 520"
+Cohesion: 0.33
+Nodes (6): etag, autoincrement, name, notNull, primaryKey, type
+
+### Community 521 - "Community 521"
+Cohesion: 0.29
+Nodes (7): autoincrement, default, name, notNull, primaryKey, type, checked
+
+### Community 522 - "Community 522"
+Cohesion: 0.33
+Nodes (6): autoincrement, name, notNull, primaryKey, type, calendar_url
+
+### Community 523 - "Community 523"
+Cohesion: 0.33
+Nodes (6): dtstart_date, autoincrement, name, notNull, primaryKey, type
+
+### Community 524 - "Community 524"
+Cohesion: 0.33
+Nodes (6): object_url, autoincrement, name, notNull, primaryKey, type
+
+### Community 525 - "Community 525"
+Cohesion: 0.33
+Nodes (6): payload, autoincrement, name, notNull, primaryKey, type
+
+### Community 526 - "Community 526"
+Cohesion: 0.33
+Nodes (6): sync_token, autoincrement, name, notNull, primaryKey, type
+
+### Community 527 - "Community 527"
+Cohesion: 0.33
+Nodes (6): owner_id, autoincrement, name, notNull, primaryKey, type
+
+### Community 528 - "Community 528"
+Cohesion: 0.33
+Nodes (6): uid, autoincrement, name, notNull, primaryKey, type
+
+### Community 529 - "Community 529"
+Cohesion: 0.20
+Nodes (9): dialect, id, idx_lists_owner_id, indexes, name, prevId, tables, lists (+1 more)
+
+### Community 530 - "Community 530"
+Cohesion: 0.33
+Nodes (6): autoincrement, name, notNull, primaryKey, type, calendar_id
+
+### Community 531 - "Community 531"
+Cohesion: 0.11
+Nodes (19): autoincrement, name, notNull, primaryKey, type, columns, calendar_object_url, group_id (+11 more)
+
+### Community 532 - "Community 532"
+Cohesion: 0.11
+Nodes (19): columns, autoincrement, name, notNull, primaryKey, type, color, display_name (+11 more)
+
+### Community 533 - "Community 533"
+Cohesion: 0.33
+Nodes (6): autoincrement, name, notNull, primaryKey, type, color
+
+### Community 534 - "Community 534"
+Cohesion: 0.33
+Nodes (6): id, autoincrement, name, notNull, primaryKey, type
+
+### Community 535 - "Community 535"
+Cohesion: 0.33
+Nodes (6): dtstart_date, autoincrement, name, notNull, primaryKey, type
+
+### Community 536 - "Community 536"
+Cohesion: 0.33
+Nodes (6): dtstart_utc, autoincrement, name, notNull, primaryKey, type
+
+### Community 537 - "Community 537"
+Cohesion: 0.33
+Nodes (6): etag, autoincrement, name, notNull, primaryKey, type
+
+### Community 538 - "Community 538"
+Cohesion: 0.33
+Nodes (6): sync_token, autoincrement, name, notNull, primaryKey, type
+
+### Community 539 - "Community 539"
+Cohesion: 0.33
+Nodes (6): url, autoincrement, name, notNull, primaryKey, type
+
+### Community 540 - "Community 540"
+Cohesion: 0.33
+Nodes (6): ctag, autoincrement, name, notNull, primaryKey, type
+
+### Community 541 - "Community 541"
+Cohesion: 0.33
+Nodes (6): object_url, autoincrement, name, notNull, primaryKey, type
+
+### Community 542 - "Community 542"
+Cohesion: 0.33
+Nodes (6): operation, autoincrement, name, notNull, primaryKey, type
+
+### Community 543 - "Community 543"
+Cohesion: 0.33
+Nodes (5): canonical_queue, created_at, excluded, gap_queue, review_queue
+
+### Community 544 - "Community 544"
+Cohesion: 0.33
+Nodes (6): payload, autoincrement, name, notNull, primaryKey, type
+
+### Community 545 - "Community 545"
+Cohesion: 0.33
+Nodes (6): title, autoincrement, name, notNull, primaryKey, type
+
+### Community 546 - "Community 546"
+Cohesion: 0.33
+Nodes (6): uid, autoincrement, name, notNull, primaryKey, type
+
+### Community 547 - "Community 547"
+Cohesion: 0.40
+Nodes (5): Phase Requirements → Test Map, Sampling Rate, Test Framework, Validation Architecture, Wave 0 Gaps
+
+### Community 548 - "Community 548"
+Cohesion: 0.40
+Nodes (5): API route validation (`events.ts:100–109`), API write path — ical.js RRULE serialization (`vevent.ts:49–54`, `outboxWorker.ts`), Expansion path — `expand.ts` per-occurrence duration, Focus 1: Recurrence Bounding — D-06 (RRULE UNTIL/COUNT), PWA side — `RecurrencePreset` extension (`client.ts:130`, `EventForm.tsx`)
+
+### Community 549 - "Community 549"
+Cohesion: 0.50
+Nodes (4): compositePrimaryKeys, columns, name, calendars_id
+
+### Community 550 - "Community 550"
+Cohesion: 0.50
+Nodes (4): Claude's Discretion, Deferred Ideas (OUT OF SCOPE), Locked Decisions, User Constraints (from CONTEXT.md)
+
+### Community 551 - "Community 551"
+Cohesion: 0.50
+Nodes (4): Code Examples, Event payload format (Declarative Web Push + legacy SW compatible), SW navigateFallback preservation in injectManifest mode, VAPID key generation (one-time CLI)
+
+### Community 552 - "Community 552"
+Cohesion: 0.50
+Nodes (4): Codebase (HIGH confidence — direct inspection), Primary (MEDIUM confidence — Context7 from official docs), Secondary (MEDIUM confidence — web search + official blog), Sources
+
+### Community 553 - "Community 553"
+Cohesion: 0.50
+Nodes (4): Core, Installation, Standard Stack, Supporting
+
+### Community 554 - "Community 554"
+Cohesion: 0.50
+Nodes (3): Critical Anti-Patterns, Infrastructure State, Required Reading (in order)
+
+### Community 555 - "Community 555"
+Cohesion: 0.50
+Nodes (4): Claude's Discretion / Delegated to UI-Phase, Deferred Ideas (OUT OF SCOPE), Locked Decisions, User Constraints (from CONTEXT.md)
+
+### Community 556 - "Community 556"
+Cohesion: 0.50
+Nodes (4): Code Examples, D-11 typed error (client.ts extension), End-tracking pure functions (TDD target), RRULE UNTIL/COUNT — verified ical.js 2.2.1 patterns
+
+### Community 557 - "Community 557"
+Cohesion: 0.50
+Nodes (4): D-05 verification (already fixed), Fix target, Focus 4: End-Tracking — D-03/D-04, Start/end state structure
+
+### Community 558 - "Community 558"
+Cohesion: 0.50
+Nodes (4): Primary (HIGH confidence — verified in codebase), Secondary (MEDIUM confidence — Context7 + live code evaluation), Sources, Tertiary (LOW confidence — ASSUMED)
+
+### Community 560 - "Community 560"
+Cohesion: 0.50
+Nodes (3): Adopt drizzle generate+migrate workflow (retire db:push on MariaDB), Goal, Tasks
+
+### Community 561 - "Community 561"
+Cohesion: 0.50
+Nodes (3): Context to bring into the session, Kick off FamilySync with /gsd:new-project, Pre-work before running
+
+### Community 570 - "Community 570"
+Cohesion: 0.67
+Nodes (3): Applicable ASVS Categories (Level 1), Known Threat Patterns for this Stack, Security Domain
+
+### Community 588 - "Community 588"
+Cohesion: 0.33
+Nodes (6): last_error, autoincrement, name, notNull, primaryKey, type
+
+### Community 590 - "Community 590"
+Cohesion: 0.33
+Nodes (6): id, autoincrement, name, notNull, primaryKey, type
+
+### Community 591 - "Community 591"
+Cohesion: 0.33
+Nodes (6): sync_token, autoincrement, name, notNull, primaryKey, type
+
+### Community 592 - "Community 592"
+Cohesion: 0.33
+Nodes (6): url, autoincrement, name, notNull, primaryKey, type
+
+### Community 593 - "Community 593"
+Cohesion: 0.15
+Nodes (13): checkConstraint, foreignKeys, indexes, name, uniqueConstraints, columns, isUnique, name (+5 more)
+
 ## Knowledge Gaps
-- **3025 isolated node(s):** `allow`, `version`, `timestamp`, `phase`, `phase_name` (+3020 more)
+- **4777 isolated node(s):** `allow`, `version`, `timestamp`, `phase`, `phase_name` (+4772 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **25 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **43 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `columns` connect `Community 228` to `Community 229`, `Community 122`, `Community 328`, `Community 329`, `Community 264`, `Community 332`, `Community 333`, `Community 336`, `Community 337`, `Community 340`, `Community 279`, `Community 282`, `Community 285`, `Community 286`?**
-  _High betweenness centrality (0.006) - this node is a cross-community bridge._
-- **Why does `tables` connect `Community 243` to `Community 237`, `Community 238`, `Community 401`, `Community 215`, `Community 216`, `Community 122`?**
-  _High betweenness centrality (0.004) - this node is a cross-community bridge._
-- **Why does `tables` connect `Community 244` to `Community 269`, `Community 239`, `Community 403`, `Community 217`, `Community 250`, `Community 252`?**
-  _High betweenness centrality (0.004) - this node is a cross-community bridge._
+- **Why does `Communities (598 total, 44 thin omitted)` connect `Community 91` to `Community 241`?**
+  _High betweenness centrality (0.005) - this node is a cross-community bridge._
+- **Why does `id` connect `Community 590` to `Community 290`, `Community 487`, `Community 330`, `Community 531`, `Community 532`, `Community 505`?**
+  _High betweenness centrality (0.002) - this node is a cross-community bridge._
+- **Why does `columns` connect `Community 495` to `Community 481`, `Community 515`, `Community 520`, `Community 588`, `Community 525`, `Community 463`, `Community 528`, `Community 436`, `Community 501`, `Community 438`, `Community 439`, `Community 502`?**
+  _High betweenness centrality (0.002) - this node is a cross-community bridge._
 - **What connects `allow`, `version`, `timestamp` to the rest of the system?**
-  _3025 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _4777 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**
   _Cohesion score 0.045454545454545456 - nodes in this community are weakly interconnected._
 - **Should `Community 1` be split into smaller, more focused modules?**
-  _Cohesion score 0.05 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.046511627906976744 - nodes in this community are weakly interconnected._
 - **Should `Community 2` be split into smaller, more focused modules?**
   _Cohesion score 0.05555555555555555 - nodes in this community are weakly interconnected._
