@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Phase 5 UI-SPEC approved
-last_updated: "2026-06-10T00:34:28.043Z"
+stopped_at: Completed 05-01-PLAN.md
+last_updated: "2026-06-10T00:52:12.517Z"
 last_activity: 2026-06-10 -- Phase 05 execution started
 progress:
   total_phases: 15
   completed_phases: 4
   total_plans: 36
-  completed_plans: 28
+  completed_plans: 29
   percent: 27
 ---
 
@@ -26,8 +26,8 @@ See: .planning/PROJECT.md (updated 2026-06-07)
 ## Current Position
 
 Phase: 05 (web-push-notifications) — EXECUTING
-Plan: 1 of 8
-Status: Executing Phase 05
+Plan: 2 of 8
+Status: Ready to execute
 Last activity: 2026-06-10 -- Phase 05 execution started
 
 Progress: [██████████] 100%
@@ -65,6 +65,7 @@ Progress: [██████████] 100%
 | Phase 04 P05 | 10 | 2 tasks | 4 files |
 | Phase 04 P06 | 11 | 2 tasks | 7 files |
 | Phase 04 P07 | 6 | 2 tasks | 4 files |
+| Phase 05 P01 | 20 | 4 tasks | 15 files |
 
 ## Accumulated Context
 
@@ -100,6 +101,7 @@ Recent decisions affecting current work:
 - [Phase ?]: LIST-04: SSE connection lives in ListDetail (not hoisted to Lists route); Phase 5 push will own session lifecycle
 - [Phase 04-07]: D-04-07-collation: Drizzle 0.45.x has no first-class collation option on varchar; used customType to emit varchar(255) COLLATE utf8mb4_bin for list_items.rank — keeps schema-as-code + generate+migrate workflow
 - [Phase 04-07]: D-04-07-guard: isShared owner-only guard placed after access check, before updateValues construction; mirrors DELETE handler idiom (if !access.isOwner → 403)
+- [Phase ?]: VAPID config is env-injected at runtime via docker-compose.yml environment block; no key baked into image (Phase 5 D-transposability)
 
 ### Roadmap Evolution
 
@@ -141,6 +143,6 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-09T22:04:34.038Z
-Stopped at: Phase 5 UI-SPEC approved
-Resume file: .planning/phases/05-web-push-notifications/05-UI-SPEC.md
+Last session: 2026-06-10T00:52:12.510Z
+Stopped at: Completed 05-01-PLAN.md
+Resume file: None
