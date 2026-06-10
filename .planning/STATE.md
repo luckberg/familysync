@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 05-02-PLAN.md
-last_updated: "2026-06-10T01:16:12.195Z"
+stopped_at: Completed 05-05-PLAN.md
+last_updated: "2026-06-10T01:28:57.604Z"
 last_activity: 2026-06-10
 progress:
   total_phases: 15
   completed_phases: 4
   total_plans: 36
-  completed_plans: 32
+  completed_plans: 33
   percent: 27
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-06-07)
 ## Current Position
 
 Phase: 05 (web-push-notifications) — EXECUTING
-Plan: 5 of 8
+Plan: 7 of 8
 Status: Ready to execute
 Last activity: 2026-06-10
 
@@ -69,6 +69,7 @@ Progress: [█████████░] 89%
 | Phase 05 P02 | 5 | 1 tasks | 1 files |
 | Phase 05 P03 | 5 | - tasks | - files |
 | Phase 05 P04 | 11 | 3 tasks | 9 files |
+| Phase 05 P05 | 8 | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -107,6 +108,7 @@ Recent decisions affecting current work:
 - [Phase ?]: VAPID config is env-injected at runtime via docker-compose.yml environment block; no key baked into image (Phase 5 D-transposability)
 - [Phase ?]: dispatchPush uses sub.id (not a separate dbRowId argument) — 2-arg signature matches existing test
 - [Phase ?]: coalesceListPush dispatch signature is (listId, actorId, count) — test scaffold canonical; richer payload deferred to Plan 05-05 caller
+- [Phase ?]: notifyListChange fires for all list/item mutations except reorder (position) and list-create per D-01
 
 ### Roadmap Evolution
 
@@ -148,6 +150,6 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-10T01:16:12.175Z
-Stopped at: Completed 05-02-PLAN.md
+Last session: 2026-06-10T01:28:57.597Z
+Stopped at: Completed 05-05-PLAN.md
 Resume file: None
