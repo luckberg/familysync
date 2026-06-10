@@ -1,7 +1,9 @@
 /**
  * Reminder scheduler — shared-timed-event 15-min reminder scan.
  *
- * Fires every minute via node-cron.  Each tick calls runReminderCheck() which:
+ * Fires every minute via setInterval.  Each tick calls runReminderCheck() which:
+ * (node-cron 4.2.1 silently skipped scheduled executions in the long-running server
+ * process; setInterval fires reliably in the same process — replaced to fix the silent skip.)
  *   1. Queries shared (isShared=true) timed (allDay=false) events whose dtstartUtc
  *      falls in (now, now+16min] — strictly after now (future only; excludes
  *      already-started events) and at most 16 min out.  Because the lower bound
@@ -31,7 +33,6 @@
  *   T-05-19 — per-subscription try/catch; dispatchPush already swallows 410/404.
  */
 
-import { schedule } from 'node-cron'
 import { and, eq, gt, lte, sql } from 'drizzle-orm'
 import { db } from '../db/client.js'
 import { calendars, calendarEvents, pushSubscriptions } from '../db/schema.js'
@@ -201,12 +202,14 @@ export async function runReminderCheck(now = new Date()): Promise<void> {
 /**
  * Start the 1-minute reminder scan schedule.
  * Call once from index.ts's isMainModule() guard — NOT at import time
- * (keeps the cron out of the test process; mirrors startBrokerPoller pattern).
+ * (keeps the setInterval out of the test process; mirrors startBrokerPoller pattern).
+ * Uses setInterval instead of node-cron: node-cron 4.2.1 silently skipped executions
+ * in the long-running server process; setInterval fires reliably.
  */
 export function startReminderScheduler(): void {
-  schedule('* * * * *', () => {
+  setInterval(() => {
     runReminderCheck().catch((err: unknown) => {
       console.error('[broker/reminderScheduler] Unhandled runReminderCheck error:', err)
     })
-  })
+  }, 60 * 1000)
 }
