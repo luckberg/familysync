@@ -22,6 +22,7 @@ import { CalendarShell } from './components/CalendarShell.js'
 import { ListsIndex } from './routes/ListsIndex.js'
 import { ListDetail } from './routes/ListDetail.js'
 import { BottomTabBar } from './components/BottomTabBar.js'
+import { PushPermissionPrompt } from './components/PushPermissionPrompt.js'
 
 export default function App() {
   return (
@@ -33,6 +34,9 @@ export default function App() {
         <Route path="/lists/:listId" element={<ListDetail />} />
       </Routes>
       <BottomTabBar />
+      {/* Post-install permission prompt (D-08): renders only when isInstalled() is true
+          and Notification.permission === 'default' and not dismissed */}
+      <PushPermissionPrompt />
     </BrowserRouter>
   )
 }
