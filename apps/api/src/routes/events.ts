@@ -106,6 +106,10 @@ const eventFieldsSchema = z.object({
   description: z.string().max(2000).optional(),
   recurrence: z.enum(['none', 'daily', 'weekly', 'monthly', 'yearly']).optional(),
   calendarUrl: z.string().url().max(1024).optional(),
+  // D-06: recurrence bounding (RRULE UNTIL / COUNT)
+  // T-06-02: max(10) bounds 'YYYY-MM-DD'; int().min(1) prevents zero/negative counts
+  recurrenceUntil: z.string().max(10).optional(),   // 'YYYY-MM-DD' → RRULE UNTIL
+  recurrenceCount: z.number().int().min(1).optional(), // integer ≥ 1 → RRULE COUNT
 })
 
 /** sync-status query params. */
