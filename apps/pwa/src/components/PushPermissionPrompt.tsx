@@ -354,13 +354,6 @@ export function PushPermissionPrompt({ onClose }: PushPermissionPromptProps) {
         </div>
       </div>
 
-      {/* Spin animation for loader */}
-      <style>{`
-        @keyframes spin {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
-        }
-      `}</style>
     </div>
   )
 }
