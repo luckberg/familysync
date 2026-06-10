@@ -110,13 +110,20 @@ Explicitly excluded. Documented to prevent scope creep. Anti-features sourced fr
 | NOTIF-01 | Phase 5 | Complete |
 | NOTIF-02 | Phase 5 | Complete |
 | NOTIF-03 | Phase 5 | Complete |
+| CAL-09 | v1.x | Deferred |
+| CAL-10 | v1.x | Deferred |
+| CAL-11 | v1.x | Deferred |
+| CAL-12 | v1.x | Deferred |
+| DISP-01 | v2 | Deferred |
+| DISP-02 | v2 | Deferred |
 
 **Coverage:**
 
 - v1 requirements: 20 total
 - Mapped to phases: 20
 - Unmapped: 0 ✓
+- Deferred (not in v1 scope): 6 — CAL-09…CAL-12 (v1.x), DISP-01/DISP-02 (v2)
 
 ---
 *Requirements defined: 2026-06-03*
-*Last updated: 2026-06-03 — traceability populated by roadmapper*
+*Last updated: 2026-06-10 — added deferred REQ-IDs (CAL-09…CAL-12, DISP-01/02) to traceability table*
