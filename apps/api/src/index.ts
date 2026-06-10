@@ -13,6 +13,7 @@ import { oidcAuthMiddleware, processOAuthCallback } from './auth/middleware.js'
 import { devAuthBypass } from './auth/devBypass.js'
 import { startBrokerPoller } from './broker/poller.js'
 import { startOutboxWorker } from './broker/outboxWorker.js'
+import { startReminderScheduler } from './broker/reminderScheduler.js'
 import webpush from 'web-push'
 
 export const app = new Hono()
@@ -132,6 +133,9 @@ if (isMainModule()) {
   startBrokerPoller()
   // Drain the D-05 outbox every 15s: dispatches pending CalDAV writes to Fastmail.
   startOutboxWorker()
+  // Start the 1-min reminder scan for shared timed events starting in ~15 min (NOTIF-01).
+  // VAPID must be configured (above) before this starts or push sends will fail.
+  startReminderScheduler()
 
   serve({ fetch: app.fetch, port: 3000 }, (info) => {
     console.log(`FamilySync API running on http://localhost:${info.port}`)
