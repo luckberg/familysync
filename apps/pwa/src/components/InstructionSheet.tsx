@@ -26,7 +26,7 @@ const IOS_STEPS = [
 ]
 
 const ANDROID_STEPS = [
-  'Open Chrome on your phone',
+  'Open your browser (Chrome or Edge) on your phone',
   'Tap the three-dot menu → Settings',
   'Tap Site Settings → Notifications',
   'Find FamilySync and tap Allow',
