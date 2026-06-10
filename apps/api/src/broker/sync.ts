@@ -256,6 +256,14 @@ export async function syncCalendar(
           notInArray(calendarEvents.uid, seenUids),
         ),
       )
+  } else if (onChanges) {
+    // NEW-WR-01: server returned zero events → entire calendar cache will be cleared.
+    // Capture ALL currently-cached rows before the delete so delete-change events
+    // are emitted for each one. Without this, bulk/clear deletions were silently dropped.
+    pendingDeleteRows = await db
+      .select({ uid: calendarEvents.uid, title: calendarEvents.title })
+      .from(calendarEvents)
+      .where(eq(calendarEvents.calendarId, cal.id))
   }
 
   if (seenUids.length > 0) {
