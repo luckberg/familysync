@@ -14,6 +14,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import {
   SAMPLE_VEVENT_TIMED,
   SAMPLE_VEVENT_ALLDAY,
+  SAMPLE_VEVENT_RECURRING_TIMED,
+  SAMPLE_VEVENT_RECURRING_ALLDAY,
 } from '../helpers/db.js'
 
 // Track calls for assertions
@@ -24,12 +26,16 @@ const mockLimit = vi.fn().mockResolvedValue([{ id: 42 }])
 const mockWhere = vi.fn().mockReturnValue({ limit: mockLimit })
 const mockFrom = vi.fn().mockReturnValue({ where: mockWhere })
 const mockSelect = vi.fn().mockReturnValue({ from: mockFrom })
+// Prune chain: db.delete(calendarEvents).where(...)
+const mockDeleteWhere = vi.fn().mockResolvedValue([])
+const mockDelete = vi.fn().mockReturnValue({ where: mockDeleteWhere })
 
 // Mock the db singleton at module level (Vitest hoisting)
 vi.mock('../../src/db/client.js', () => ({
   db: {
     insert: mockInsert,
     select: mockSelect,
+    delete: mockDelete,
   },
 }))
 
@@ -44,6 +50,8 @@ describe('syncCalendar', () => {
     mockWhere.mockReturnValue({ limit: mockLimit })
     mockFrom.mockReturnValue({ where: mockWhere })
     mockSelect.mockReturnValue({ from: mockFrom })
+    mockDeleteWhere.mockResolvedValue([])
+    mockDelete.mockReturnValue({ where: mockDeleteWhere })
   })
 
   it('stores all-day events with dtstart_date (DATE) and dtstart_utc=NULL', async () => {
@@ -157,6 +165,140 @@ describe('syncCalendar', () => {
     expect(eventArg.rawVevent).toBe(SAMPLE_VEVENT_TIMED)
   })
 
+  it('sets hasRrule=true for a VEVENT with RRULE (timed recurring)', async () => {
+    const { syncCalendar } = await import('../../src/broker/sync.js')
+
+    const mockClient = {
+      fetchCalendarObjects: vi.fn().mockResolvedValue([
+        { data: SAMPLE_VEVENT_RECURRING_TIMED, etag: '"etag-rrule"', url: '/rrule.ics' },
+      ]),
+    }
+    const mockDavCal = {
+      url: 'https://caldav.fastmail.com/dav/calendars/user/test@fm.com/Default/',
+      displayName: 'Test Calendar',
+      ctag: 'ctag-v1',
+      syncToken: null,
+    }
+
+    await syncCalendar(mockClient as never, mockDavCal as never, 1)
+
+    expect(mockInsert).toHaveBeenCalledTimes(2)
+    const eventValuesArg = mockValues.mock.calls[1][0]
+    expect(eventValuesArg.hasRrule).toBe(true)
+  })
+
+  it('sets hasRrule=true for an all-day VEVENT with RRULE (all-day recurring)', async () => {
+    const { syncCalendar } = await import('../../src/broker/sync.js')
+
+    const mockClient = {
+      fetchCalendarObjects: vi.fn().mockResolvedValue([
+        { data: SAMPLE_VEVENT_RECURRING_ALLDAY, etag: '"etag-rrule-allday"', url: '/rrule-allday.ics' },
+      ]),
+    }
+    const mockDavCal = {
+      url: 'https://caldav.fastmail.com/dav/calendars/user/test@fm.com/Default/',
+      displayName: 'Test Calendar',
+      ctag: 'ctag-v1',
+      syncToken: null,
+    }
+
+    await syncCalendar(mockClient as never, mockDavCal as never, 1)
+
+    expect(mockInsert).toHaveBeenCalledTimes(2)
+    const eventValuesArg = mockValues.mock.calls[1][0]
+    expect(eventValuesArg.hasRrule).toBe(true)
+  })
+
+  it('sets hasRrule=false for a non-recurring timed VEVENT', async () => {
+    const { syncCalendar } = await import('../../src/broker/sync.js')
+
+    const mockClient = {
+      fetchCalendarObjects: vi.fn().mockResolvedValue([
+        { data: SAMPLE_VEVENT_TIMED, etag: '"etag-oneoff"', url: '/oneoff.ics' },
+      ]),
+    }
+    const mockDavCal = {
+      url: 'https://caldav.fastmail.com/dav/calendars/user/test@fm.com/Default/',
+      displayName: 'Test Calendar',
+      ctag: 'ctag-v1',
+      syncToken: null,
+    }
+
+    await syncCalendar(mockClient as never, mockDavCal as never, 1)
+
+    expect(mockInsert).toHaveBeenCalledTimes(2)
+    const eventValuesArg = mockValues.mock.calls[1][0]
+    expect(eventValuesArg.hasRrule).toBe(false)
+  })
+
+  it('includes hasRrule in onDuplicateKeyUpdate set so re-syncs self-heal the flag', async () => {
+    const { syncCalendar } = await import('../../src/broker/sync.js')
+
+    const mockClient = {
+      fetchCalendarObjects: vi.fn().mockResolvedValue([
+        { data: SAMPLE_VEVENT_RECURRING_TIMED, etag: '"etag-v2"', url: '/rrule.ics' },
+      ]),
+    }
+    const mockDavCal = {
+      url: 'https://caldav.fastmail.com/dav/calendars/user/test@fm.com/Default/',
+      displayName: 'Test Calendar',
+      ctag: 'ctag-v2',
+      syncToken: null,
+    }
+
+    await syncCalendar(mockClient as never, mockDavCal as never, 1)
+
+    // The second onDuplicateKeyUpdate call is for the event upsert
+    const eventUpdateArg = mockOnDuplicateKeyUpdate.mock.calls[1][0]
+    expect(eventUpdateArg.set).toHaveProperty('hasRrule', true)
+  })
+
+  it('BUG B: scopes the calendar-row select to (userId, url), not url alone', async () => {
+    // Capture the predicate passed to db.select().from(calendars).where(...).limit(1).
+    const capturedWhere: unknown[] = []
+    mockWhere.mockImplementation((pred: unknown) => {
+      capturedWhere.push(pred)
+      return { limit: mockLimit }
+    })
+
+    const { syncCalendar } = await import('../../src/broker/sync.js')
+    const mockClient = { fetchCalendarObjects: vi.fn().mockResolvedValue([]) }
+    const mockDavCal = {
+      url: 'https://caldav.fastmail.com/dav/calendars/user/test@fm.com/Default/',
+      displayName: 'Test',
+      ctag: 'v1',
+      syncToken: null,
+    }
+
+    await syncCalendar(mockClient as never, mockDavCal as never, 99)
+
+    expect(capturedWhere.length).toBeGreaterThan(0)
+    const serialized = JSON.stringify(capturedWhere[0], (_k, v) =>
+      typeof v === 'object' && v !== null && 'name' in (v as Record<string, unknown>)
+        ? (v as { name?: unknown }).name
+        : v,
+    )
+    expect(serialized).toContain('user_id')
+    expect(serialized).toContain('url')
+  })
+
+  it('BUG B: calendar upsert is idempotent — onDuplicateKeyUpdate fires for the calendar row', async () => {
+    const { syncCalendar } = await import('../../src/broker/sync.js')
+    const mockClient = { fetchCalendarObjects: vi.fn().mockResolvedValue([]) }
+    const mockDavCal = {
+      url: 'https://caldav.fastmail.com/dav/calendars/user/test@fm.com/Default/',
+      displayName: 'Test',
+      ctag: 'v1',
+      syncToken: null,
+    }
+    await syncCalendar(mockClient as never, mockDavCal as never, 1)
+    // The calendar insert (call 0) must use onDuplicateKeyUpdate so the (userId,url)
+    // unique key makes re-polls update-in-place instead of inserting duplicate rows.
+    expect(mockOnDuplicateKeyUpdate).toHaveBeenCalled()
+    const calUpdateArg = mockOnDuplicateKeyUpdate.mock.calls[0][0]
+    expect(calUpdateArg.set).toHaveProperty('ctag')
+  })
+
   it('updates the calendar ctag/syncToken after a successful sync', async () => {
     const { syncCalendar } = await import('../../src/broker/sync.js')
 
@@ -176,5 +318,97 @@ describe('syncCalendar', () => {
     const calValuesArg = mockValues.mock.calls[0][0]
     expect(calValuesArg.ctag).toBe('new-ctag-123')
     expect(calValuesArg.syncToken).toBe('sync-token-abc')
+  })
+
+  // Regression: deletes must be reconciled out of the cache. Before this fix,
+  // syncCalendar only upserted present events, so a deleted event lingered in
+  // calendar_events forever and the UI showed a ghost that "wouldn't delete".
+  it('prunes cached events whose uid is absent from the server (delete reconciliation)', async () => {
+    const { syncCalendar } = await import('../../src/broker/sync.js')
+
+    // Server returns ONE timed event; any other cached uid for this calendar must be pruned.
+    const mockClient = {
+      fetchCalendarObjects: vi.fn().mockResolvedValue([
+        { data: SAMPLE_VEVENT_TIMED, etag: '"etag-timed"', url: '/cal/timed.ics' },
+      ]),
+    }
+    const mockDavCal = {
+      url: 'https://caldav.fastmail.com/dav/calendars/user/test@fm.com/Default/',
+      displayName: 'Test Calendar',
+      ctag: 'ctag-v2',
+      syncToken: null,
+    }
+
+    await syncCalendar(mockClient as never, mockDavCal as never, 1)
+
+    // A prune DELETE must run, scoped by calendarId AND excluding the seen uid(s).
+    expect(mockDelete).toHaveBeenCalledTimes(1)
+    expect(mockDeleteWhere).toHaveBeenCalledTimes(1)
+  })
+
+  it('prunes the entire calendar cache when the server returns zero events', async () => {
+    const { syncCalendar } = await import('../../src/broker/sync.js')
+
+    const mockClient = {
+      fetchCalendarObjects: vi.fn().mockResolvedValue([]),
+    }
+    const mockDavCal = {
+      url: 'https://caldav.fastmail.com/dav/calendars/user/test@fm.com/Default/',
+      displayName: 'Test Calendar',
+      ctag: 'ctag-empty',
+      syncToken: null,
+    }
+
+    await syncCalendar(mockClient as never, mockDavCal as never, 1)
+
+    // Empty server result → prune-all DELETE (scoped to this calendar id only).
+    expect(mockDelete).toHaveBeenCalledTimes(1)
+    expect(mockDeleteWhere).toHaveBeenCalledTimes(1)
+  })
+
+  // NEW-WR-01: When the server returns zero events (whole-cache clear), the
+  // onChanges callback must still receive a 'delete' change for each cached row
+  // that is being pruned. Before this fix, the pendingDeleteRows pre-capture only
+  // ran inside the seenUids.length > 0 branch, so bulk/clear deletions silently
+  // dropped all delete change events.
+  it('NEW-WR-01: emits delete change events for each cached row when server returns zero events', async () => {
+    const { syncCalendar } = await import('../../src/broker/sync.js')
+
+    // First mockWhere call: calendar row lookup (ends in .limit(1)) → { limit: mockLimit }
+    // Second mockWhere call: pending-delete pre-capture (direct await, no .limit()) →
+    //   must return an iterable array of cached rows. Use mockReturnValueOnce for the
+    //   second call so it returns a resolved Promise<array> instead of { limit }.
+    //
+    // Call order when seenUids.length === 0 and onChanges is provided:
+    //   1. db.select().from(calendars).where(...).limit(1) — calendar row lookup
+    //   2. db.select({uid,title}).from(calendarEvents).where(...) — pending-delete capture (awaited directly)
+    mockWhere
+      .mockReturnValueOnce({ limit: mockLimit })  // call 1: calendar row lookup
+      .mockResolvedValueOnce([                     // call 2: pending-delete capture
+        { uid: 'uid-to-delete-1', title: 'Event A' },
+        { uid: 'uid-to-delete-2', title: 'Event B' },
+      ])
+
+    const mockClient = {
+      fetchCalendarObjects: vi.fn().mockResolvedValue([]),
+    }
+    const mockDavCal = {
+      url: 'https://caldav.fastmail.com/dav/calendars/user/test@fm.com/Default/',
+      displayName: 'Test Calendar',
+      ctag: 'ctag-empty',
+      syncToken: null,
+    }
+
+    const collectedChanges: import('../../src/lib/eventChangeDispatcher.js').EventChange[] = []
+    const onChanges = (changes: import('../../src/lib/eventChangeDispatcher.js').EventChange[]) => {
+      collectedChanges.push(...changes)
+    }
+
+    await syncCalendar(mockClient as never, mockDavCal as never, 1, onChanges)
+
+    // The callback must have received one delete change per cached row.
+    expect(collectedChanges).toHaveLength(2)
+    expect(collectedChanges[0]).toMatchObject({ uid: 'uid-to-delete-1', operation: 'delete' })
+    expect(collectedChanges[1]).toMatchObject({ uid: 'uid-to-delete-2', operation: 'delete' })
   })
 })

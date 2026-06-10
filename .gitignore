@@ -35,3 +35,18 @@ pnpm-debug.log*
 # Test coverage
 coverage/
 .nyc_output/
+
+# Playwright CLI artifacts + ad-hoc screenshots (local verification only)
+.playwright-cli/
+gate2-*.png
+
+# Operator-only credential seed (run out-of-band; never tracked)
+apps/api/scripts/seed-credential.mjs
+
+# Graphify build cache (regenerable; committed artifacts live in .planning/graphs/)
+graphify-out/
+
+# Intel / graph diff baselines (local-only; regenerated on each refresh/build)
+.planning/intel/.last-refresh.json
+.planning/graphs/.last-build-snapshot.json
+.planning/research/.cache/

@@ -194,6 +194,44 @@ describe('broker poller — runPoll', () => {
     expect(mockSyncCalendar).not.toHaveBeenCalled()
   })
 
+  it('BUG B: scopes the stored-calendar lookup to (userId, url), not url alone', async () => {
+    // Capture the predicate passed to db.select().from(calendars).where(...).
+    // The buggy code passed eq(url) only; the fix passes and(eq(userId), eq(url)).
+    // We serialize the predicate and assert it references the member's user_id column.
+    const capturedWhere: unknown[] = []
+    mockSelectWhere.mockImplementation((pred: unknown) => {
+      capturedWhere.push(pred)
+      return { limit: mockSelectLimit }
+    })
+
+    const { runPoll } = await import('../../src/broker/poller.js')
+
+    mockCredentialsSelectResult.push({
+      id: 7,
+      userId: 42,
+      fastmailEmail: 'lucas@fastmail.com',
+      encryptedPassword: 'enc',
+    })
+
+    mockFetchCalendars.mockResolvedValue([
+      { url: 'https://caldav.fastmail.com/cal/', displayName: 'Calendar', ctag: 'c', syncToken: null },
+    ])
+
+    await runPoll()
+
+    expect(capturedWhere.length).toBeGreaterThan(0)
+    // A composite and(...) predicate exposes multiple queryChunks; a single eq does not
+    // contain a nested SQL referencing the user_id column. Serialize and inspect.
+    const pred = capturedWhere[0] as { queryChunks?: unknown[] }
+    const serialized = JSON.stringify(pred, (_k, v) =>
+      typeof v === 'object' && v !== null && 'name' in (v as Record<string, unknown>)
+        ? (v as { name?: unknown }).name
+        : v,
+    )
+    expect(serialized).toContain('user_id')
+    expect(serialized).toContain('url')
+  })
+
   it('processes all member credentials in a poll cycle', async () => {
     const { runPoll } = await import('../../src/broker/poller.js')
 

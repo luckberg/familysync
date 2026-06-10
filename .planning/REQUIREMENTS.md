@@ -18,31 +18,31 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Calendar
 
 - [ ] **CAL-01**: App reads the shared family Fastmail calendar via a CalDAV broker token and caches it locally (ctag polling)
-- [ ] **CAL-02**: User sees a unified, color-coded calendar that aggregates every accessible calendar into one view
-- [ ] **CAL-03**: User can switch between week, month, day, and agenda/list views
-- [ ] **CAL-04**: User can create a timed or all-day event, written back to the correct Fastmail calendar
-- [ ] **CAL-05**: User can edit an existing event
-- [ ] **CAL-06**: User can delete an event
-- [ ] **CAL-07**: User can create a recurring event and see all its occurrences expanded correctly (single-occurrence editing deferred to v1.x)
+- [x] **CAL-02**: User sees a unified, color-coded calendar that aggregates every accessible calendar into one view
+- [x] **CAL-03**: User can switch between week, month, day, and agenda/list views
+- [x] **CAL-04**: User can create a timed or all-day event, written back to the correct Fastmail calendar
+- [x] **CAL-05**: User can edit an existing event
+- [x] **CAL-06**: User can delete an event
+- [x] **CAL-07**: User can create a recurring event and see all its occurrences expanded correctly (single-occurrence editing deferred to v1.x)
 - [ ] **CAL-08**: Each member's personal Fastmail calendar is overlaid into the unified view — *spike-gated in Phase 1*; if cross-account CalDAV sharing proves infeasible, v1 falls back to shared-family-only and this moves to v1.x
 
 ### Lists
 
-- [ ] **LIST-01**: User can create and delete named lists (e.g. Groceries, Gift Ideas)
-- [ ] **LIST-02**: User can add items to a list, check them off, and delete them
-- [ ] **LIST-03**: User can reorder items within a list
-- [ ] **LIST-04**: Both members' list edits appear live for the other member without manual refresh
+- [x] **LIST-01**: User can create and delete named lists (e.g. Groceries, Gift Ideas)
+- [x] **LIST-02**: User can add items to a list, check them off, and delete them
+- [x] **LIST-03**: User can reorder items within a list
+- [x] **LIST-04**: Both members' list edits appear live for the other member without manual refresh
 
 ### Notifications
 
-- [ ] **NOTIF-01**: User receives a Web Push reminder before an event starts
-- [ ] **NOTIF-02**: User receives a Web Push alert when the other member changes a shared list
-- [ ] **NOTIF-03**: User receives a Web Push alert when an event is added or changed
+- [x] **NOTIF-01**: User receives a Web Push reminder before an event starts
+- [x] **NOTIF-02**: User receives a Web Push alert when the other member changes a shared list
+- [x] **NOTIF-03**: User receives a Web Push alert when an event is added or changed
 
 ### PWA & Install
 
-- [ ] **PWA-01**: App is installable to the Home Screen on iPhone and Android (web manifest + service worker, served over HTTPS)
-- [ ] **PWA-02**: First-time users get a guided "Add to Home Screen" prompt (prerequisite for iOS Web Push)
+- [x] **PWA-01**: App is installable to the Home Screen on iPhone and Android (web manifest + service worker, served over HTTPS)
+- [x] **PWA-02**: First-time users get a guided "Add to Home Screen" prompt (prerequisite for iOS Web Push)
 
 ## v1.x Requirements
 
@@ -95,27 +95,35 @@ Explicitly excluded. Documented to prevent scope creep. Anti-features sourced fr
 | AUTH-03 | Phase 1 | Pending |
 | CAL-01 | Phase 1 | Pending |
 | CAL-08 | Phase 1 | Pending |
-| CAL-02 | Phase 2 | Pending |
-| CAL-03 | Phase 2 | Pending |
-| CAL-04 | Phase 3 | Pending |
-| CAL-05 | Phase 3 | Pending |
-| CAL-06 | Phase 3 | Pending |
-| CAL-07 | Phase 3 | Pending |
-| PWA-01 | Phase 3 | Pending |
-| PWA-02 | Phase 3 | Pending |
-| LIST-01 | Phase 4 | Pending |
-| LIST-02 | Phase 4 | Pending |
-| LIST-03 | Phase 4 | Pending |
-| LIST-04 | Phase 4 | Pending |
-| NOTIF-01 | Phase 5 | Pending |
-| NOTIF-02 | Phase 5 | Pending |
-| NOTIF-03 | Phase 5 | Pending |
+| CAL-02 | Phase 2 | Complete |
+| CAL-03 | Phase 2 | Complete |
+| CAL-04 | Phase 3 | Complete |
+| CAL-05 | Phase 3 | Complete |
+| CAL-06 | Phase 3 | Complete |
+| CAL-07 | Phase 3 | Complete |
+| PWA-01 | Phase 3 | Complete |
+| PWA-02 | Phase 3 | Complete |
+| LIST-01 | Phase 4 | Complete |
+| LIST-02 | Phase 4 | Complete |
+| LIST-03 | Phase 4 | Complete |
+| LIST-04 | Phase 4 | Complete |
+| NOTIF-01 | Phase 5 | Complete |
+| NOTIF-02 | Phase 5 | Complete |
+| NOTIF-03 | Phase 5 | Complete |
+| CAL-09 | v1.x | Deferred |
+| CAL-10 | v1.x | Deferred |
+| CAL-11 | v1.x | Deferred |
+| CAL-12 | v1.x | Deferred |
+| DISP-01 | v2 | Deferred |
+| DISP-02 | v2 | Deferred |
 
 **Coverage:**
+
 - v1 requirements: 20 total
 - Mapped to phases: 20
 - Unmapped: 0 ✓
+- Deferred (not in v1 scope): 6 — CAL-09…CAL-12 (v1.x), DISP-01/DISP-02 (v2)
 
 ---
 *Requirements defined: 2026-06-03*
-*Last updated: 2026-06-03 — traceability populated by roadmapper*
+*Last updated: 2026-06-10 — added deferred REQ-IDs (CAL-09…CAL-12, DISP-01/02) to traceability table*
