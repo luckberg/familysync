@@ -46,6 +46,7 @@ import {
   computeNewAllDayEnd,
 } from '../lib/eventDateTime.js'
 import { SeriesEditPrompt } from './SeriesEditPrompt.js'
+import { useFocusTrap } from '../hooks/useFocusTrap.js'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -460,40 +461,8 @@ export function EventForm() {
   }, [eventFormOpen]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Focus trap: Tab / Shift+Tab cycles within dialog (WR-07) ───────────────
-  //
-  // Queries all standard focusable elements inside the dialog on each keydown.
-  // If Tab is pressed on the last focusable element, wraps to the first.
-  // If Shift+Tab is pressed on the first focusable element, wraps to the last.
-  // No external library — implemented inline to avoid adding a dependency.
-
-  const handleDialogKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (e.key !== 'Tab' || !dialogRef.current) return
-
-    const focusable = Array.from(
-      dialogRef.current.querySelectorAll<HTMLElement>(
-        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
-      ),
-    ).filter((el) => !el.hasAttribute('disabled') && el.getAttribute('tabindex') !== '-1')
-
-    if (focusable.length === 0) return
-
-    const first = focusable[0]
-    const last = focusable[focusable.length - 1]
-
-    if (e.shiftKey) {
-      // Shift+Tab: if on first element, wrap to last
-      if (document.activeElement === first) {
-        e.preventDefault()
-        last.focus()
-      }
-    } else {
-      // Tab: if on last element, wrap to first
-      if (document.activeElement === last) {
-        e.preventDefault()
-        first.focus()
-      }
-    }
-  }
+  // IN-05: shared with SeriesEditPrompt via useFocusTrap so the trap logic lives once.
+  const handleDialogKeyDown = useFocusTrap(dialogRef)
 
   // ── Focus: move to title input on open ─────────────────────────────────────
 

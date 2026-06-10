@@ -23,6 +23,7 @@
  */
 
 import { useEffect, useRef } from 'react'
+import { useFocusTrap } from '../hooks/useFocusTrap.js'
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
@@ -55,33 +56,8 @@ export function SeriesEditPrompt({ open, onConfirm, onCancel }: SeriesEditPrompt
     return () => document.removeEventListener('keydown', onKeyDown)
   }, [open, onCancel])
 
-  // Focus trap: Tab / Shift+Tab cycles within dialog
-  const handleDialogKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (e.key !== 'Tab' || !dialogRef.current) return
-
-    const focusable = Array.from(
-      dialogRef.current.querySelectorAll<HTMLElement>(
-        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
-      ),
-    ).filter((el) => !el.hasAttribute('disabled') && el.getAttribute('tabindex') !== '-1')
-
-    if (focusable.length === 0) return
-
-    const first = focusable[0]
-    const last = focusable[focusable.length - 1]
-
-    if (e.shiftKey) {
-      if (document.activeElement === first) {
-        e.preventDefault()
-        last.focus()
-      }
-    } else {
-      if (document.activeElement === last) {
-        e.preventDefault()
-        first.focus()
-      }
-    }
-  }
+  // Focus trap: Tab / Shift+Tab cycles within dialog (IN-05: shared via useFocusTrap)
+  const handleDialogKeyDown = useFocusTrap(dialogRef)
 
   if (!open) return null
 
