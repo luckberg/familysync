@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 05-05-PLAN.md
-last_updated: "2026-06-10T01:28:57.604Z"
+stopped_at: Completed 05-06-PLAN.md
+last_updated: "2026-06-10T01:40:01.911Z"
 last_activity: 2026-06-10
 progress:
   total_phases: 15
   completed_phases: 4
   total_plans: 36
-  completed_plans: 33
+  completed_plans: 34
   percent: 27
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-06-07)
 ## Current Position
 
 Phase: 05 (web-push-notifications) — EXECUTING
-Plan: 7 of 8
+Plan: 8 of 8
 Status: Ready to execute
 Last activity: 2026-06-10
 
@@ -70,6 +70,7 @@ Progress: [█████████░] 89%
 | Phase 05 P03 | 5 | - tasks | - files |
 | Phase 05 P04 | 11 | 3 tasks | 9 files |
 | Phase 05 P05 | 8 | 2 tasks | 4 files |
+| Phase 05 P06 | 6 | 1 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -109,6 +110,7 @@ Recent decisions affecting current work:
 - [Phase ?]: dispatchPush uses sub.id (not a separate dbRowId argument) — 2-arg signature matches existing test
 - [Phase ?]: coalesceListPush dispatch signature is (listId, actorId, count) — test scaffold canonical; richer payload deferred to Plan 05-05 caller
 - [Phase ?]: notifyListChange fires for all list/item mutations except reorder (position) and list-create per D-01
+- [Phase ?]: D-05-06-crossjoin: Drizzle cross-join in reminderScheduler pairs shared events with all pushSubscriptions; grouping by uid post-join ensures full fan-out per deduped event (reminderScheduler.ts)
 
 ### Roadmap Evolution
 
@@ -150,6 +152,6 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-10T01:28:57.597Z
-Stopped at: Completed 05-05-PLAN.md
+Last session: 2026-06-10T01:40:01.904Z
+Stopped at: Completed 05-06-PLAN.md
 Resume file: None
