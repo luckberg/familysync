@@ -17,11 +17,12 @@
 
 import { afterEach } from 'vitest'
 import { db } from '../src/db/client.js'
-import { lists, listItems, listShares } from '../src/db/schema.js'
+import { lists, listItems, listShares, pushSubscriptions } from '../src/db/schema.js'
 
 /**
- * Truncate list tables in FK-safe order after each test.
+ * Truncate list and push tables in FK-safe order after each test.
  * list_items and list_shares have FK to lists; delete children first.
+ * pushSubscriptions has FK to users via user_id; deleted before lists (no FK to lists).
  * Called automatically via afterEach — no per-test setup needed.
  */
 afterEach(async () => {
@@ -29,6 +30,7 @@ afterEach(async () => {
     // Delete child rows first to avoid FK constraint violations
     await db.delete(listItems)
     await db.delete(listShares)
+    await db.delete(pushSubscriptions)
     await db.delete(lists)
   } catch {
     // DB may not be available in pure-unit test runs (no DB_HOST configured).
