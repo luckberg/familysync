@@ -1122,3 +1122,52 @@ describe('PATCH /api/list-items/:id { position } — reorder ordering (LIST-03, 
     expect(getBody.items[1].id).toBe(id1)
   })
 })
+
+// ---------------------------------------------------------------------------
+// NOTIF-02 reorder-silent gate (D-01)
+//
+// D-01: Reorder (position) PATCH must NOT trigger a list-change push.
+// Non-reorder mutations (checked, text) MUST trigger notifyListChange.
+// ---------------------------------------------------------------------------
+
+describe('NOTIF-02 reorder-silent gate — notifyListChange call site guard (D-01)', () => {
+  it('PATCH { position } (reorder) does NOT call notifyListChange', async () => {
+    const ownerId = await seedUser('notif-reorder-silent')
+    currentDevUserId = ownerId
+    const listId = await seedList(ownerId, 'Reorder Silent', false)
+    const itemId = await seedItem(listId, 'item', 'a0')
+
+    // Spy on notifyListChange BEFORE importing the app so the spy is registered
+    // in the same module context as the router.
+    const dispatcherModule = await import('../../src/lib/listChangeDispatcher.js')
+    const spy = vi.spyOn(dispatcherModule, 'notifyListChange')
+
+    const app = await getApp()
+    const res = await app.request(jsonRequest('PATCH', `/api/list-items/${itemId}`, { position: 'a1' }))
+    expect(res.status).toBe(200)
+
+    // Position-only PATCH must NOT call notifyListChange (D-01 reorder-silent)
+    expect(spy).not.toHaveBeenCalled()
+
+    spy.mockRestore()
+  })
+
+  it('PATCH { checked: true } DOES call notifyListChange', async () => {
+    const ownerId = await seedUser('notif-check-notifies')
+    currentDevUserId = ownerId
+    const listId = await seedList(ownerId, 'Check Notifies', false)
+    const itemId = await seedItem(listId, 'item', 'a0')
+
+    const dispatcherModule = await import('../../src/lib/listChangeDispatcher.js')
+    const spy = vi.spyOn(dispatcherModule, 'notifyListChange')
+
+    const app = await getApp()
+    const res = await app.request(jsonRequest('PATCH', `/api/list-items/${itemId}`, { checked: true }))
+    expect(res.status).toBe(200)
+
+    // Checked PATCH MUST call notifyListChange (meaningful mutation per NOTIF-02)
+    expect(spy).toHaveBeenCalledWith(listId, ownerId)
+
+    spy.mockRestore()
+  })
+})
