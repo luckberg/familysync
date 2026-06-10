@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Phase 06 UI-SPEC approved
-last_updated: "2026-06-10T15:03:08.173Z"
-last_activity: 2026-06-10 -- Phase 06 execution started
+stopped_at: "Completed 06-03: hasRrule server-side exposure"
+last_updated: "2026-06-10T15:20:02.358Z"
+last_activity: "2026-06-10 -- Completed 06-02: RRULE UNTIL/COUNT serialization + FREQ persistence"
 progress:
   total_phases: 17
   completed_phases: 5
   total_plans: 42
-  completed_plans: 38
+  completed_plans: 39
   percent: 29
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-06-07)
 ## Current Position
 
 Phase: 06 (ux-polish) — EXECUTING
-Plan: 3 of 6
+Plan: 4 of 6
 Status: Ready to execute
 Last activity: 2026-06-10 -- Completed 06-02: RRULE UNTIL/COUNT serialization + FREQ persistence
 
@@ -75,6 +75,7 @@ Progress: [█████████░] 89%
 | Phase 05 P07 | 8 | 1 tasks | 4 files |
 | Phase 06-ux-polish P01 | 2 | 2 tasks | 2 files |
 | Phase 06-ux-polish P02 | 8 | 2 tasks | 4 files |
+| Phase 06-ux-polish P03 | 11 | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -116,6 +117,7 @@ Recent decisions affecting current work:
 - [Phase ?]: notifyListChange fires for all list/item mutations except reorder (position) and list-create per D-01
 - [Phase ?]: D-05-06-crossjoin: Drizzle cross-join in reminderScheduler pairs shared events with all pushSubscriptions; grouping by uid post-join ensures full fan-out per deduped event (reminderScheduler.ts)
 - [Phase ?]: D-03 actor exclusion: ne() at DB level + filter() in application code (defence-in-depth for eventChangeDispatcher tests)
+- [Phase ?]: D-08: hasRrule derived from event.isRecurring() in expand.ts — no DB query change needed; captured once before branch
 
 ### Roadmap Evolution
 
@@ -159,6 +161,6 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-10T15:03:08.167Z
-Stopped at: Phase 06 UI-SPEC approved
-Resume file: .planning/phases/06-ux-polish/06-UI-SPEC.md
+Last session: 2026-06-10T15:20:02.349Z
+Stopped at: Completed 06-03: hasRrule server-side exposure
+Resume file: None
