@@ -23,6 +23,12 @@ services:
       # persistence (D-12/AUTH-02) and must also be allowed on the Authelia client.
       OIDC_SCOPES: ${OIDC_SCOPES:-openid profile email offline_access}
       APP_PASSWORD_ENCRYPTION_KEY: ${APP_PASSWORD_ENCRYPTION_KEY:-}
+      # VAPID keys for Web Push notifications (Phase 5).
+      # Generate with: npx web-push generate-vapid-keys --json
+      # Private key must only live in the gitignored .env — never commit it.
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY}
+      VAPID_SUBJECT: ${VAPID_SUBJECT}
     depends_on:
       mariadb:
         condition: service_healthy
