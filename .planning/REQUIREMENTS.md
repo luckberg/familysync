@@ -35,9 +35,9 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Notifications
 
-- [ ] **NOTIF-01**: User receives a Web Push reminder before an event starts
-- [ ] **NOTIF-02**: User receives a Web Push alert when the other member changes a shared list
-- [ ] **NOTIF-03**: User receives a Web Push alert when an event is added or changed
+- [x] **NOTIF-01**: User receives a Web Push reminder before an event starts
+- [x] **NOTIF-02**: User receives a Web Push alert when the other member changes a shared list
+- [x] **NOTIF-03**: User receives a Web Push alert when an event is added or changed
 
 ### PWA & Install
 
@@ -107,9 +107,9 @@ Explicitly excluded. Documented to prevent scope creep. Anti-features sourced fr
 | LIST-02 | Phase 4 | Complete |
 | LIST-03 | Phase 4 | Complete |
 | LIST-04 | Phase 4 | Complete |
-| NOTIF-01 | Phase 5 | Pending |
-| NOTIF-02 | Phase 5 | Pending |
-| NOTIF-03 | Phase 5 | Pending |
+| NOTIF-01 | Phase 5 | Complete |
+| NOTIF-02 | Phase 5 | Complete |
+| NOTIF-03 | Phase 5 | Complete |
 
 **Coverage:**
 
