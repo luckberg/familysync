@@ -44,8 +44,8 @@ Each requirement maps to exactly one roadmap phase (see Traceability).
 
 ### Test — Mobile-emulated authed browser harness
 
-- [ ] **TEST-01**: The assistant can drive the PWA in a **mobile-emulated viewport** (device profile + mobile UA + touch) for automated UI/layout verification.
-- [ ] **TEST-02**: Automated runs reach the **authenticated** PWA via the existing `DEV_AUTH_BYPASS` on the host-side dev stack (no manual login, no Authelia/OIDC mocking). Targets the dev build; real prod-service-worker mobile testing is out of scope (see below). The harness specs are also consumed by Phase 8 (Gitea CI) as the PR UI-regression step.
+- [x] **TEST-01**: The assistant can drive the PWA in a **mobile-emulated viewport** (device profile + mobile UA + touch) for automated UI/layout verification.
+- [x] **TEST-02**: Automated runs reach the **authenticated** PWA via the existing `DEV_AUTH_BYPASS` on the host-side dev stack (no manual login, no Authelia/OIDC mocking). Targets the dev build; real prod-service-worker mobile testing is out of scope (see below). The harness specs are also consumed by Phase 8 (Gitea CI) as the PR UI-regression step.
 
 ## Future Requirements (deferred, not in v1.1)
 
@@ -71,8 +71,8 @@ Maps each REQ-ID to its phase. v1.1 phases continue v1.0 numbering (v1.0 ended a
 
 | REQ-ID | Phase | Status |
 |--------|-------|--------|
-| TEST-01 | Phase 7 (Mobile Test Harness) | Pending |
-| TEST-02 | Phase 7 (Mobile Test Harness) | Pending |
+| TEST-01 | Phase 7 (Mobile Test Harness) | Complete |
+| TEST-02 | Phase 7 (Mobile Test Harness) | Complete |
 | CI-01 | Phase 8 (Gitea CI) | Pending |
 | CI-02 | Phase 8 (Gitea CI) | Pending |
 | CAL-15 | Phase 9 (Faster Write-Back) | Pending |
