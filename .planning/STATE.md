@@ -2,9 +2,9 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Operability & Polish
-status: completed
+status: executing
 stopped_at: Phase 13 context gathered
-last_updated: "2026-06-11T22:29:04.078Z"
+last_updated: "2026-06-11T23:27:49.541Z"
 last_activity: "2026-06-11 -- Quick task 260611-ozt: split publish into standalone push-only publish.yml (kills orphaned CI / publish (pull_request) pending status, WR-01); release model documented in README + publish.yml. Branch-protection contexts unchanged."
 progress:
   total_phases: 17
@@ -27,7 +27,7 @@ See: .planning/PROJECT.md (updated 2026-06-10)
 
 Phase: 08 (gitea-ci) — COMPLETE
 Plan: 4 of 4 (08-04 complete)
-Status: Phase 08 complete — all 4 plans executed, CI-01 + CI-02 delivered
+Status: Ready to execute
 Last activity: 2026-06-11 -- Quick task 260611-ozt: split publish into standalone push-only publish.yml (kills orphaned CI / publish (pull_request) pending status, WR-01); release model documented in README + publish.yml. Branch-protection contexts unchanged.
 
 ## Performance Metrics
