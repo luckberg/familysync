@@ -222,7 +222,7 @@ Make FamilySync configurable, administrable, and maintainable for real multi-mem
 **Plans**: 3 plans
 **Wave 1**
 
-- [ ] 13-01-PLAN.md — Install ESLint/Prettier deps + flat config + package scripts + prove the gate fails (SC-1)
+- [x] 13-01-PLAN.md — Install ESLint/Prettier deps + flat config + package scripts + prove the gate fails (SC-1)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
