@@ -3,9 +3,9 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Operability & Polish
 status: executing
-stopped_at: 08-02 complete — advancing to 08-03 (Wave 3)
-last_updated: "2026-06-11T18:37:18.400Z"
-last_activity: "2026-06-11 -- 08-02 complete; fast-checks (191 PWA tests) + api (238 API tests, MariaDB 11 services:) both green on cold PR run; migration squash c0f892c unblocked cold migrate; advancing to 08-03"
+stopped_at: 08-03 complete — advancing to 08-04 (Wave 4, publish job)
+last_updated: "2026-06-11T20:00:00.000Z"
+last_activity: "2026-06-11 -- 08-03 complete; harness job green on cold CI run (run #11): 58 specs passed across iphone/WebKit + pixel/Chromium in 1.6 min; 4 infrastructure fixes (API-reap, IPv4-first, dev-user seed, reporter forwarding); no Phase 7 harness file modified; advancing to 08-04"
 progress:
   total_phases: 16
   completed_phases: 1
@@ -26,9 +26,9 @@ See: .planning/PROJECT.md (updated 2026-06-10)
 ## Current Position
 
 Phase: 08 (gitea-ci) — EXECUTING
-Plan: 4 of 4 (08-03 next — Wave 3)
-Status: Executing — 08-02 complete, PR-gating CI jobs green on cold run
-Last activity: 2026-06-11 -- 08-02 complete; fast-checks (191 PWA tests) + api (238 API tests, MariaDB 11 services:) both green on cold PR run; migration squash c0f892c unblocked cold migrate; advancing to 08-03
+Plan: 4 of 4 (08-04 next — Wave 4, publish job)
+Status: Executing — 08-03 complete, harness green (58 specs, both profiles, cold CI run)
+Last activity: 2026-06-11 -- 08-03 complete; harness job green on cold CI run (run #11): 58 specs passed across iphone/WebKit + pixel/Chromium in 1.6 min; 4 infrastructure fixes (API-reap, IPv4-first, dev-user seed, reporter forwarding); no Phase 7 harness file modified; advancing to 08-04
 
 ## Performance Metrics
 
@@ -199,9 +199,9 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-11T17:00:00.000Z
-Stopped at: 08-02 complete — advancing to 08-03 (Wave 3)
-Resume file: .planning/phases/08-gitea-ci/08-03-PLAN.md
+Last session: 2026-06-11T20:00:00.000Z
+Stopped at: 08-03 complete — advancing to 08-04 (Wave 4, publish job)
+Resume file: .planning/phases/08-gitea-ci/08-04-PLAN.md
 
 ## Operator Next Steps
 
