@@ -2,6 +2,7 @@
 created: 2026-06-10T00:48:16.555Z
 title: Gitea CI — full regression on PR to main + build/publish Docker image
 area: tooling
+resolves_phase: 8
 files:
   - docker-compose.yml
   - docker-compose.dev.yml
