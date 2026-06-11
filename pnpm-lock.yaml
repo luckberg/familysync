@@ -147,6 +147,9 @@ importers:
       jsdom:
         specifier: ^26.1.0
         version: 26.1.0
+      mysql2:
+        specifier: 3.22.4
+        version: 3.22.4(@types/node@22.19.19)
       typescript:
         specifier: ^5.5.0
         version: 5.9.3
