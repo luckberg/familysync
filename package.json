@@ -7,7 +7,8 @@
     "dev:pwa": "pnpm --filter @familysync/pwa dev",
     "build": "pnpm --filter @familysync/api build && pnpm --filter @familysync/pwa build",
     "test": "pnpm --filter @familysync/api test",
-    "lint": "pnpm -r lint",
+    "test:e2e": "pnpm --filter @familysync/pwa test:e2e",
+    "lint": "pnpm -r --if-present lint",
     "typecheck": "pnpm -r typecheck"
   }
 }

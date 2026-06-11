@@ -2,15 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Operability & Polish
-status: planning
-last_updated: "2026-06-10T23:30:00.000Z"
-last_activity: 2026-06-10
+status: executing
+stopped_at: 08-03 complete — advancing to 08-04 (Wave 4, publish job)
+last_updated: "2026-06-11T20:00:00.000Z"
+last_activity: "2026-06-11 -- 08-03 complete; harness job green on cold CI run (run #11): 58 specs passed across iphone/WebKit + pixel/Chromium in 1.6 min; 4 infrastructure fixes (API-reap, IPv4-first, dev-user seed, reporter forwarding); no Phase 7 harness file modified; advancing to 08-04"
 progress:
-  total_phases: 6
-  completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
-  percent: 0
+  total_phases: 16
+  completed_phases: 1
+  total_plans: 8
+  completed_plans: 6
+  percent: 6
 ---
 
 # Project State
@@ -20,20 +21,20 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-10)
 
 **Core value:** One color-coded family calendar (shared + personal) and shared lists from a single low-friction PWA — cross-ecosystem, no app store
-**Current focus:** v1.1 Operability & Polish — roadmap reordered (Phases 7–12). Next: plan Phase 7 with `/gsd-plan-phase 7` (Mobile Test Harness — independent, goes first; Phase 8 CI consumes its specs) or Phase 9 (Faster Write-Back — independent, lowest risk) or Phase 10 (Admin Role & Settings — carries the DB migration that Phases 11 & 12 need).
+**Current focus:** Phase 08 — gitea-ci
 
 ## Current Position
 
-Phase: Not started (roadmap reordered — Phases 7–12)
-Plan: —
-Status: Roadmap complete, awaiting phase planning
-Last activity: 2026-06-10 — v1.1 roadmap reordered (6 phases, 17/17 requirements mapped)
+Phase: 08 (gitea-ci) — EXECUTING
+Plan: 4 of 4 (08-04 next — Wave 4, publish job)
+Status: Executing — 08-03 complete, harness green (58 specs, both profiles, cold CI run)
+Last activity: 2026-06-11 -- 08-03 complete; harness job green on cold CI run (run #11): 58 specs passed across iphone/WebKit + pixel/Chromium in 1.6 min; 4 infrastructure fixes (API-reap, IPv4-first, dev-user seed, reporter forwarding); no Phase 7 harness file modified; advancing to 08-04
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 17
+- Total plans completed: 21
 - Average duration: -
 - Total execution time: 0 hours
 
@@ -43,6 +44,7 @@ Last activity: 2026-06-10 — v1.1 roadmap reordered (6 phases, 17/17 requiremen
 |-------|-------|-------|----------|
 | 02 | 5 | - | - |
 | 03 | 12 | - | - |
+| 07 | 4 | - | - |
 
 **Recent Trend:**
 
@@ -76,6 +78,10 @@ Last activity: 2026-06-10 — v1.1 roadmap reordered (6 phases, 17/17 requiremen
 | Phase 06-ux-polish P04 | 5 | 2 tasks | 2 files |
 | Phase 06-ux-polish P05 | 35 | 4 tasks | 6 files |
 | Phase 06-ux-polish P06 | 45 | 4 tasks | 5 files |
+| Phase 07 P01 | 310 | 3 tasks | 7 files |
+| Phase 07 P02 | 196 | 2 tasks | 4 files |
+| Phase 07-mobile-test-harness P03 | 480 | 2 tasks | 2 files |
+| Phase 07-mobile-test-harness P04 | 22 | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -84,6 +90,14 @@ Last activity: 2026-06-10 — v1.1 roadmap reordered (6 phases, 17/17 requiremen
 Decisions are logged in PROJECT.md Key Decisions table.
 Recent decisions affecting current work:
 
+- D-PROBE-01 (2026-06-11, 08-01): runs-on must be ubuntu-latest — runner has no self-hosted label; all downstream ci.yml workflows use ubuntu-latest.
+- D-PROBE-02 (2026-06-11, 08-01): Docker-executor confirmed (/.dockerenv present); services: works; DB_HOST=mariadb in all downstream jobs.
+- D-PROBE-03 (2026-06-11, 08-01): No mysql CLI in runner image — DB readiness uses healthcheck.sh --connect --innodb_initialized or Node mysql2 wait; no mysql shell-out.
+- D-PROBE-04 (2026-06-11, 08-01): actions/cache@v4 timed out — skip cache in Plans 02/03 critical path; best-effort with continue-on-error if used.
+- D-PROBE-05 (2026-06-11, 08-01): Playwright WebKit + Chromium deps install cleanly (exit 0); Phase-7 harness CI-feasible.
+- D-PROBE-06 (2026-06-11, 08-01): ChristopherHX/gitea-upload-artifact@v4 works — MUST use this fork; actions/upload-artifact@v4 broken on Gitea.
+- D-PROBE-07 (2026-06-11, 08-01): ${GITHUB_SHA:0:7} produces 7 chars — D-04 publish tag expression valid.
+- D-PROBE-08 (2026-06-11, 08-01): GITEA_REGISTRY_PAT deferred to Plan 04; PAT not exercised in probe.
 - CAL-08 RESOLVED → GO (Phase 1): per-member Fastmail app password reaches all of that account's calendars; no cross-account ACL needed. Unified view stands; no shared-only fallback. See CAL-08-DECISION.md.
 - D-14 (2026-06-04): Phase 1 Gate 2 (live Authelia/Pangolin) deferred. SSE-over-Pangolin smoke = hard gate before Phase 4; live AUTH smoke incl. iOS standalone-PWA folded into Phase 3. Phases 2–3 build behind a dev-auth bypass. Tracked in 01-HUMAN-UAT.md + docs/deployment.md.
 - D-15 (2026-06-04): Validate real topology via local Newt connector + test subdomain through Pangolin (Mode A), not an Unraid deploy; Unraid reserved for go-live.
@@ -123,6 +137,8 @@ Recent decisions affecting current work:
 - [Phase 06-05]: AuthSplash state machine: loading/redirecting/dead-end; CalendarContent renders only on meQuery.isSuccess (D-10); sessionExpired flag via Zustand + global QueryCache/MutationCache onError (D-11); one-shot redirect guard re-armed only on explicit user tap
 - [Phase 06-06]: Schedule-X all-day CSS: .sx__all-day-event does not exist in v4.6.0; real selectors are .sx__date-grid-event (week/day) + .sx__month-grid-event:not(:has(.sx__month-grid-event-time)) (month); --sx-color-primary-container remapped as fallback
 - [Phase 06]: Phase-level UX fixes (surfaced during UAT, not in any single plan): AppNav made persistent across routes — nav no longer disappears on /lists (commits 6070437 RED + 051874b fix); BottomTabBar hidden on desktop — no longer overlaps sidebar Settings affordance (commits 740e342 RED + 089b53d fix)
+- [Phase ?]: D-04-SCHEDULE-X-LOCATOR: Used .sx-react-calendar-wrapper CSS class to assert Schedule-X grid — no semantic role on outer wrapper div
+- [Phase ?]: D-04-EMPTY-NETWORK-SIM: Lists empty state simulated via page.route to 200 empty array — preserves seeded DB for parallel workers (D-06 / T-07-11)
 
 ### Roadmap Evolution
 
@@ -183,9 +199,9 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-10T23:30:00.000Z
-Stopped at: v1.1 roadmap reordered (Phases 7–12; 17/17 requirements mapped)
-Resume file: None
+Last session: 2026-06-11T20:00:00.000Z
+Stopped at: 08-03 complete — advancing to 08-04 (Wave 4, publish job)
+Resume file: .planning/phases/08-gitea-ci/08-04-PLAN.md
 
 ## Operator Next Steps
 

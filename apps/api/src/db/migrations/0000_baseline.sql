@@ -5,6 +5,7 @@ CREATE TABLE `calendar_events` (
 	`etag` varchar(256),
 	`object_url` varchar(1024),
 	`raw_vevent` text NOT NULL,
+	`title` varchar(500),
 	`dtstart_utc` timestamp,
 	`dtstart_date` date,
 	`all_day` boolean NOT NULL DEFAULT false,
@@ -52,7 +53,7 @@ CREATE TABLE `list_items` (
 	`list_id` int NOT NULL,
 	`text` varchar(500) NOT NULL,
 	`checked` boolean NOT NULL DEFAULT false,
-	`rank` varchar(255) NOT NULL,
+	`rank` varchar(255) COLLATE utf8mb4_bin NOT NULL,
 	`created_at` timestamp NOT NULL DEFAULT (now()),
 	`updated_at` timestamp DEFAULT (now()) ON UPDATE CURRENT_TIMESTAMP,
 	CONSTRAINT `list_items_id` PRIMARY KEY(`id`)
@@ -87,6 +88,18 @@ CREATE TABLE `member_credentials` (
 	CONSTRAINT `member_credentials_id` PRIMARY KEY(`id`)
 );
 --> statement-breakpoint
+CREATE TABLE `push_subscriptions` (
+	`id` int AUTO_INCREMENT NOT NULL,
+	`user_id` int NOT NULL,
+	`endpoint` varchar(2048) NOT NULL,
+	`p256dh` varchar(512) NOT NULL,
+	`auth` varchar(256) NOT NULL,
+	`created_at` timestamp NOT NULL DEFAULT (now()),
+	`updated_at` timestamp DEFAULT (now()) ON UPDATE CURRENT_TIMESTAMP,
+	CONSTRAINT `push_subscriptions_id` PRIMARY KEY(`id`),
+	CONSTRAINT `uniq_push_endpoint` UNIQUE(`endpoint`)
+);
+--> statement-breakpoint
 CREATE TABLE `users` (
 	`id` int AUTO_INCREMENT NOT NULL,
 	`oidc_iss` varchar(512) NOT NULL,
@@ -106,6 +119,7 @@ ALTER TABLE `list_shares` ADD CONSTRAINT `list_shares_list_id_lists_id_fk` FOREI
 ALTER TABLE `list_shares` ADD CONSTRAINT `list_shares_user_id_users_id_fk` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE `lists` ADD CONSTRAINT `lists_owner_id_users_id_fk` FOREIGN KEY (`owner_id`) REFERENCES `users`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE `member_credentials` ADD CONSTRAINT `member_credentials_user_id_users_id_fk` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE `push_subscriptions` ADD CONSTRAINT `push_subscriptions_user_id_users_id_fk` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX `idx_calendar_events_dtstart_utc` ON `calendar_events` (`dtstart_utc`);--> statement-breakpoint
 CREATE INDEX `idx_calendar_events_dtstart_date` ON `calendar_events` (`dtstart_date`);--> statement-breakpoint
 CREATE INDEX `idx_calendar_events_has_rrule` ON `calendar_events` (`has_rrule`);--> statement-breakpoint
@@ -117,4 +131,5 @@ CREATE INDEX `idx_list_items_list_id_rank` ON `list_items` (`list_id`,`rank`);--
 CREATE INDEX `idx_list_items_list_id_checked` ON `list_items` (`list_id`,`checked`);--> statement-breakpoint
 CREATE INDEX `idx_list_shares_user_id` ON `list_shares` (`user_id`);--> statement-breakpoint
 CREATE INDEX `idx_lists_owner_id` ON `lists` (`owner_id`);--> statement-breakpoint
-CREATE INDEX `idx_member_credentials_user_id` ON `member_credentials` (`user_id`);
+CREATE INDEX `idx_member_credentials_user_id` ON `member_credentials` (`user_id`);--> statement-breakpoint
+CREATE INDEX `idx_push_subscriptions_user_id` ON `push_subscriptions` (`user_id`);
