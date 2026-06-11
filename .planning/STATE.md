@@ -2,12 +2,12 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Operability & Polish
-status: phase-complete
-stopped_at: Phase 08 complete — all 4 plans executed, CI-01 + CI-02 delivered, publish job verified green (run #14)
-last_updated: "2026-06-11T22:00:00.000Z"
-last_activity: "2026-06-11 -- 08-04 complete; publish job green (run #14, merge commit 98acff8): both image tags pushed (familysync-api:latest + :v1.1-98acff8), PAT masked, --password-stdin confirmed. REGISTRY_PAT naming fix (73eecf7). Phase 8 (Gitea CI) complete — all 6 ROADMAP criteria met."
+status: completed
+stopped_at: Phase 13 context gathered
+last_updated: "2026-06-11T22:29:04.078Z"
+last_activity: "2026-06-11 -- Quick task 260611-ozt: split publish into standalone push-only publish.yml (kills orphaned CI / publish (pull_request) pending status, WR-01); release model documented in README + publish.yml. Branch-protection contexts unchanged."
 progress:
-  total_phases: 16
+  total_phases: 17
   completed_phases: 2
   total_plans: 8
   completed_plans: 8
@@ -201,9 +201,9 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-11T22:00:00.000Z
-Stopped at: Phase 08 complete — CI-01 + CI-02 delivered, publish job verified, SUMMARY + VERIFICATION written
-Resume file: None — start Phase 09 with /gsd-plan-phase 9
+Last session: 2026-06-11T22:29:04.067Z
+Stopped at: Phase 13 context gathered
+Resume file: .planning/phases/13-real-lint-gate-eslint/13-CONTEXT.md
 
 ## Operator Next Steps
 
