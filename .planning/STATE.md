@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Operability & Polish
 status: executing
-stopped_at: Phase 8 context gathered
-last_updated: "2026-06-11T13:34:48.221Z"
-last_activity: 2026-06-11 -- Phase 08 planning complete
+stopped_at: "08-01 Task 2 complete (runner-probe.yml committed b333d7b) — awaiting Task 3 human-verify (push + read probe log)"
+last_updated: "2026-06-11T14:00:00.000Z"
+last_activity: 2026-06-11 -- 08-01 Task 2 complete; runner-probe.yml authored and committed
 progress:
-  total_phases: 14
+  total_phases: 15
   completed_phases: 1
-  total_plans: 4
+  total_plans: 8
   completed_plans: 4
   percent: 7
 ---
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-10)
 
 **Core value:** One color-coded family calendar (shared + personal) and shared lists from a single low-friction PWA — cross-ecosystem, no app store
-**Current focus:** Phase 07 — mobile-test-harness
+**Current focus:** Phase 08 — gitea-ci
 
 ## Current Position
 
-Phase: 8
-Plan: Not started
-Status: Ready to execute
-Last activity: 2026-06-11 -- Phase 08 planning complete
+Phase: 08 (gitea-ci) — EXECUTING
+Plan: 1 of 4 (in progress — awaiting Task 3 checkpoint verification)
+Status: Paused at checkpoint:human-verify (08-01 Task 3)
+Last activity: 2026-06-11 -- runner-probe.yml committed (b333d7b); awaiting operator to push + observe probe run
 
 ## Performance Metrics
 
