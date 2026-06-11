@@ -17,7 +17,9 @@ on:
 jobs:
   probe:
     name: runner-probe
-    runs-on: self-hosted
+    # Runner advertises ubuntu-latest/ubuntu-24.04/ubuntu-22.04 (no 'self-hosted' label).
+    # Probe confirmed `runs-on: self-hosted` matched no runner and the job stayed queued.
+    runs-on: ubuntu-latest
 
     # P-05: Service container — probe whether it spawns and on which hostname.
     # Uses healthcheck.sh --connect --innodb_initialized.
