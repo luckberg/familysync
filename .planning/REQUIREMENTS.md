@@ -39,13 +39,13 @@ Each requirement maps to exactly one roadmap phase (see Traceability).
 
 ### CI — Gitea continuous integration
 
-- [ ] **CI-01**: Every pull request targeting `main` runs full regression — lint, typecheck (both apps), unit tests, and API integration tests against a MariaDB service container — and the result gates the merge.
+- [ ] **CI-01**: Every pull request targeting `main` runs full regression — lint, typecheck (both apps), unit tests, API integration tests against a MariaDB service container, **and the Phase 7 mobile Playwright harness as a UI-regression step (CI brings up the API + PWA dev servers + MariaDB service container with `DEV_AUTH_BYPASS` in the runner and runs the harness specs headlessly against the authed PWA)** — and the result gates the merge.
 - [ ] **CI-02**: On merge to `main`, the API Docker image is built and published to the Gitea container registry.
 
 ### Test — Mobile-emulated authed browser harness
 
 - [ ] **TEST-01**: The assistant can drive the PWA in a **mobile-emulated viewport** (device profile + mobile UA + touch) for automated UI/layout verification.
-- [ ] **TEST-02**: Automated runs reach the **authenticated** PWA via the existing `DEV_AUTH_BYPASS` on the host-side dev stack (no manual login, no Authelia/OIDC mocking). Targets the dev build; real prod-service-worker mobile testing is out of scope (see below).
+- [ ] **TEST-02**: Automated runs reach the **authenticated** PWA via the existing `DEV_AUTH_BYPASS` on the host-side dev stack (no manual login, no Authelia/OIDC mocking). Targets the dev build; real prod-service-worker mobile testing is out of scope (see below). The harness specs are also consumed by Phase 8 (Gitea CI) as the PR UI-regression step.
 
 ## Future Requirements (deferred, not in v1.1)
 
@@ -67,24 +67,26 @@ Each requirement maps to exactly one roadmap phase (see Traceability).
 
 ## Traceability
 
-Filled by the roadmapper — maps each REQ-ID to its phase.
+Maps each REQ-ID to its phase. v1.1 phases continue v1.0 numbering (v1.0 ended at Phase 6) → v1.1 starts at Phase 7. **Coverage: 17/17 v1.1 requirements mapped, no orphans, no duplicates.**
 
 | REQ-ID | Phase | Status |
 |--------|-------|--------|
-| CAL-13 | TBD | Pending |
-| CAL-14 | TBD | Pending |
-| CAL-15 | TBD | Pending |
-| NOTIF-04 | TBD | Pending |
-| NOTIF-05 | TBD | Pending |
-| NOTIF-06 | TBD | Pending |
-| ADMIN-01 | TBD | Pending |
-| ADMIN-02 | TBD | Pending |
-| ADMIN-03 | TBD | Pending |
-| SETUP-01 | TBD | Pending |
-| SETUP-02 | TBD | Pending |
-| SETUP-03 | TBD | Pending |
-| SETUP-04 | TBD | Pending |
-| CI-01 | TBD | Pending |
-| CI-02 | TBD | Pending |
-| TEST-01 | TBD | Pending |
-| TEST-02 | TBD | Pending |
+| TEST-01 | Phase 7 (Mobile Test Harness) | Pending |
+| TEST-02 | Phase 7 (Mobile Test Harness) | Pending |
+| CI-01 | Phase 8 (Gitea CI) | Pending |
+| CI-02 | Phase 8 (Gitea CI) | Pending |
+| CAL-15 | Phase 9 (Faster Write-Back) | Pending |
+| ADMIN-01 | Phase 10 (Admin Role & Settings) | Pending |
+| ADMIN-02 | Phase 10 (Admin Role & Settings) | Pending |
+| ADMIN-03 | Phase 10 (Admin Role & Settings) | Pending |
+| CAL-13 | Phase 11 (Per-Event Reminders) | Pending |
+| CAL-14 | Phase 11 (Per-Event Reminders) | Pending |
+| NOTIF-04 | Phase 11 (Per-Event Reminders) | Pending |
+| NOTIF-05 | Phase 11 (Per-Event Reminders) | Pending |
+| NOTIF-06 | Phase 11 (Per-Event Reminders) | Pending |
+| SETUP-01 | Phase 12 (Initial Setup Wizard) | Pending |
+| SETUP-02 | Phase 12 (Initial Setup Wizard) | Pending |
+| SETUP-03 | Phase 12 (Initial Setup Wizard) | Pending |
+| SETUP-04 | Phase 12 (Initial Setup Wizard) | Pending |
+
+**DB foundation note:** The v1.1 schema migration (`users.is_admin`, `calendar_events.reminder_lead_minutes`, `app_config` table) is not a standalone requirement — it is carried by **Phase 10 (Admin Role & Settings)** (which owns is_admin + app_config) and consumed by **Phase 11 (Per-Event Reminders)** (reminder_lead_minutes) and **Phase 12 (Initial Setup Wizard)** (app_config.setup_complete). Folded per ARCHITECTURE.md ordering rather than created as a migration-only phase. This makes Phase 10 the head of the admin chain (10 → 11, 10 → 12).
