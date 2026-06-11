@@ -92,9 +92,17 @@ export default async function globalSetup(): Promise<void> {
     )
 
     // Seed one timed (not all-day) calendar event on shared calendar id=10.
-    // Uses a future dtstart_utc so the event is visible in the UI's default "upcoming" view.
+    // Anchor to NOON TODAY (UTC) — deliberately NOT "tomorrow" (deep-review BL-02):
+    // both device profiles are phone-width and render the month-agenda view of the
+    // CURRENT month. On the last day of a month "tomorrow" rolls into the next month
+    // and disappears from the rendered grid, making any "seeded event is visible"
+    // assertion date-fragile. Noon-today lands on today's local calendar date in every
+    // project timezone and is always inside the current-month view.
     const uid = 'e2e-seed-event-001'
-    const futureStart = new Date(Date.now() + 24 * 60 * 60 * 1000) // tomorrow UTC
+    const _now = new Date()
+    const futureStart = new Date(
+      Date.UTC(_now.getUTCFullYear(), _now.getUTCMonth(), _now.getUTCDate(), 12, 0, 0),
+    )
     // MariaDB TIMESTAMP requires 'YYYY-MM-DD HH:MM:SS' format, not ISO 8601 with 'T'.
     const futureStartUtc = futureStart
       .toISOString()

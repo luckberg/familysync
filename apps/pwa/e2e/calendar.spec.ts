@@ -67,14 +67,19 @@ test.describe('Rule 5 — populated calendar state', () => {
     // The Schedule-X React adapter emits a div.sx-react-calendar-wrapper.
     // Prefer a stable locator: the class name is documented in apps/pwa/src/styles/index.css.
     // No semantic role exists for the widget wrapper, so CSS class is the documented fallback.
+    // NOTE: the wrapper renders on any successful auth — this proves the grid mounts, NOT that
+    // the seed reached the UI. The DB→UI proof is the separate "seeded event is rendered" test.
     const calendarGrid = page.locator('.sx-react-calendar-wrapper')
     await expect(calendarGrid).toBeVisible()
   })
 
-  test('EmptyState "Nothing here" is NOT present when events are seeded', async ({ page }) => {
-    // CalendarShell renders EmptyState when the events query succeeds with zero occurrences.
-    // With the seeded event, EmptyState must not appear. Use toHaveCount(0) for strict absence.
-    await expect(page.getByText('Nothing here')).toHaveCount(0)
+  test('seeded event "Seeded Test Event" is rendered in the grid (DB→UI proof)', async ({ page }) => {
+    // The one assertion that actually proves the seeded row flows DB → API → query → grid.
+    // global-setup seeds a timed event titled 'Seeded Test Event' (noon today) on calendar 10.
+    // Schedule-X renders the event with its title text inside the grid. If the seed broke, the
+    // /api/events join regressed, or hydration dropped events, THIS fails (unlike a wrapper /
+    // dead-EmptyState check, which would stay green). Deep-review BL-01.
+    await expect(page.getByText('Seeded Test Event').first()).toBeVisible()
   })
 
   test('no horizontal overflow on populated /calendar (Rule 2)', async ({ page }) => {
