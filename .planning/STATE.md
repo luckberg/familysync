@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Operability & Polish
 status: executing
-stopped_at: "08-02-PLAN.md (Wave 2) — 08-01 complete, probe fork answers recorded"
-last_updated: "2026-06-11T15:00:00.000Z"
-last_activity: 2026-06-11 -- 08-01 complete; probe fork answers recorded in SUMMARY; advancing to 08-02
+stopped_at: 08-02 complete — advancing to 08-03 (Wave 3)
+last_updated: "2026-06-11T18:37:18.400Z"
+last_activity: "2026-06-11 -- 08-02 complete; fast-checks (191 PWA tests) + api (238 API tests, MariaDB 11 services:) both green on cold PR run; migration squash c0f892c unblocked cold migrate; advancing to 08-03"
 progress:
-  total_phases: 15
+  total_phases: 16
   completed_phases: 1
   total_plans: 8
-  completed_plans: 5
-  percent: 7
+  completed_plans: 6
+  percent: 6
 ---
 
 # Project State
@@ -26,9 +26,9 @@ See: .planning/PROJECT.md (updated 2026-06-10)
 ## Current Position
 
 Phase: 08 (gitea-ci) — EXECUTING
-Plan: 2 of 4 (08-02 next — Wave 2)
-Status: Executing — 08-01 complete, advancing to 08-02
-Last activity: 2026-06-11 -- 08-01 complete; probe fork answers recorded (Docker-executor, ubuntu-latest, mariadb hostname, cache skip, WebKit ok, ChristopherHX artifact fork)
+Plan: 4 of 4 (08-03 next — Wave 3)
+Status: Executing — 08-02 complete, PR-gating CI jobs green on cold run
+Last activity: 2026-06-11 -- 08-02 complete; fast-checks (191 PWA tests) + api (238 API tests, MariaDB 11 services:) both green on cold PR run; migration squash c0f892c unblocked cold migrate; advancing to 08-03
 
 ## Performance Metrics
 
@@ -199,9 +199,9 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-11T15:00:00.000Z
-Stopped at: 08-01 complete — advancing to 08-02 (Wave 2)
-Resume file: .planning/phases/08-gitea-ci/08-02-PLAN.md
+Last session: 2026-06-11T17:00:00.000Z
+Stopped at: 08-02 complete — advancing to 08-03 (Wave 3)
+Resume file: .planning/phases/08-gitea-ci/08-03-PLAN.md
 
 ## Operator Next Steps
 
