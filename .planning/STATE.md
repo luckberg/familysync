@@ -4,7 +4,7 @@ milestone: v1.1
 milestone_name: Operability & Polish
 status: planning
 stopped_at: Phase 7 UI-SPEC approved
-last_updated: "2026-06-11T02:12:19.951Z"
+last_updated: "2026-06-11T02:43:26.143Z"
 last_activity: 2026-06-10 — v1.1 roadmap reordered (6 phases, 17/17 requirements mapped)
 progress:
   total_phases: 14
