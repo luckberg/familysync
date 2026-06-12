@@ -16,15 +16,15 @@ created: 2026-06-05
 
 ## Test Infrastructure
 
-| Property | Value |
-|----------|-------|
-| **Framework (API)** | Vitest 4.x, environment: `node` |
-| **Framework (PWA)** | Vitest 4.x + `jsdom` + `@testing-library/react` |
-| **Config (API)** | `apps/api/vitest.config.ts` |
-| **Config (PWA)** | `apps/pwa/vitest.config.ts` |
-| **Quick run (API)** | `pnpm --filter @familysync/api test` |
-| **Quick run (PWA)** | `pnpm --filter @familysync/pwa test` |
-| **Full suite** | `pnpm test` (from repo root — runs both apps) |
+| Property              | Value                                           |
+| --------------------- | ----------------------------------------------- |
+| **Framework (API)**   | Vitest 4.x, environment: `node`                 |
+| **Framework (PWA)**   | Vitest 4.x + `jsdom` + `@testing-library/react` |
+| **Config (API)**      | `apps/api/vitest.config.ts`                     |
+| **Config (PWA)**      | `apps/pwa/vitest.config.ts`                     |
+| **Quick run (API)**   | `pnpm --filter @familysync/api test`            |
+| **Quick run (PWA)**   | `pnpm --filter @familysync/pwa test`            |
+| **Full suite**        | `pnpm test` (from repo root — runs both apps)   |
 | **Estimated runtime** | ~20-40 seconds (mocked DB + CalDAV; no network) |
 
 ---
@@ -41,25 +41,25 @@ created: 2026-06-05
 
 ## Per-Task Verification Map
 
-| Req ID | Behavior | Plan | Wave | Test Type | Automated Command | File Exists | Status |
-|--------|----------|------|------|-----------|-------------------|-------------|--------|
-| CAL-04 | `buildVeventString` → VCALENDAR for a timed event (DTSTART UTC) | 02 | 2 | unit | `pnpm --filter @familysync/api test -- broker/vevent` | ❌ W0 (03-01) | ⬜ pending |
-| CAL-04 | `buildVeventString` → all-day event uses DATE not DATETIME (D-13) | 02 | 2 | unit | same | ❌ W0 (03-01) | ⬜ pending |
-| CAL-04 | POST /api/events/create → 202 + inserts pending outbox row | 03 | 2 | unit (mocked DB) | `pnpm --filter @familysync/api test -- routes/events` | ❌ W0 (03-01) | ⬜ pending |
-| CAL-05 | PATCH /api/events/:uid/edit → 202 + inserts row with etag | 03 | 2 | unit | same | ❌ W0 (03-01) | ⬜ pending |
-| CAL-06 | DELETE /api/events/:uid → 202 + inserts delete row | 03 | 2 | unit | same | ❌ W0 (03-01) | ⬜ pending |
-| CAL-07 | `buildVeventString` with `rruleString` → RRULE property | 02 | 2 | unit | `pnpm --filter @familysync/api test -- broker/vevent` | ❌ W0 (03-01) | ⬜ pending |
-| CAL-04/05/06 | Outbox worker: pending→done (204), pending→failed (412), pending→backoff (500), pending→dead (max attempts) | 02/04 | 2 | unit | `pnpm --filter @familysync/api test -- broker/outboxWorker` | ❌ W0 (03-01) | ⬜ pending |
-| CAL-04/05/06 | GET /api/events/sync-status returns outbox status (D-09) | 03 | 2 | unit | `pnpm --filter @familysync/api test -- routes/events` | ❌ W0 (03-01) | ⬜ pending |
-| CAL-04/05/07 | GET /api/events/writable-calendars returns D-03 set; never another member's read-only personal (V4) | 03 | 2 | unit | `pnpm --filter @familysync/api test -- routes/events` | ❌ W0 (03-01) | ⬜ pending |
-| D-08 | 412 → conflict (not retry), mark failed, trigger re-sync | 04 | 2 | unit | `pnpm --filter @familysync/api test -- broker/outboxWorker` | ❌ W0 (03-01) | ⬜ pending |
-| D-04 | Edit-as-move emits DELETE+CREATE pair; create runs first | 04 | 2 | unit | same | ❌ W0 (03-01) | ⬜ pending |
-| D-03/V4 | create rejects write to non-owned/non-shared calendar (403) | 03 | 2 | unit | `pnpm --filter @familysync/api test -- routes/events` | ❌ W0 (03-01) | ⬜ pending |
-| PWA-01 | `vite.config.ts` produces valid `manifest.webmanifest` with required fields | 06 | 3 | smoke (build output) | `pnpm --filter @familysync/pwa build` + manifest field check | ❌ W0 (03-01) | ⬜ pending |
-| PWA-02 | `isIOSSafariNonStandalone()` true on mock iOS Safari non-standalone UA | 06 | 3 | unit | `pnpm --filter @familysync/pwa test -- InstallPrompt` | ❌ W0 (03-01) | ⬜ pending |
-| PWA-02 | `useAndroidInstallPrompt` sets `canInstall=true` on `beforeinstallprompt` | 06 | 3 | unit (mock event) | same | ❌ W0 (03-01) | ⬜ pending |
+| Req ID       | Behavior                                                                                                    | Plan  | Wave | Test Type            | Automated Command                                            | File Exists   | Status     |
+| ------------ | ----------------------------------------------------------------------------------------------------------- | ----- | ---- | -------------------- | ------------------------------------------------------------ | ------------- | ---------- |
+| CAL-04       | `buildVeventString` → VCALENDAR for a timed event (DTSTART UTC)                                             | 02    | 2    | unit                 | `pnpm --filter @familysync/api test -- broker/vevent`        | ❌ W0 (03-01) | ⬜ pending |
+| CAL-04       | `buildVeventString` → all-day event uses DATE not DATETIME (D-13)                                           | 02    | 2    | unit                 | same                                                         | ❌ W0 (03-01) | ⬜ pending |
+| CAL-04       | POST /api/events/create → 202 + inserts pending outbox row                                                  | 03    | 2    | unit (mocked DB)     | `pnpm --filter @familysync/api test -- routes/events`        | ❌ W0 (03-01) | ⬜ pending |
+| CAL-05       | PATCH /api/events/:uid/edit → 202 + inserts row with etag                                                   | 03    | 2    | unit                 | same                                                         | ❌ W0 (03-01) | ⬜ pending |
+| CAL-06       | DELETE /api/events/:uid → 202 + inserts delete row                                                          | 03    | 2    | unit                 | same                                                         | ❌ W0 (03-01) | ⬜ pending |
+| CAL-07       | `buildVeventString` with `rruleString` → RRULE property                                                     | 02    | 2    | unit                 | `pnpm --filter @familysync/api test -- broker/vevent`        | ❌ W0 (03-01) | ⬜ pending |
+| CAL-04/05/06 | Outbox worker: pending→done (204), pending→failed (412), pending→backoff (500), pending→dead (max attempts) | 02/04 | 2    | unit                 | `pnpm --filter @familysync/api test -- broker/outboxWorker`  | ❌ W0 (03-01) | ⬜ pending |
+| CAL-04/05/06 | GET /api/events/sync-status returns outbox status (D-09)                                                    | 03    | 2    | unit                 | `pnpm --filter @familysync/api test -- routes/events`        | ❌ W0 (03-01) | ⬜ pending |
+| CAL-04/05/07 | GET /api/events/writable-calendars returns D-03 set; never another member's read-only personal (V4)         | 03    | 2    | unit                 | `pnpm --filter @familysync/api test -- routes/events`        | ❌ W0 (03-01) | ⬜ pending |
+| D-08         | 412 → conflict (not retry), mark failed, trigger re-sync                                                    | 04    | 2    | unit                 | `pnpm --filter @familysync/api test -- broker/outboxWorker`  | ❌ W0 (03-01) | ⬜ pending |
+| D-04         | Edit-as-move emits DELETE+CREATE pair; create runs first                                                    | 04    | 2    | unit                 | same                                                         | ❌ W0 (03-01) | ⬜ pending |
+| D-03/V4      | create rejects write to non-owned/non-shared calendar (403)                                                 | 03    | 2    | unit                 | `pnpm --filter @familysync/api test -- routes/events`        | ❌ W0 (03-01) | ⬜ pending |
+| PWA-01       | `vite.config.ts` produces valid `manifest.webmanifest` with required fields                                 | 06    | 3    | smoke (build output) | `pnpm --filter @familysync/pwa build` + manifest field check | ❌ W0 (03-01) | ⬜ pending |
+| PWA-02       | `isIOSSafariNonStandalone()` true on mock iOS Safari non-standalone UA                                      | 06    | 3    | unit                 | `pnpm --filter @familysync/pwa test -- InstallPrompt`        | ❌ W0 (03-01) | ⬜ pending |
+| PWA-02       | `useAndroidInstallPrompt` sets `canInstall=true` on `beforeinstallprompt`                                   | 06    | 3    | unit (mock event)    | same                                                         | ❌ W0 (03-01) | ⬜ pending |
 
-*Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
+_Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky_
 
 ---
 
@@ -80,10 +80,10 @@ Existing test files (`broker/sync`, `routes/events` GET block, `auth/devBypass`)
 
 ## Manual-Only Verifications
 
-| Behavior | Requirement | Why Manual | Test Instructions |
-|----------|-------------|------------|-------------------|
-| SW `navigateFallbackDenylist` excludes `/callback` | PWA-01 | Requires a real production build + SW registration over HTTPS | Verify against prod build; confirm `/callback` not intercepted by SW |
-| iOS standalone PWA login completes without leaving standalone | Gate 2 | Requires a physical iPhone, installed PWA, Authelia OIDC round-trip | Follow `docs/deployment.md` Gate 2 checklist (Plan 07) |
+| Behavior                                                      | Requirement | Why Manual                                                          | Test Instructions                                                    |
+| ------------------------------------------------------------- | ----------- | ------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| SW `navigateFallbackDenylist` excludes `/callback`            | PWA-01      | Requires a real production build + SW registration over HTTPS       | Verify against prod build; confirm `/callback` not intercepted by SW |
+| iOS standalone PWA login completes without leaving standalone | Gate 2      | Requires a physical iPhone, installed PWA, Authelia OIDC round-trip | Follow `docs/deployment.md` Gate 2 checklist (Plan 07)               |
 
 ---
 

@@ -1,4 +1,5 @@
 <!-- generated-by: gsd-doc-writer -->
+
 # Development Guide
 
 Local development setup and workflows for FamilySync — a pnpm monorepo with two workspaces: `apps/api` (Hono + Node.js) and `apps/pwa` (React + Vite).
@@ -99,37 +100,37 @@ Vite serves the PWA with HMR on the configured dev port. The PWA's API calls tar
 
 ### Root workspace scripts
 
-| Command | Description |
-|---------|-------------|
-| `pnpm dev:api` | Start API dev watcher (`node --watch dist/index.js`) |
-| `pnpm dev:pwa` | Start Vite dev server for the PWA |
-| `pnpm build` | Build both `apps/api` (tsc) and `apps/pwa` (tsc + vite build) |
-| `pnpm test` | Run API test suite (`vitest run` in `apps/api`) |
-| `pnpm lint` | Run lint in all workspaces (`pnpm -r lint`) |
-| `pnpm typecheck` | Run `tsc --noEmit` in all workspaces |
+| Command          | Description                                                   |
+| ---------------- | ------------------------------------------------------------- |
+| `pnpm dev:api`   | Start API dev watcher (`node --watch dist/index.js`)          |
+| `pnpm dev:pwa`   | Start Vite dev server for the PWA                             |
+| `pnpm build`     | Build both `apps/api` (tsc) and `apps/pwa` (tsc + vite build) |
+| `pnpm test`      | Run API test suite (`vitest run` in `apps/api`)               |
+| `pnpm lint`      | Run lint in all workspaces (`pnpm -r lint`)                   |
+| `pnpm typecheck` | Run `tsc --noEmit` in all workspaces                          |
 
 ### `apps/api` scripts
 
-| Command | Description |
-|---------|-------------|
-| `pnpm --filter @familysync/api build` | Compile TypeScript (`tsc`) → `dist/` |
-| `pnpm --filter @familysync/api dev` | Start `node --watch dist/index.js` |
-| `pnpm --filter @familysync/api start` | Start `node dist/index.js` (no watch) |
-| `pnpm --filter @familysync/api test` | Run vitest once (`vitest run`) |
-| `pnpm --filter @familysync/api test:watch` | Run vitest in watch mode |
-| `pnpm --filter @familysync/api typecheck` | `tsc --noEmit` |
+| Command                                     | Description                                 |
+| ------------------------------------------- | ------------------------------------------- |
+| `pnpm --filter @familysync/api build`       | Compile TypeScript (`tsc`) → `dist/`        |
+| `pnpm --filter @familysync/api dev`         | Start `node --watch dist/index.js`          |
+| `pnpm --filter @familysync/api start`       | Start `node dist/index.js` (no watch)       |
+| `pnpm --filter @familysync/api test`        | Run vitest once (`vitest run`)              |
+| `pnpm --filter @familysync/api test:watch`  | Run vitest in watch mode                    |
+| `pnpm --filter @familysync/api typecheck`   | `tsc --noEmit`                              |
 | `pnpm --filter @familysync/api db:generate` | Generate SQL migrations from schema changes |
-| `pnpm --filter @familysync/api db:migrate` | Apply pending migrations to the database |
+| `pnpm --filter @familysync/api db:migrate`  | Apply pending migrations to the database    |
 
 ### `apps/pwa` scripts
 
-| Command | Description |
-|---------|-------------|
-| `pnpm --filter @familysync/pwa dev` | Start Vite dev server with HMR |
-| `pnpm --filter @familysync/pwa build` | `tsc && vite build` → `dist/` |
-| `pnpm --filter @familysync/pwa preview` | Serve the production build locally |
-| `pnpm --filter @familysync/pwa typecheck` | `tsc --noEmit` |
-| `pnpm --filter @familysync/pwa test` | Run vitest once |
+| Command                                   | Description                        |
+| ----------------------------------------- | ---------------------------------- |
+| `pnpm --filter @familysync/pwa dev`       | Start Vite dev server with HMR     |
+| `pnpm --filter @familysync/pwa build`     | `tsc && vite build` → `dist/`      |
+| `pnpm --filter @familysync/pwa preview`   | Serve the production build locally |
+| `pnpm --filter @familysync/pwa typecheck` | `tsc --noEmit`                     |
+| `pnpm --filter @familysync/pwa test`      | Run vitest once                    |
 
 ## Drizzle Migration Workflow
 
@@ -191,6 +192,7 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up mariadb redis 
 ```
 
 The dev override:
+
 - Exposes MariaDB on `localhost:3306`
 - Exposes Redis on `localhost:6379`
 - Mounts `apps/api/src` into the container for live source access

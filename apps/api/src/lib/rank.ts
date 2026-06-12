@@ -12,7 +12,7 @@
  * Both are pure functions — no DB access, no side effects.
  */
 
-import { generateKeyBetween } from 'fractional-indexing'
+import { generateKeyBetween } from 'fractional-indexing';
 
 /**
  * Generate a rank suitable for appending an item AFTER the last active item.
@@ -23,7 +23,7 @@ import { generateKeyBetween } from 'fractional-indexing'
  *          An empty list gets "a0" (generateKeyBetween(null, null)).
  */
 export function rankForAppend(lastRank: string | null): string {
-  return generateKeyBetween(lastRank, null)
+  return generateKeyBetween(lastRank, null);
 }
 
 /**
@@ -38,5 +38,5 @@ export function rankForAppend(lastRank: string | null): string {
  * @returns a rank string that sorts between `prev` and `next` when ordered ASC.
  */
 export function rankBetween(prev: string | null, next: string | null): string {
-  return generateKeyBetween(prev, next)
+  return generateKeyBetween(prev, next);
 }

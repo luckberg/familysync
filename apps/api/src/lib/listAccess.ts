@@ -17,27 +17,24 @@
  * Source: RESEARCH.md Finding 3 verbatim pattern.
  */
 
-import { eq } from 'drizzle-orm'
-import { db } from '../db/client.js'
-import { lists, listShares } from '../db/schema.js'
+import { eq } from 'drizzle-orm';
+import { db } from '../db/client.js';
+import { lists, listShares } from '../db/schema.js';
 
 /**
  * Returns all list IDs accessible to userId:
  * owned lists UNION lists shared to this user, deduplicated.
  */
 export async function getAccessibleListIds(userId: number): Promise<number[]> {
-  const owned = await db.select({ id: lists.id }).from(lists).where(eq(lists.ownerId, userId))
+  const owned = await db.select({ id: lists.id }).from(lists).where(eq(lists.ownerId, userId));
 
   const shared = await db
     .select({ listId: listShares.listId })
     .from(listShares)
-    .where(eq(listShares.userId, userId))
+    .where(eq(listShares.userId, userId));
 
-  const all = [
-    ...owned.map((r) => r.id),
-    ...shared.map((r) => r.listId),
-  ]
+  const all = [...owned.map((r) => r.id), ...shared.map((r) => r.listId)];
 
   // Deduplicate (handles the degenerate case where a list is both owned and shared)
-  return [...new Set(all)]
+  return [...new Set(all)];
 }

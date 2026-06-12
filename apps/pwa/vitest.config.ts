@@ -1,4 +1,4 @@
-import { defineConfig } from 'vitest/config'
+import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
@@ -16,4 +16,4 @@ export default defineConfig({
     // See Phase 7 RESEARCH.md §Pitfall 1.
     exclude: ['e2e/**', 'node_modules/**'],
   },
-})
+});

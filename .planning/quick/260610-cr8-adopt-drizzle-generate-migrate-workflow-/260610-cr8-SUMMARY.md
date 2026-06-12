@@ -15,8 +15,8 @@ affects: [deployment, schema-changes, onboarding]
 tech-stack:
   added: []
   patterns:
-    - "Schema authoring: db:generate diffs schema.ts against meta/ snapshots (no DB); db:migrate applies committed SQL"
-    - "drizzle-kit push is banned on this MariaDB — mysql dialect misreads MariaDB 11.x metadata and schedules false truncate/recreate"
+    - 'Schema authoring: db:generate diffs schema.ts against meta/ snapshots (no DB); db:migrate applies committed SQL'
+    - 'drizzle-kit push is banned on this MariaDB — mysql dialect misreads MariaDB 11.x metadata and schedules false truncate/recreate'
 
 key-files:
   created: []
@@ -25,7 +25,7 @@ key-files:
     - docs/deployment.md
 
 key-decisions:
-  - "D-Task5-DDL confirmed: drizzle-kit push banned on MariaDB; generate+migrate is the only schema workflow"
+  - 'D-Task5-DDL confirmed: drizzle-kit push banned on MariaDB; generate+migrate is the only schema workflow'
 
 requirements-completed: []
 
@@ -73,6 +73,7 @@ completed: 2026-06-10
 ### Auto-fixed Issues
 
 **1. [Rule 1 - Bug] Warning text matched the plan's verify exclusion regex**
+
 - **Found during:** Task 2 (verify step)
 - **Issue:** The anti-push warning callout contained the literal string `drizzle-kit push`, which the plan's verify regex `! grep -Eq 'drizzle-kit push|db:push'` flagged as a remaining push reference.
 - **Fix:** Rephrased warning to "the `push` subcommand of drizzle-kit" — semantically equivalent, avoids the exact pattern, verify passes.
@@ -88,16 +89,19 @@ completed: 2026-06-10
 ## Verify Output
 
 **Task 1:**
+
 ```
 ok: db:push removed, generate+migrate intact
 ```
 
 **Task 2:**
+
 ```
 ok: migrate path + warning present, no push references remain
 ```
 
 **Task 3:**
+
 ```
 No config path provided, using default 'drizzle.config.ts'
 Reading config file '/home/luc/Projects/familysync/apps/api/drizzle.config.ts'
@@ -141,5 +145,6 @@ None.
 ## Self-Check: PASSED
 
 ---
-*Phase: quick-260610-cr8*
-*Completed: 2026-06-10*
+
+_Phase: quick-260610-cr8_
+_Completed: 2026-06-10_

@@ -14,37 +14,37 @@
  *
  * @param dialogRef - ref to the dialog container element
  */
-import type { KeyboardEvent, RefObject } from 'react'
+import type { KeyboardEvent, RefObject } from 'react';
 
 export function useFocusTrap(
   dialogRef: RefObject<HTMLDivElement | null>,
 ): (e: KeyboardEvent<HTMLDivElement>) => void {
   return (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key !== 'Tab' || !dialogRef.current) return
+    if (e.key !== 'Tab' || !dialogRef.current) return;
 
     const focusable = Array.from(
       dialogRef.current.querySelectorAll<HTMLElement>(
         'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
       ),
-    ).filter((el) => !el.hasAttribute('disabled') && el.getAttribute('tabindex') !== '-1')
+    ).filter((el) => !el.hasAttribute('disabled') && el.getAttribute('tabindex') !== '-1');
 
-    if (focusable.length === 0) return
+    if (focusable.length === 0) return;
 
-    const first = focusable[0]
-    const last = focusable[focusable.length - 1]
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
 
     if (e.shiftKey) {
       // Shift+Tab: if on first element, wrap to last
       if (document.activeElement === first) {
-        e.preventDefault()
-        last.focus()
+        e.preventDefault();
+        last.focus();
       }
     } else {
       // Tab: if on last element, wrap to first
       if (document.activeElement === last) {
-        e.preventDefault()
-        first.focus()
+        e.preventDefault();
+        first.focus();
       }
     }
-  }
+  };
 }

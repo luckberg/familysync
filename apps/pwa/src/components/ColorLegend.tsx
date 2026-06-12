@@ -12,17 +12,17 @@
  * ColorLegend is secondary chrome — no accent colors on the legend container.
  */
 
-const SHARED_FAMILY_COLOR = '#F25C7A'
-const SHARED_FAMILY_NAME = 'Family'
+const SHARED_FAMILY_COLOR = '#F25C7A';
+const SHARED_FAMILY_NAME = 'Family';
 
 export interface LegendMember {
-  id: string
-  name: string
-  color: string
+  id: string;
+  name: string;
+  color: string;
 }
 
 interface ColorLegendProps {
-  members?: LegendMember[]
+  members?: LegendMember[];
 }
 
 export function ColorLegend({ members = [] }: ColorLegendProps) {
@@ -39,20 +39,13 @@ export function ColorLegend({ members = [] }: ColorLegendProps) {
     >
       {/* Per-member rows */}
       {members.map((member) => (
-        <LegendRow
-          key={member.id}
-          name={member.name}
-          color={member.color}
-        />
+        <LegendRow key={member.id} name={member.name} color={member.color} />
       ))}
 
       {/* Shared-family row — always last */}
-      <LegendRow
-        name={SHARED_FAMILY_NAME}
-        color={SHARED_FAMILY_COLOR}
-      />
+      <LegendRow name={SHARED_FAMILY_NAME} color={SHARED_FAMILY_COLOR} />
     </div>
-  )
+  );
 }
 
 function LegendRow({ name, color }: { name: string; color: string }) {
@@ -90,5 +83,5 @@ function LegendRow({ name, color }: { name: string; color: string }) {
         {name}
       </span>
     </div>
-  )
+  );
 }

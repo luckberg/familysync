@@ -12,17 +12,17 @@
  *   createListSheetOpen    — whether the "New List" sheet/dialog is open
  */
 
-import { create } from 'zustand'
+import { create } from 'zustand';
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
 export interface ListsStore {
   // UI-only state — no server data
-  activeTab: 'calendar' | 'lists'
-  createListSheetOpen: boolean
+  activeTab: 'calendar' | 'lists';
+  createListSheetOpen: boolean;
 
-  setActiveTab: (tab: 'calendar' | 'lists') => void
-  setCreateListSheetOpen: (open: boolean) => void
+  setActiveTab: (tab: 'calendar' | 'lists') => void;
+  setCreateListSheetOpen: (open: boolean) => void;
 }
 
 // ── Store ──────────────────────────────────────────────────────────────────
@@ -33,4 +33,4 @@ export const useListsStore = create<ListsStore>()((set) => ({
 
   setActiveTab: (tab) => set({ activeTab: tab }),
   setCreateListSheetOpen: (open) => set({ createListSheetOpen: open }),
-}))
+}));

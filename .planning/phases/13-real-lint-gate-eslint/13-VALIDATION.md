@@ -18,13 +18,13 @@ created: 2026-06-11
 
 ## Test Infrastructure
 
-| Property | Value |
-|----------|-------|
-| **Framework** | Vitest (apps/api: node env; apps/pwa: jsdom env) — already present, unchanged |
-| **Config file** | `apps/api/vitest.config.ts`, `apps/pwa/vitest.config.ts` |
-| **Quick run command** | `pnpm lint` (root — runs ESLint across both apps) |
-| **Full suite command** | `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test` |
-| **Estimated runtime** | ~30–60s (type-aware lint over ~91 src files + tests + e2e, no cache) |
+| Property               | Value                                                                         |
+| ---------------------- | ----------------------------------------------------------------------------- |
+| **Framework**          | Vitest (apps/api: node env; apps/pwa: jsdom env) — already present, unchanged |
+| **Config file**        | `apps/api/vitest.config.ts`, `apps/pwa/vitest.config.ts`                      |
+| **Quick run command**  | `pnpm lint` (root — runs ESLint across both apps)                             |
+| **Full suite command** | `pnpm lint && pnpm format:check && pnpm typecheck && pnpm test`               |
+| **Estimated runtime**  | ~30–60s (type-aware lint over ~91 src files + tests + e2e, no cache)          |
 
 ---
 
@@ -39,15 +39,15 @@ created: 2026-06-11
 
 ## Per-Task Verification Map
 
-| Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
-|---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 13-XX-XX | TBD | 1 | SC-1 (gate fails on violation) | — | N/A | smoke gate | `pnpm lint` exits non-zero on deliberate violation | ❌ W0 | ⬜ pending |
-| 13-XX-XX | TBD | 1 | SC-1 (format gate fails) | — | N/A | smoke gate | `pnpm format:check` exits non-zero on unformatted file | ❌ W0 | ⬜ pending |
-| 13-XX-XX | TBD | 2 | SC-3 (baseline green) | — | N/A | end-to-end gate | `pnpm lint` exits 0 (both apps) | ❌ W0 | ⬜ pending |
-| 13-XX-XX | TBD | 2 | SC-3 (format baseline) | — | N/A | end-to-end gate | `pnpm format:check` exits 0 | ❌ W0 | ⬜ pending |
-| 13-XX-XX | TBD | 2 | SC-2 (CI gate blocks PR) | — | N/A | integration | CI `fast-checks` lint + format:check steps report violations (not silent pass) | ❌ W0 | ⬜ pending |
+| Task ID  | Plan | Wave | Requirement                    | Threat Ref | Secure Behavior | Test Type       | Automated Command                                                              | File Exists | Status     |
+| -------- | ---- | ---- | ------------------------------ | ---------- | --------------- | --------------- | ------------------------------------------------------------------------------ | ----------- | ---------- |
+| 13-XX-XX | TBD  | 1    | SC-1 (gate fails on violation) | —          | N/A             | smoke gate      | `pnpm lint` exits non-zero on deliberate violation                             | ❌ W0       | ⬜ pending |
+| 13-XX-XX | TBD  | 1    | SC-1 (format gate fails)       | —          | N/A             | smoke gate      | `pnpm format:check` exits non-zero on unformatted file                         | ❌ W0       | ⬜ pending |
+| 13-XX-XX | TBD  | 2    | SC-3 (baseline green)          | —          | N/A             | end-to-end gate | `pnpm lint` exits 0 (both apps)                                                | ❌ W0       | ⬜ pending |
+| 13-XX-XX | TBD  | 2    | SC-3 (format baseline)         | —          | N/A             | end-to-end gate | `pnpm format:check` exits 0                                                    | ❌ W0       | ⬜ pending |
+| 13-XX-XX | TBD  | 2    | SC-2 (CI gate blocks PR)       | —          | N/A             | integration     | CI `fast-checks` lint + format:check steps report violations (not silent pass) | ❌ W0       | ⬜ pending |
 
-*Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky. Task IDs assigned by planner.*
+_Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky. Task IDs assigned by planner._
 
 ---
 
@@ -56,17 +56,17 @@ created: 2026-06-11
 - [ ] No new vitest test files are required — the validation is the lint/format gate itself.
 - [ ] `eslint.config.js` + Prettier config + package-level `lint` scripts must exist before any gate assertion can run (this is the phase's own Wave 1 work, not a test scaffold).
 
-*Existing vitest infrastructure is untouched; this phase adds no unit specs.*
+_Existing vitest infrastructure is untouched; this phase adds no unit specs._
 
 ---
 
 ## Manual-Only Verifications
 
-| Behavior | Requirement | Why Manual | Test Instructions |
-|----------|-------------|------------|-------------------|
-| Lint gate fails CI on a real violation | SC-1 | One-time smoke proof; not a repeatable automated spec | Create throwaway `apps/api/src/_lint-gate-test.ts` with an unhandled `Promise.resolve(1)` (triggers `no-floating-promises`); run `pnpm lint` → assert non-zero; delete file → assert exit 0; do NOT commit the throwaway file |
-| Prettier reformats existing files | SC-3 | Visual confirmation of the mechanical reformat diff | `pnpm format && git diff --stat` shows the reformat; commit isolated from logic fixes for reviewability |
-| CI step activates (was a no-op) | SC-2 | Requires a real PR to main on the Gitea runner | Open PR; observe `fast-checks` lint + format:check steps now report/gate instead of silently passing |
+| Behavior                               | Requirement | Why Manual                                            | Test Instructions                                                                                                                                                                                                             |
+| -------------------------------------- | ----------- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Lint gate fails CI on a real violation | SC-1        | One-time smoke proof; not a repeatable automated spec | Create throwaway `apps/api/src/_lint-gate-test.ts` with an unhandled `Promise.resolve(1)` (triggers `no-floating-promises`); run `pnpm lint` → assert non-zero; delete file → assert exit 0; do NOT commit the throwaway file |
+| Prettier reformats existing files      | SC-3        | Visual confirmation of the mechanical reformat diff   | `pnpm format && git diff --stat` shows the reformat; commit isolated from logic fixes for reviewability                                                                                                                       |
+| CI step activates (was a no-op)        | SC-2        | Requires a real PR to main on the Gitea runner        | Open PR; observe `fast-checks` lint + format:check steps now report/gate instead of silently passing                                                                                                                          |
 
 ---
 

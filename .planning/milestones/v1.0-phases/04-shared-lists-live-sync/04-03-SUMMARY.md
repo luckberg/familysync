@@ -1,6 +1,6 @@
 ---
 phase: 04-shared-lists-live-sync
-plan: "03"
+plan: '03'
 subsystem: api-routes, pwa-components
 tags: [lists-crud, scoped-access, D-01, D-04, D-06, tdd, optimistic-ui, list-01]
 dependency_graph:
@@ -44,15 +44,15 @@ key_files:
     - apps/pwa/src/api/listsClient.ts (createList/patchList/deleteList + List type expanded)
     - apps/pwa/src/routes/ListsIndex.tsx (rewritten — real data, ListCard, CreateListSheet, ListDeleteDialog)
 decisions:
-  - "D-04 GET scoped: two-select + Set union (owner + list_shares) matches listAccess.ts pattern"
-  - "DELETE owner-only: safe default per plan spec; sharees can edit but not delete in LIST-01"
-  - "ListDeleteDialog is props-driven (not Zustand) to keep calendarStore dialog untouched (stable)"
-  - "Plan 06 SSE seam comments left at every mutation handler (publishListEvent not yet wired)"
-  - "dev-user (id=1) must exist in users table for dev bypass to work with write endpoints (pre-existing env constraint)"
-  - "[Rule 1] @hono/zod-validator returns 400 (not 422); tests corrected to match events.ts convention"
+  - 'D-04 GET scoped: two-select + Set union (owner + list_shares) matches listAccess.ts pattern'
+  - 'DELETE owner-only: safe default per plan spec; sharees can edit but not delete in LIST-01'
+  - 'ListDeleteDialog is props-driven (not Zustand) to keep calendarStore dialog untouched (stable)'
+  - 'Plan 06 SSE seam comments left at every mutation handler (publishListEvent not yet wired)'
+  - 'dev-user (id=1) must exist in users table for dev bypass to work with write endpoints (pre-existing env constraint)'
+  - '[Rule 1] @hono/zod-validator returns 400 (not 422); tests corrected to match events.ts convention'
 metrics:
-  duration: "~12 minutes"
-  completed: "2026-06-09"
+  duration: '~12 minutes'
+  completed: '2026-06-09'
   task_count: 2
   file_count: 9
 ---
@@ -63,25 +63,26 @@ metrics:
 
 ## TDD Gate Compliance
 
-| Gate | Commit | Status |
-|------|--------|--------|
-| RED — 23 failing integration tests | 2b3d789 | PASS — all 23 failed (404, router not mounted) |
-| GREEN — listsRouter + index mount | 9546b74 | PASS — all 23 tests pass |
-| REFACTOR | (skipped) | Implementation was clean on first pass |
+| Gate                               | Commit    | Status                                         |
+| ---------------------------------- | --------- | ---------------------------------------------- |
+| RED — 23 failing integration tests | 2b3d789   | PASS — all 23 failed (404, router not mounted) |
+| GREEN — listsRouter + index mount  | 9546b74   | PASS — all 23 tests pass                       |
+| REFACTOR                           | (skipped) | Implementation was clean on first pass         |
 
 ## Tasks Completed
 
-| Task | Name | Commit | Files |
-|------|------|--------|-------|
-| RED | Failing lists route integration tests | 2b3d789 | tests/routes/lists.test.ts |
-| GREEN | listsRouter implementation + index mount + test corrections | 9546b74 | lists.ts, index.ts, lists.test.ts |
-| 2 | UI: listsClient + ListsIndex + ListCard + CreateListSheet + ListDeleteDialog + ListsEmptyState | 95dbc66 | 6 files (4 new, 2 modified) |
+| Task  | Name                                                                                           | Commit  | Files                             |
+| ----- | ---------------------------------------------------------------------------------------------- | ------- | --------------------------------- |
+| RED   | Failing lists route integration tests                                                          | 2b3d789 | tests/routes/lists.test.ts        |
+| GREEN | listsRouter implementation + index mount + test corrections                                    | 9546b74 | lists.ts, index.ts, lists.test.ts |
+| 2     | UI: listsClient + ListsIndex + ListCard + CreateListSheet + ListDeleteDialog + ListsEmptyState | 95dbc66 | 6 files (4 new, 2 modified)       |
 
 ## Deviations from Plan
 
 ### Auto-fixed Issues
 
 **1. [Rule 1 - Bug] @hono/zod-validator returns HTTP 400, not 422**
+
 - **Found during:** GREEN phase — 4 zod validation tests failed with `expected 422 to be 400`
 - **Issue:** The plan specified 422 for zod validation failures, but `@hono/zod-validator` returns 400 (matching the existing events.ts convention in the codebase).
 - **Fix:** Updated test assertions to expect 400, with an inline comment explaining the choice is consistent with events.ts convention.
@@ -102,27 +103,31 @@ Ran against `http://localhost:5173/lists` with API on `http://localhost:3000` (D
 ## Verification Results
 
 ### API Tests
+
 - `tests/routes/lists.test.ts`: 23 passed (0 failed)
 - D-04 negative test ("does NOT return private list of another user") — GREEN
 - All create/get/delete/patch/scope assertions green
 
 ### Full API Suite
+
 - 16 passed | 2 skipped (Wave-0 stubs) | 140 passed | 22 todo — no regressions
 
 ### TypeScript
+
 - `pnpm --filter @familysync/api typecheck` — PASS
 - `pnpm --filter @familysync/pwa exec tsc --noEmit` — PASS
 
 ### Existing Tests
+
 - `apps/pwa/src/components/DeleteConfirmationDialog.test.tsx` — 10 passed (regression guard green)
 - `DeleteConfirmationDialog.tsx` NOT modified
 
 ## Known Stubs
 
-| File | Stub | Reason |
-|------|------|--------|
-| `apps/pwa/src/routes/ListsIndex.tsx:66` | `// TODO: surface "Couldn't delete. Try again." toast` | Plan 06 adds the notification layer once SSE and toast pattern are established |
-| `apps/api/src/routes/lists.ts` | Plan 06 SSE seam comments (`publishListEvent` calls commented out) | Plan 06 adds fan-out once the SSE `/api/sse/lists` endpoint exists |
+| File                                    | Stub                                                               | Reason                                                                         |
+| --------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| `apps/pwa/src/routes/ListsIndex.tsx:66` | `// TODO: surface "Couldn't delete. Try again." toast`             | Plan 06 adds the notification layer once SSE and toast pattern are established |
+| `apps/api/src/routes/lists.ts`          | Plan 06 SSE seam comments (`publishListEvent` calls commented out) | Plan 06 adds fan-out once the SSE `/api/sse/lists` endpoint exists             |
 
 Neither stub prevents the plan's goal (create + delete named lists). Both are forward-seam comments, not data gaps.
 
@@ -130,13 +135,13 @@ Neither stub prevents the plan's goal (create + delete named lists). Both are fo
 
 All threats from the plan's threat model are mitigated:
 
-| Threat ID | Status | Notes |
-|-----------|--------|-------|
-| T-04-05 (EoP — private list via direct id) | Mitigated | checkListAccess() on every mutation; 403 tested |
-| T-04-02 (Info Disclosure — GET leaking non-shared lists) | Mitigated | Two-select + Set scope; negative test asserts absence |
-| T-04-06 (Tampering — XSS via list name) | Mitigated | All list names plain-text JSX children; no dangerouslySetInnerHTML |
-| T-04-07 (Tampering — overposting on PATCH) | Mitigated | patchListSchema whitelists name/isShared only; 400 tested |
-| T-04-08 (EoP — self-adding to list_shares) | Mitigated | Shares server-managed only; no client-writable shares endpoint |
+| Threat ID                                                | Status    | Notes                                                              |
+| -------------------------------------------------------- | --------- | ------------------------------------------------------------------ |
+| T-04-05 (EoP — private list via direct id)               | Mitigated | checkListAccess() on every mutation; 403 tested                    |
+| T-04-02 (Info Disclosure — GET leaking non-shared lists) | Mitigated | Two-select + Set scope; negative test asserts absence              |
+| T-04-06 (Tampering — XSS via list name)                  | Mitigated | All list names plain-text JSX children; no dangerouslySetInnerHTML |
+| T-04-07 (Tampering — overposting on PATCH)               | Mitigated | patchListSchema whitelists name/isShared only; 400 tested          |
+| T-04-08 (EoP — self-adding to list_shares)               | Mitigated | Shares server-managed only; no client-writable shares endpoint     |
 
 No new threat surface beyond the plan's trust boundaries.
 

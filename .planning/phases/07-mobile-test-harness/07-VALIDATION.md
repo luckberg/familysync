@@ -17,14 +17,14 @@ created: 2026-06-10
 
 ## Test Infrastructure
 
-| Property | Value |
-|----------|-------|
-| **Framework** | `@playwright/test` 1.60.0 (new dev dep in `apps/pwa`) |
-| **Config file** | `apps/pwa/playwright.config.ts` (none today — Wave 0 creates it) |
-| **Quick run command** | `pnpm --filter @familysync/pwa exec playwright test --project=pixel` |
-| **Full suite command** | `pnpm --filter @familysync/pwa exec playwright test` |
-| **CI invocation** | `CI=true pnpm --filter @familysync/pwa exec playwright test` |
-| **Estimated runtime** | ~30–60s full suite (two profiles, host stack already up) |
+| Property               | Value                                                                |
+| ---------------------- | -------------------------------------------------------------------- |
+| **Framework**          | `@playwright/test` 1.60.0 (new dev dep in `apps/pwa`)                |
+| **Config file**        | `apps/pwa/playwright.config.ts` (none today — Wave 0 creates it)     |
+| **Quick run command**  | `pnpm --filter @familysync/pwa exec playwright test --project=pixel` |
+| **Full suite command** | `pnpm --filter @familysync/pwa exec playwright test`                 |
+| **CI invocation**      | `CI=true pnpm --filter @familysync/pwa exec playwright test`         |
+| **Estimated runtime**  | ~30–60s full suite (two profiles, host stack already up)             |
 
 > Existing Vitest unit suite (`apps/pwa`, `*.test.ts`) remains the per-commit unit gate; this phase adds a **separate** E2E suite (`e2e/*.spec.ts`). The two must not share a glob — Wave 0 adds `exclude: ['e2e/**']` to `vitest.config.ts`.
 
@@ -43,16 +43,16 @@ created: 2026-06-10
 
 > Task IDs resolve when PLAN.md files are written; rows below are keyed by requirement + target file so the planner can attach `<automated>` verify blocks. Every Phase-7 task must map to one of these or declare a Wave 0 dependency.
 
-| Plan/Wave | Requirement | Behavior verified | Test Type | Automated Command | File (Wave 0) | Status |
-|-----------|-------------|-------------------|-----------|-------------------|---------------|--------|
-| W0 | TEST-01/02 | `@playwright/test` installed; config matrix (iPhone WebKit + Pixel Chromium), `serviceWorkers: 'block'`, env baseURL | config | `pnpm --filter @familysync/pwa exec playwright test --list` | `apps/pwa/playwright.config.ts` | ⬜ pending |
-| W0 | TEST-02 | global-setup polls `/health` then deterministically seeds (calendar id 10 `INSERT IGNORE` FK guard + list + items, reset-per-run) | infra | run produces seeded rows; spec reads populated views | `apps/pwa/e2e/global-setup.ts` | ⬜ pending |
-| W1 | TEST-01 | Tap targets ≥ 44px (BottomTabBar, FAB, Retry, settings); no horizontal overflow on `/calendar` `/lists` | E2E | `pnpm --filter @familysync/pwa exec playwright test` | `apps/pwa/e2e/layout.spec.ts` | ⬜ pending |
-| W1 | TEST-01 | Calendar populated + empty + error states (UI-SPEC Rules 4/5) | E2E | same | `apps/pwa/e2e/calendar.spec.ts` | ⬜ pending |
-| W1 | TEST-01 | Lists populated + empty states (UI-SPEC Rules 4/5) | E2E | same | `apps/pwa/e2e/lists.spec.ts` | ⬜ pending |
-| W1 | TEST-02 | Authenticated PWA reached via `DEV_AUTH_BYPASS` (no manual login, no OIDC mock); trace shows no SW-sourced responses | E2E | `CI=true pnpm --filter @familysync/pwa exec playwright test` | spec preconditions + trace | ⬜ pending |
+| Plan/Wave | Requirement | Behavior verified                                                                                                                 | Test Type | Automated Command                                            | File (Wave 0)                   | Status     |
+| --------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------- | --------- | ------------------------------------------------------------ | ------------------------------- | ---------- |
+| W0        | TEST-01/02  | `@playwright/test` installed; config matrix (iPhone WebKit + Pixel Chromium), `serviceWorkers: 'block'`, env baseURL              | config    | `pnpm --filter @familysync/pwa exec playwright test --list`  | `apps/pwa/playwright.config.ts` | ⬜ pending |
+| W0        | TEST-02     | global-setup polls `/health` then deterministically seeds (calendar id 10 `INSERT IGNORE` FK guard + list + items, reset-per-run) | infra     | run produces seeded rows; spec reads populated views         | `apps/pwa/e2e/global-setup.ts`  | ⬜ pending |
+| W1        | TEST-01     | Tap targets ≥ 44px (BottomTabBar, FAB, Retry, settings); no horizontal overflow on `/calendar` `/lists`                           | E2E       | `pnpm --filter @familysync/pwa exec playwright test`         | `apps/pwa/e2e/layout.spec.ts`   | ⬜ pending |
+| W1        | TEST-01     | Calendar populated + empty + error states (UI-SPEC Rules 4/5)                                                                     | E2E       | same                                                         | `apps/pwa/e2e/calendar.spec.ts` | ⬜ pending |
+| W1        | TEST-01     | Lists populated + empty states (UI-SPEC Rules 4/5)                                                                                | E2E       | same                                                         | `apps/pwa/e2e/lists.spec.ts`    | ⬜ pending |
+| W1        | TEST-02     | Authenticated PWA reached via `DEV_AUTH_BYPASS` (no manual login, no OIDC mock); trace shows no SW-sourced responses              | E2E       | `CI=true pnpm --filter @familysync/pwa exec playwright test` | spec preconditions + trace      | ⬜ pending |
 
-*Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
+_Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky_
 
 ---
 
@@ -80,11 +80,11 @@ The deliverable is test infrastructure — a green suite alone does not prove it
 
 ## Manual-Only Verifications
 
-| Behavior | Requirement | Why Manual | Test Instructions |
-|----------|-------------|------------|-------------------|
-| Auth-bypass off → Authelia redirect | TEST-02 / SC #2 | Requires flipping `DEV_AUTH_BYPASS` off on the dev stack (env change outside the spec) | Disable bypass, run suite, confirm specs fail on missing authed content; re-enable, confirm green |
-| Real prod-service-worker behavior | (out of scope) | Harness blocks the SW by design (D-02); prod SW is a device gate | Human/device check — not automated here |
-| iOS-Safari standalone-PWA (Home-Screen install, standalone OIDC redirect, iOS push) | (out of scope) | Cannot be driven by Playwright/WebKit emulation | Human/device gate per project CLAUDE.md exception |
+| Behavior                                                                            | Requirement     | Why Manual                                                                             | Test Instructions                                                                                 |
+| ----------------------------------------------------------------------------------- | --------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Auth-bypass off → Authelia redirect                                                 | TEST-02 / SC #2 | Requires flipping `DEV_AUTH_BYPASS` off on the dev stack (env change outside the spec) | Disable bypass, run suite, confirm specs fail on missing authed content; re-enable, confirm green |
+| Real prod-service-worker behavior                                                   | (out of scope)  | Harness blocks the SW by design (D-02); prod SW is a device gate                       | Human/device check — not automated here                                                           |
+| iOS-Safari standalone-PWA (Home-Screen install, standalone OIDC redirect, iOS push) | (out of scope)  | Cannot be driven by Playwright/WebKit emulation                                        | Human/device gate per project CLAUDE.md exception                                                 |
 
 ---
 

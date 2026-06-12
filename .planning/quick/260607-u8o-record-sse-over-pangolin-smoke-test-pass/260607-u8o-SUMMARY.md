@@ -5,8 +5,8 @@ subsystem: planning-docs
 tags: [gate, sse, pangolin, phase-4-entry, documentation]
 requires: []
 provides:
-  - "Phase 1 UAT item 4 (SSE smoke) marked PASS"
-  - "Gate 2 Part C SSE row + summary marked PASS — Phase 4 entry gate (D-14) cleared"
+  - 'Phase 1 UAT item 4 (SSE smoke) marked PASS'
+  - 'Gate 2 Part C SSE row + summary marked PASS — Phase 4 entry gate (D-14) cleared'
 affects:
   - .planning/phases/01-foundation-broker-spike/01-HUMAN-UAT.md
   - .planning/phases/03-event-write-back-pwa-install/03-GATE2-RESULTS.md

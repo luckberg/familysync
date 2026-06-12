@@ -1,4 +1,4 @@
-import { defineConfig } from 'vitest/config'
+import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
@@ -11,4 +11,4 @@ export default defineConfig({
     // file's afterEach deletes rows that another file's test is still using.
     fileParallelism: false,
   },
-})
+});

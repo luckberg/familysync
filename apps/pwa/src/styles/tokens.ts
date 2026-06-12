@@ -72,6 +72,6 @@ export const tokens = {
   bpPhone: '0px',
   bpTablet: '768px',
   bpDesktop: '1280px',
-} as const
+} as const;
 
-export type Tokens = typeof tokens
+export type Tokens = typeof tokens;

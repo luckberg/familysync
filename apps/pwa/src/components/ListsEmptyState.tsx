@@ -10,7 +10,7 @@
  * T-04-06 XSS guard: all text is static plain-text JSX children (no user input).
  */
 
-import { ClipboardList } from 'lucide-react'
+import { ClipboardList } from 'lucide-react';
 
 export function ListsEmptyState() {
   return (
@@ -29,11 +29,7 @@ export function ListsEmptyState() {
         fontFamily: 'var(--font-family-base)',
       }}
     >
-      <ClipboardList
-        size={32}
-        color="var(--color-text-muted)"
-        aria-hidden="true"
-      />
+      <ClipboardList size={32} color="var(--color-text-muted)" aria-hidden="true" />
       <div
         style={{
           fontSize: 'var(--text-heading-size, 18px)',
@@ -58,5 +54,5 @@ export function ListsEmptyState() {
         Tap + to create your first shared list &mdash; Groceries, Gift Ideas, or anything else.
       </div>
     </div>
-  )
+  );
 }

@@ -1,5 +1,5 @@
 // Source: https://orm.drizzle.team/docs/kit-overview
-import { defineConfig } from 'drizzle-kit'
+import { defineConfig } from 'drizzle-kit';
 
 export default defineConfig({
   dialect: 'mysql',
@@ -12,4 +12,4 @@ export default defineConfig({
     database: process.env.DB_NAME!,
     port: Number(process.env.DB_PORT ?? 3306),
   },
-})
+});

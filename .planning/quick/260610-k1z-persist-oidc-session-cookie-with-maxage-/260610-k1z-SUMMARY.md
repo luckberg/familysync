@@ -37,14 +37,15 @@ metrics:
 
 ## Tasks Completed
 
-| Task | Name | Commit | Files |
-|------|------|--------|-------|
-| 1 | Create persistSessionCookie() middleware | aabcb5d | apps/api/src/auth/persistSessionCookie.ts |
-| 2 | Wire into index.ts + unit tests | 8343fad | apps/api/src/index.ts, apps/api/tests/auth/persistSessionCookie.test.ts |
+| Task | Name                                     | Commit  | Files                                                                   |
+| ---- | ---------------------------------------- | ------- | ----------------------------------------------------------------------- |
+| 1    | Create persistSessionCookie() middleware | aabcb5d | apps/api/src/auth/persistSessionCookie.ts                               |
+| 2    | Wire into index.ts + unit tests          | 8343fad | apps/api/src/index.ts, apps/api/tests/auth/persistSessionCookie.test.ts |
 
 ## Verification Results
 
 ### typecheck
+
 ```
 $ pnpm --filter @familysync/api typecheck
 $ tsc --noEmit
@@ -52,6 +53,7 @@ $ tsc --noEmit
 ```
 
 ### vitest run tests/auth/
+
 ```
  RUN  v4.1.8 /home/luc/Projects/familysync/apps/api
 
@@ -62,6 +64,7 @@ $ tsc --noEmit
 ```
 
 All 3 auth test files pass (devBypass, user, persistSessionCookie). 14/14 tests green including:
+
 - Test A (persist path): truthy oidcAuthJwt → Set-Cookie with Max-Age, SameSite=Lax, HttpOnly, Secure
 - Test B (guard path): absent oidcAuthJwt → no oidc-auth Set-Cookie emitted
 - Guard variant: empty string oidcAuthJwt → no resurrection

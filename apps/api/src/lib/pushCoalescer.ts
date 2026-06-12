@@ -8,16 +8,16 @@
  * Exports: coalesceListPush
  */
 
-type DispatchFn = (listId: number, actorId: number, count: number) => Promise<void>
+type DispatchFn = (listId: number, actorId: number, count: number) => Promise<void>;
 
 type PendingEntry = {
-  count: number
-  timer: ReturnType<typeof setTimeout>
-}
+  count: number;
+  timer: ReturnType<typeof setTimeout>;
+};
 
 // Module-level singleton — keyed by `${listId}:${actorId}`.
 // Entries are self-deleting: deleted when the timer fires.
-const pending = new Map<string, PendingEntry>()
+const pending = new Map<string, PendingEntry>();
 
 /**
  * Coalesce list-change push notifications for a single (list, actor) pair.
@@ -36,35 +36,30 @@ export function coalesceListPush(
   dispatch: DispatchFn,
   windowMs = 45_000,
 ): void {
-  const key = `${listId}:${actorId}`
-  const existing = pending.get(key)
+  const key = `${listId}:${actorId}`;
+  const existing = pending.get(key);
 
   if (existing) {
     // Extend the window on every new call within the burst (sliding debounce).
-    clearTimeout(existing.timer)
-    existing.count++
-    existing.timer = setTimeout(() => fire(key, listId, actorId, dispatch), windowMs)
+    clearTimeout(existing.timer);
+    existing.count++;
+    existing.timer = setTimeout(() => fire(key, listId, actorId, dispatch), windowMs);
   } else {
     // First call in a new burst — start a fresh entry.
-    const timer = setTimeout(() => fire(key, listId, actorId, dispatch), windowMs)
-    pending.set(key, { count: 1, timer })
+    const timer = setTimeout(() => fire(key, listId, actorId, dispatch), windowMs);
+    pending.set(key, { count: 1, timer });
   }
 }
 
-function fire(
-  key: string,
-  listId: number,
-  actorId: number,
-  dispatch: DispatchFn,
-): void {
-  const entry = pending.get(key)
-  if (!entry) return
-  const count = entry.count
-  pending.delete(key)
+function fire(key: string, listId: number, actorId: number, dispatch: DispatchFn): void {
+  const entry = pending.get(key);
+  if (!entry) return;
+  const count = entry.count;
+  pending.delete(key);
   dispatch(listId, actorId, count).catch((err: unknown) => {
     console.error(
       `[pushCoalescer] dispatch failed for list ${listId}:`,
       err instanceof Error ? err.message : String(err),
-    )
-  })
+    );
+  });
 }

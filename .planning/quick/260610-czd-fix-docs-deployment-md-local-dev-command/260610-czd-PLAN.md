@@ -9,13 +9,13 @@ autonomous: true
 requirements: [DOCS-FIX]
 must_haves:
   truths:
-    - "docs/deployment.md tells a Phase 2+ developer the exact command to run the API + PWA host-side (no Docker)"
-    - "The doc explains DB_HOST must be overridden to localhost because root .env sets DB_HOST=mariadb for the Docker network"
-    - "The doc states the dev script does not auto-load .env"
+    - 'docs/deployment.md tells a Phase 2+ developer the exact command to run the API + PWA host-side (no Docker)'
+    - 'The doc explains DB_HOST must be overridden to localhost because root .env sets DB_HOST=mariadb for the Docker network'
+    - 'The doc states the dev script does not auto-load .env'
   artifacts:
-    - path: "docs/deployment.md"
-      provides: "Host-side (no-Docker) local-dev run instructions for Phase 2+"
-      contains: "Running locally"
+    - path: 'docs/deployment.md'
+      provides: 'Host-side (no-Docker) local-dev run instructions for Phase 2+'
+      contains: 'Running locally'
   key_links: []
 ---
 
@@ -82,6 +82,7 @@ Output: Updated docs/deployment.md.
 
     Use fenced ```bash blocks for the commands. Match the surrounding doc's tone and heading depth
     (the parent section is `##`, so use `###` for this subsection).
+
   </action>
   <verify>
     <automated>grep -q "Running locally (host-side, no Docker)" docs/deployment.md && grep -q "DB_HOST=localhost pnpm --filter @familysync/api dev" docs/deployment.md && grep -q "pnpm --filter @familysync/pwa dev" docs/deployment.md && grep -q "set -a; source .env; set +a" docs/deployment.md</automated>

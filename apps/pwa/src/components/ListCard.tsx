@@ -17,35 +17,35 @@
  *   onDelete   — called when the user triggers delete from the hover/long-press X
  */
 
-import { useNavigate } from 'react-router'
-import { ChevronRight, Trash2 } from 'lucide-react'
-import { useState } from 'react'
-import type { List } from '../api/listsClient.js'
+import { useNavigate } from 'react-router';
+import { ChevronRight, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import type { List } from '../api/listsClient.js';
 
 interface ListCardProps {
-  list: List
-  onDelete: (list: List) => void
+  list: List;
+  onDelete: (list: List) => void;
 }
 
 function itemCountLabel(activeCount: number, doneCount: number): string {
-  const total = activeCount + doneCount
-  if (total === 0) return '0 items'
-  if (doneCount === 0) return `${activeCount} item${activeCount === 1 ? '' : 's'}`
-  return `${activeCount} active · ${doneCount} done`
+  const total = activeCount + doneCount;
+  if (total === 0) return '0 items';
+  if (doneCount === 0) return `${activeCount} item${activeCount === 1 ? '' : 's'}`;
+  return `${activeCount} active · ${doneCount} done`;
 }
 
 export function ListCard({ list, onDelete }: ListCardProps) {
-  const navigate = useNavigate()
-  const [showDelete, setShowDelete] = useState(false)
+  const navigate = useNavigate();
+  const [showDelete, setShowDelete] = useState(false);
 
   const handleCardClick = () => {
-    void navigate(`/lists/${list.id}`)
-  }
+    void navigate(`/lists/${list.id}`);
+  };
 
   const handleDeleteClick = (e: React.MouseEvent) => {
-    e.stopPropagation() // Don't navigate when delete is clicked
-    onDelete(list)
-  }
+    e.stopPropagation(); // Don't navigate when delete is clicked
+    onDelete(list);
+  };
 
   return (
     <div
@@ -172,5 +172,5 @@ export function ListCard({ list, onDelete }: ListCardProps) {
         </button>
       )}
     </div>
-  )
+  );
 }

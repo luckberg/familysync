@@ -20,13 +20,13 @@ created: 2026-06-09
 
 ## Design System
 
-| Property | Value | Source |
-|----------|-------|--------|
-| Tool | none (custom CSS token layer) | tokens.css — established Phase 2 |
-| Preset | not applicable | — |
-| Component library | none (hand-built inline-style React components) | existing pattern |
-| Icon library | lucide-react 1.17.0 | package.json |
-| Font | system-ui / -apple-system stack | `--font-family-base` in tokens.css |
+| Property          | Value                                           | Source                             |
+| ----------------- | ----------------------------------------------- | ---------------------------------- |
+| Tool              | none (custom CSS token layer)                   | tokens.css — established Phase 2   |
+| Preset            | not applicable                                  | —                                  |
+| Component library | none (hand-built inline-style React components) | existing pattern                   |
+| Icon library      | lucide-react 1.17.0                             | package.json                       |
+| Font              | system-ui / -apple-system stack                 | `--font-family-base` in tokens.css |
 
 **shadcn gate result:** `components.json` not found. Project uses a custom CSS custom-property token
 system (`apps/pwa/src/styles/tokens.css`). This is an established pattern across all Phase 2–3
@@ -39,17 +39,18 @@ token system and inline-style component convention.
 
 Declared values — multiples of 4px only. Inherited from `tokens.css`; do not declare new tokens.
 
-| Token | Value | Usage |
-|-------|-------|-------|
-| `--space-1` | 4px | Icon gaps, badge padding, inline micro-gaps |
-| `--space-2` | 8px | Compact padding (chip inner padding, tight row gaps) |
-| `--space-3` | 12px | Dialog inner spacing, button horizontal padding |
-| `--space-4` | 16px | Default horizontal padding (list cards, input fields) |
-| `--space-6` | 24px | Section gaps, card padding top/bottom |
-| `--space-8` | 32px | Layout gap between list cards |
-| `--space-12` | 48px | Empty-state vertical padding, bottom-tab-bar height |
+| Token        | Value | Usage                                                 |
+| ------------ | ----- | ----------------------------------------------------- |
+| `--space-1`  | 4px   | Icon gaps, badge padding, inline micro-gaps           |
+| `--space-2`  | 8px   | Compact padding (chip inner padding, tight row gaps)  |
+| `--space-3`  | 12px  | Dialog inner spacing, button horizontal padding       |
+| `--space-4`  | 16px  | Default horizontal padding (list cards, input fields) |
+| `--space-6`  | 24px  | Section gaps, card padding top/bottom                 |
+| `--space-8`  | 32px  | Layout gap between list cards                         |
+| `--space-12` | 48px  | Empty-state vertical padding, bottom-tab-bar height   |
 
 **Exceptions:**
+
 - Touch targets: minimum 44px height/width on all interactive elements (tap targets, checkboxes,
   drag handles, delete buttons). This is a hard constraint for the non-technical Apple member.
 - Bottom tab bar: 56px height on phone (aligns with iOS safe-area; provides 44px touch target with
@@ -63,12 +64,12 @@ Declared values — multiples of 4px only. Inherited from `tokens.css`; do not d
 
 Inherited from `tokens.css`. Use existing CSS custom properties — no new sizes.
 
-| Role | Token | Size | Weight | Line Height | Usage in Lists |
-|------|-------|------|--------|-------------|----------------|
-| Body | `--text-body-*` | 15px | 400 | 1.5 | Item text (active and completed), list description, confirmation body |
-| Label | `--text-label-*` | 13px | 400 | 1.4 | Item metadata, "Completed" section header, badge counts, tab labels, timestamp |
-| Heading | `--text-heading-*` | 18px | 600 | 1.25 | List name (in list detail), dialog heading ("Delete list?"), section separator |
-| Display | `--text-display-*` | 24px | 600 | 1.2 | App name in AppNav (no change); NOT used inside list surfaces |
+| Role    | Token              | Size | Weight | Line Height | Usage in Lists                                                                 |
+| ------- | ------------------ | ---- | ------ | ----------- | ------------------------------------------------------------------------------ |
+| Body    | `--text-body-*`    | 15px | 400    | 1.5         | Item text (active and completed), list description, confirmation body          |
+| Label   | `--text-label-*`   | 13px | 400    | 1.4         | Item metadata, "Completed" section header, badge counts, tab labels, timestamp |
+| Heading | `--text-heading-*` | 18px | 600    | 1.25        | List name (in list detail), dialog heading ("Delete list?"), section separator |
+| Display | `--text-display-*` | 24px | 600    | 1.2         | App name in AppNav (no change); NOT used inside list surfaces                  |
 
 **Weight contract:** 400 (regular) and 600 (semibold) only. No 500 or 700.
 
@@ -81,20 +82,22 @@ Inherited from `tokens.css`. Use existing CSS custom properties — no new sizes
 
 Inherited palette from `tokens.css`. No new hex values introduced in Phase 4.
 
-| Role | Token / Value | Usage |
-|------|---------------|-------|
-| Dominant (60%) | `--color-surface` `#FFFFFF` | App background, list-detail content area, input backgrounds |
-| Secondary (30%) | `--color-surface-dim` `#F7F7F8` | List cards on the list index, completed-section background, bottom tab bar background |
-| Accent (10%) | `--color-member-0` `#4A90D9` | **Reserved exclusively for:** active tab indicator, FAB background, checkbox fill when checked, primary "Add Item" confirm button |
-| Destructive | `--color-destructive` `#DC2626` | List delete button, item delete button (if surfaced as icon), "Delete" in confirmation dialog — destructive actions only |
+| Role            | Token / Value                   | Usage                                                                                                                             |
+| --------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Dominant (60%)  | `--color-surface` `#FFFFFF`     | App background, list-detail content area, input backgrounds                                                                       |
+| Secondary (30%) | `--color-surface-dim` `#F7F7F8` | List cards on the list index, completed-section background, bottom tab bar background                                             |
+| Accent (10%)    | `--color-member-0` `#4A90D9`    | **Reserved exclusively for:** active tab indicator, FAB background, checkbox fill when checked, primary "Add Item" confirm button |
+| Destructive     | `--color-destructive` `#DC2626` | List delete button, item delete button (if surfaced as icon), "Delete" in confirmation dialog — destructive actions only          |
 
 **Accent reserved for (complete list — nothing else uses accent):**
+
 1. Active tab indicator (bottom tab bar selected state)
 2. FAB background ("New List" button on list index)
 3. Checked checkbox fill
 4. "Add item" primary action button background
 
 **Secondary semantic colors (non-accent, non-destructive):**
+
 - Live sync connected indicator: `--color-member-1` `#50C878` (green dot — reuses the
   calendar's existing green; no new token needed)
 - Live sync disconnected indicator: `--color-destructive` `#DC2626` (reuses existing destructive)
@@ -139,11 +142,11 @@ No bottom tab bar on desktop. Use `react-router` `<NavLink>` for both Calendar a
 
 ### Routing (D-17)
 
-| Path | Component |
-|------|-----------|
-| `/` or `/calendar` | `CalendarShell` (existing) |
-| `/lists` | `ListsIndex` — lists overview |
-| `/lists/:listId` | `ListDetail` — single list items |
+| Path               | Component                        |
+| ------------------ | -------------------------------- |
+| `/` or `/calendar` | `CalendarShell` (existing)       |
+| `/lists`           | `ListsIndex` — lists overview    |
+| `/lists/:listId`   | `ListDetail` — single list items |
 
 `react-router` `<BrowserRouter>` wraps `App.tsx`. Back button and PWA deep-links must work.
 
@@ -386,39 +389,39 @@ visible: only inside ListDetail (not on ListsIndex)
 
 ## Copywriting Contract
 
-| Element | Copy | Source |
-|---------|------|--------|
-| Primary CTA (new list) | "New List" (FAB label + sheet heading "New list") | D-01, default |
-| Primary CTA (add item) | "Add" (button in AddItemInput) | D-02, default |
-| Lists tab label | "Lists" | D-16, default |
-| Calendar tab label | "Calendar" | D-16, default |
-| Lists index empty heading | "No lists yet" | default |
-| Lists index empty body | "Tap + to create your first shared list — Groceries, Gift Ideas, or anything else." | REQUIREMENTS LIST-01 + default |
-| List detail empty heading | "Nothing here yet" | default |
-| List detail empty body | "Add your first item below." | default |
-| Add item placeholder | "Add an item…" | default |
-| New list name placeholder | "e.g. Groceries" | default |
-| Completed section header | "Completed ({N})" | D-05 |
-| List delete dialog heading | "Delete list?" | D-06, matches Phase 3 pattern |
-| List delete dialog body | ""{list name}" and all its items will be permanently removed." | D-06 |
-| List delete confirm button | "Delete" | D-06, matches Phase 3 pattern |
-| Item delete (swipe zone) | "Delete" | D-06, default |
-| Live sync connected | aria-label: "Live sync connected" (no visible label) | D-11 |
-| Live sync reconnecting | "Reconnecting…" | D-11 |
-| Live sync disconnected | "Updates paused" | D-11 per CONTEXT.md "backoff-then-pause" |
-| SSE error toast | "Couldn't load updates. Retrying…" | D-12 |
-| List delete failure toast | "Couldn't delete. Try again." | D-06, matches SyncStateToast pattern |
-| "Shared" sharing badge | "Shared" | D-01 |
-| Create list button | "Create" | default |
-| Sharing toggle labels | "Shared" / "Private" | D-01 |
-| New list sheet cancel | "Cancel" | default, matches Phase 3 pattern |
+| Element                    | Copy                                                                                | Source                                   |
+| -------------------------- | ----------------------------------------------------------------------------------- | ---------------------------------------- |
+| Primary CTA (new list)     | "New List" (FAB label + sheet heading "New list")                                   | D-01, default                            |
+| Primary CTA (add item)     | "Add" (button in AddItemInput)                                                      | D-02, default                            |
+| Lists tab label            | "Lists"                                                                             | D-16, default                            |
+| Calendar tab label         | "Calendar"                                                                          | D-16, default                            |
+| Lists index empty heading  | "No lists yet"                                                                      | default                                  |
+| Lists index empty body     | "Tap + to create your first shared list — Groceries, Gift Ideas, or anything else." | REQUIREMENTS LIST-01 + default           |
+| List detail empty heading  | "Nothing here yet"                                                                  | default                                  |
+| List detail empty body     | "Add your first item below."                                                        | default                                  |
+| Add item placeholder       | "Add an item…"                                                                      | default                                  |
+| New list name placeholder  | "e.g. Groceries"                                                                    | default                                  |
+| Completed section header   | "Completed ({N})"                                                                   | D-05                                     |
+| List delete dialog heading | "Delete list?"                                                                      | D-06, matches Phase 3 pattern            |
+| List delete dialog body    | ""{list name}" and all its items will be permanently removed."                      | D-06                                     |
+| List delete confirm button | "Delete"                                                                            | D-06, matches Phase 3 pattern            |
+| Item delete (swipe zone)   | "Delete"                                                                            | D-06, default                            |
+| Live sync connected        | aria-label: "Live sync connected" (no visible label)                                | D-11                                     |
+| Live sync reconnecting     | "Reconnecting…"                                                                     | D-11                                     |
+| Live sync disconnected     | "Updates paused"                                                                    | D-11 per CONTEXT.md "backoff-then-pause" |
+| SSE error toast            | "Couldn't load updates. Retrying…"                                                  | D-12                                     |
+| List delete failure toast  | "Couldn't delete. Try again."                                                       | D-06, matches SyncStateToast pattern     |
+| "Shared" sharing badge     | "Shared"                                                                            | D-01                                     |
+| Create list button         | "Create"                                                                            | default                                  |
+| Sharing toggle labels      | "Shared" / "Private"                                                                | D-01                                     |
+| New list sheet cancel      | "Cancel"                                                                            | default, matches Phase 3 pattern         |
 
 **Destructive action confirmation matrix:**
 
-| Action | Confirmation approach |
-|--------|-----------------------|
-| Delete a whole list | `DeleteConfirmationDialog` modal — explicit two-tap confirmation (D-06) |
-| Delete an individual item | Instant on swipe-confirm / click — no dialog (D-06) |
+| Action                    | Confirmation approach                                                   |
+| ------------------------- | ----------------------------------------------------------------------- |
+| Delete a whole list       | `DeleteConfirmationDialog` modal — explicit two-tap confirmation (D-06) |
+| Delete an individual item | Instant on swipe-confirm / click — no dialog (D-06)                     |
 
 ---
 
@@ -426,11 +429,11 @@ visible: only inside ListDetail (not on ListsIndex)
 
 No shadcn registry initialized. Registry safety gate: not applicable.
 
-| Package | Source | Safety Note |
-|---------|--------|-------------|
-| `@dnd-kit/core` + `@dnd-kit/sortable` | npm (open source, MIT) | New dependency; add to `apps/pwa/package.json`. No third-party registry. Standard npm vetting applies. |
-| `react-router` (v7.x) | npm (open source, MIT) | New dependency for D-17 routing. No third-party registry. |
-| All other libs | Existing in package.json | No change |
+| Package                               | Source                   | Safety Note                                                                                            |
+| ------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------ |
+| `@dnd-kit/core` + `@dnd-kit/sortable` | npm (open source, MIT)   | New dependency; add to `apps/pwa/package.json`. No third-party registry. Standard npm vetting applies. |
+| `react-router` (v7.x)                 | npm (open source, MIT)   | New dependency for D-17 routing. No third-party registry.                                              |
+| All other libs                        | Existing in package.json | No change                                                                                              |
 
 ---
 
@@ -438,16 +441,16 @@ No shadcn registry initialized. Registry safety gate: not applicable.
 
 All new components must meet these minimums (consistent with Phase 2–3 patterns):
 
-| Requirement | Specification |
-|-------------|---------------|
-| Touch targets | min 44px × 44px on ALL tappable elements |
-| Focus ring | visible on all interactive elements; use `--color-focus-ring` (#4A90D9) |
-| Keyboard nav | Tab order follows DOM order; dialogs trap focus; Escape closes dialogs/sheets |
-| ARIA roles | `role="dialog"` + `aria-modal="true"` on sheets/dialogs; `role="list"` + `role="listitem"` on item lists |
-| Drag-and-drop | Keyboard reorder fallback via arrow keys (dnd-kit provides this); ARIA announcement on drop |
-| Live regions | `role="status"` for sync indicator changes; `role="alert"` for disconnected state |
-| Empty states | `aria-live="polite"` on the list container so screen readers announce when items arrive |
-| Checkboxes | `role="checkbox"`, `aria-checked`, `aria-label` with item text |
+| Requirement   | Specification                                                                                            |
+| ------------- | -------------------------------------------------------------------------------------------------------- |
+| Touch targets | min 44px × 44px on ALL tappable elements                                                                 |
+| Focus ring    | visible on all interactive elements; use `--color-focus-ring` (#4A90D9)                                  |
+| Keyboard nav  | Tab order follows DOM order; dialogs trap focus; Escape closes dialogs/sheets                            |
+| ARIA roles    | `role="dialog"` + `aria-modal="true"` on sheets/dialogs; `role="list"` + `role="listitem"` on item lists |
+| Drag-and-drop | Keyboard reorder fallback via arrow keys (dnd-kit provides this); ARIA announcement on drop              |
+| Live regions  | `role="status"` for sync indicator changes; `role="alert"` for disconnected state                        |
+| Empty states  | `aria-live="polite"` on the list container so screen readers announce when items arrive                  |
+| Checkboxes    | `role="checkbox"`, `aria-checked`, `aria-label` with item text                                           |
 
 ---
 
@@ -455,12 +458,12 @@ All new components must meet these minimums (consistent with Phase 2–3 pattern
 
 Consistent with Phase 3 threat model:
 
-| Threat | Control |
-|--------|---------|
-| XSS via list/item names | All list names and item text rendered as plain-text JSX children — no `dangerouslySetInnerHTML` |
-| SSE fan-out leak | Server MUST scope SSE events to members with list access (D-04); never broadcast to all connections |
-| Delete-without-auth | All list/item routes behind OIDC middleware; identity resolved from session, not client payload |
-| Private list leakage | `GET /api/lists` returns only lists owned by or shared with the current member |
+| Threat                  | Control                                                                                             |
+| ----------------------- | --------------------------------------------------------------------------------------------------- |
+| XSS via list/item names | All list names and item text rendered as plain-text JSX children — no `dangerouslySetInnerHTML`     |
+| SSE fan-out leak        | Server MUST scope SSE events to members with list access (D-04); never broadcast to all connections |
+| Delete-without-auth     | All list/item routes behind OIDC middleware; identity resolved from session, not client payload     |
+| Private list leakage    | `GET /api/lists` returns only lists owned by or shared with the current member                      |
 
 ---
 

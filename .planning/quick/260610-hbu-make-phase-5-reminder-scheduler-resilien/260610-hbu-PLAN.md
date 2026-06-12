@@ -11,27 +11,27 @@ autonomous: true
 requirements: [PUSH-REMIND-RESILIENCE]
 must_haves:
   truths:
-    - "A shared timed event whose start is in (now, now+16min] triggers a reminder push on the next scan, even if the cron tick at the ideal 15-min mark was missed/late (catch-up)."
-    - "A given shared timed event fires EXACTLY ONCE across all scans while it sits in the catch-up window — no cross-tick double-fire."
-    - "An event whose dtstart has already passed (dtstart <= now) does NOT trigger a reminder."
+    - 'A shared timed event whose start is in (now, now+16min] triggers a reminder push on the next scan, even if the cron tick at the ideal 15-min mark was missed/late (catch-up).'
+    - 'A given shared timed event fires EXACTLY ONCE across all scans while it sits in the catch-up window — no cross-tick double-fire.'
+    - 'An event whose dtstart has already passed (dtstart <= now) does NOT trigger a reminder.'
     - "The notification body reflects the actual lead time (e.g. 'Starts in 8 min'), guarded to a minimum of 1."
-    - "Existing Phase-5 behaviours stay green: isShared-only (D-05), allDay excluded (D-07), always-visible notification (D-11), empty push_subscriptions -> zero sends/no crash (D-16), per-event and per-sub error isolation (T-05-17/18/19)."
+    - 'Existing Phase-5 behaviours stay green: isShared-only (D-05), allDay excluded (D-07), always-visible notification (D-11), empty push_subscriptions -> zero sends/no crash (D-16), per-event and per-sub error isolation (T-05-17/18/19).'
   artifacts:
-    - path: "apps/api/src/broker/reminderScheduler.ts"
-      provides: "Resilient catch-up reminder scan with per-uid exactly-once dedup, in-memory (D-12)."
-      contains: "runReminderCheck"
-    - path: "apps/api/tests/broker/reminderScheduler.test.ts"
-      provides: "Updated tests covering single-fire across consecutive ticks, missed-tick recovery, already-started exclusion, plus retained Phase-5 behaviours."
-      contains: "missed"
+    - path: 'apps/api/src/broker/reminderScheduler.ts'
+      provides: 'Resilient catch-up reminder scan with per-uid exactly-once dedup, in-memory (D-12).'
+      contains: 'runReminderCheck'
+    - path: 'apps/api/tests/broker/reminderScheduler.test.ts'
+      provides: 'Updated tests covering single-fire across consecutive ticks, missed-tick recovery, already-started exclusion, plus retained Phase-5 behaviours.'
+      contains: 'missed'
   key_links:
-    - from: "apps/api/src/broker/reminderScheduler.ts"
-      to: "calendarEvents.dtstartUtc"
-      via: "WHERE gt(now) AND lte(now+16min)"
+    - from: 'apps/api/src/broker/reminderScheduler.ts'
+      to: 'calendarEvents.dtstartUtc'
+      via: 'WHERE gt(now) AND lte(now+16min)'
       pattern: "gt\\(.*dtstartUtc"
-    - from: "apps/api/src/broker/reminderScheduler.ts"
-      to: "dispatchPush"
-      via: "fan-out per subscription, then mark uid sent"
-      pattern: "dispatchPush"
+    - from: 'apps/api/src/broker/reminderScheduler.ts'
+      to: 'dispatchPush'
+      via: 'fan-out per subscription, then mark uid sent'
+      pattern: 'dispatchPush'
 ---
 
 <objective>
@@ -87,6 +87,7 @@ Output: Updated `reminderScheduler.ts` (in-memory only, no schema/deps/Redis per
     Comments / decisions to preserve and update: D-05, D-07, D-11, D-12, D-16, T-05-17, T-05-18, T-05-19, WR-01, CR-01 must remain referenced in the header/inline comments with their meanings updated for per-uid dedup and the catch-up window. Add a short inline CAVEAT comment near the dedup: if an event's dtstart is RESCHEDULED earlier after a reminder already fired, it will not re-fire — acceptable for v1.
 
     Do NOT: add schema/migration changes, new dependencies, Redis, or DB persistence. Do NOT change pushDispatcher or its call signature. Do NOT place fenced code blocks anywhere — this is directive prose.
+
   </action>
   <verify>
     <automated>pnpm --filter @familysync/api typecheck</automated>
@@ -117,6 +118,7 @@ Output: Updated `reminderScheduler.ts` (in-memory only, no schema/deps/Redis per
     - Keep the all-day (D-07), non-shared (D-05) empty-result tests as-is. Update the file's top docblock to describe the catch-up `(now, now+16min]` window and per-uid exactly-once dedup instead of the old `[now+14,now+16]` / minuteBucket description.
 
     Do NOT place fenced code blocks in this action prose. Do NOT introduce real DB or real push; keep everything mocked.
+
   </action>
   <verify>
     <automated>pnpm --filter @familysync/api test</automated>
@@ -133,13 +135,14 @@ Output: Updated `reminderScheduler.ts` (in-memory only, no schema/deps/Redis per
 </verification>
 
 <success_criteria>
+
 - A shared timed event in `(now, now+16min]` fires a reminder on the next scan after a missed/late tick (catch-up) — Test 1 closed.
 - Each such event fires EXACTLY ONCE across consecutive ticks (cross-tick double-fire bug fixed).
 - Events with `dtstart <= now` never fire.
 - Notification body reflects actual lead time, guarded to >= 1 min.
 - All prior Phase-5 decisions/threat mitigations preserved (D-05/D-07/D-11/D-12/D-16, T-05-17/18/19, WR-01, CR-01).
 - In-memory only: no schema change, no new deps, no Redis/DB persistence. Only `reminderScheduler.ts` and its test touched.
-</success_criteria>
+  </success_criteria>
 
 <output>
 Create `.planning/quick/260610-hbu-make-phase-5-reminder-scheduler-resilien/260610-hbu-SUMMARY.md` when done.

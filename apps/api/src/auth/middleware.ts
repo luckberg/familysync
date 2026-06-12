@@ -23,4 +23,4 @@
  * Source: https://github.com/honojs/middleware/tree/main/packages/oidc-auth
  */
 
-export { oidcAuthMiddleware, processOAuthCallback, getAuth } from '@hono/oidc-auth'
+export { oidcAuthMiddleware, processOAuthCallback, getAuth } from '@hono/oidc-auth';

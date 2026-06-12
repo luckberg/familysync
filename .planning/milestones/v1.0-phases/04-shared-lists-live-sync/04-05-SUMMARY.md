@@ -50,22 +50,24 @@ metrics:
 
 ## Tasks Completed
 
-| Task | Name | Commit | Files |
-|------|------|--------|-------|
-| 1 | Sortable ItemRow + DndContext reorder with optimistic rank PATCH | d49c5f1 | ItemRow.tsx, ListDetail.tsx |
-| 2 | Strengthen server-side reorder ordering tests | ef4b115 | rank.test.ts, lists.test.ts |
+| Task | Name                                                             | Commit  | Files                       |
+| ---- | ---------------------------------------------------------------- | ------- | --------------------------- |
+| 1    | Sortable ItemRow + DndContext reorder with optimistic rank PATCH | d49c5f1 | ItemRow.tsx, ListDetail.tsx |
+| 2    | Strengthen server-side reorder ordering tests                    | ef4b115 | rank.test.ts, lists.test.ts |
 
 ## Deviations from Plan
 
 ### Auto-fixed Issues
 
 **1. [Rule 1 - Deviation] @dnd-kit/utilities not a direct PWA dependency**
+
 - **Found during:** Task 1 TypeScript check — `Cannot find module '@dnd-kit/utilities'`
 - **Issue:** `@dnd-kit/utilities` is installed as a transitive dep of `@dnd-kit/sortable` but not listed in the PWA's `package.json`. The PATTERNS.md prescribed `import { CSS } from '@dnd-kit/utilities'`.
 - **Fix:** Inlined `transformToString()` — a 5-line function identical to `CSS.Transform.toString()` from that package. No new installation needed; avoids dependency bloat.
 - **Files modified:** `apps/pwa/src/components/ItemRow.tsx`
 
 **2. [Rule 1 - Bug] MariaDB collation mismatch for uppercase fractional ranks in tests**
+
 - **Found during:** Task 2 test run — `PATCH { position } updates only rank` test failed
 - **Issue:** fractional-indexing uses uppercase chars (e.g. 'Zz') for ranks before 'a0'. In JavaScript `'Zz' < 'a0'` is `true` (Z=90 < a=97 in ASCII). In MariaDB with `utf8mb4_unicode_ci`, `'Z' < 'a'` is `false` (case-insensitive Unicode folding). The initial test seeded gamma with 'Zz' to move it "to the front", but MariaDB returned it last.
 - **Fix:** Tests use only lowercase-prefixed ranks (a0–a5) which sort identically in both JS and MariaDB's `utf8mb4_unicode_ci`. The PATCH position ordering test was rewritten to move 'alpha' to the end (rank 'a4') instead of to the front.
@@ -85,32 +87,35 @@ Tested against `http://localhost:5173/lists/358` (list id 358, "Test Drag List",
 ## Verification Results
 
 ### API Tests
+
 - `tests/lib/rank.test.ts`: 10 passed (0 failed) — includes new precision test (100-iteration zipper inserts) and between-neighbors contract
 - `tests/routes/lists.test.ts`: 45 passed (0 failed) — includes 5 new LIST-03 ordering tests
 - Combined: 55 passed (0 failed)
 
 ### PWA TypeScript
+
 - `pnpm --filter @familysync/pwa exec tsc --noEmit` — PASS
 
 ### PWA Tests
+
 - Plan 04-04's `ListDetail.test.tsx` was not modified; all 7 existing tests still pass
 
 ## Known Stubs
 
-| File | Stub | Reason |
-|------|------|--------|
+| File                                 | Stub                                         | Reason                                                                                                                              |
+| ------------------------------------ | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `apps/pwa/src/routes/ListDetail.tsx` | List header shows "List" (not the list name) | Carried over from Plan 04-04; fetchListItems returns items only. Non-blocking — drag reorder works correctly without the list name. |
-| `apps/api/src/routes/lists.ts` | `publishListEvent` calls still commented out | Plan 06 adds SSE fan-out; remote-reorder animation (D-14) will fire via React Query cache invalidation on SSE event |
+| `apps/api/src/routes/lists.ts`       | `publishListEvent` calls still commented out | Plan 06 adds SSE fan-out; remote-reorder animation (D-14) will fire via React Query cache invalidation on SSE event                 |
 
 ## Threat Surface Scan
 
 All threats from the plan's threat model are mitigated:
 
-| Threat ID | Status | Notes |
-|-----------|--------|-------|
-| T-04-07 (Tampering — client sends position alongside other fields) | Mitigated | patchItemSchema refine(exactly one field) — 400 tested by new "two-field position PATCH → 400" test |
-| T-04-05 (EoP — reordering items in inaccessible list) | Mitigated | PATCH list-items route calls checkListAccess; 403 tested in Plan 04-04 and reconfirmed by test suite |
-| T-04-10 (DoS — pathological zipper inserts) | Accepted | VARCHAR(255) headroom; 100-iteration precision test confirms graceful degradation (string length grows, no collapse) |
+| Threat ID                                                          | Status    | Notes                                                                                                                |
+| ------------------------------------------------------------------ | --------- | -------------------------------------------------------------------------------------------------------------------- |
+| T-04-07 (Tampering — client sends position alongside other fields) | Mitigated | patchItemSchema refine(exactly one field) — 400 tested by new "two-field position PATCH → 400" test                  |
+| T-04-05 (EoP — reordering items in inaccessible list)              | Mitigated | PATCH list-items route calls checkListAccess; 403 tested in Plan 04-04 and reconfirmed by test suite                 |
+| T-04-10 (DoS — pathological zipper inserts)                        | Accepted  | VARCHAR(255) headroom; 100-iteration precision test confirms graceful degradation (string length grows, no collapse) |
 
 No new threat surface introduced.
 

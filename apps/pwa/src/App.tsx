@@ -36,26 +36,26 @@
  *   - /api/me query shared so AppNav has user data on all routes.
  */
 
-import { useState, useMemo } from 'react'
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router'
-import { useQuery } from '@tanstack/react-query'
-import { CalendarShell } from './components/CalendarShell.js'
-import { ListsIndex } from './routes/ListsIndex.js'
-import { ListDetail } from './routes/ListDetail.js'
-import { BottomTabBar } from './components/BottomTabBar.js'
-import { AppNav } from './components/AppNav.js'
-import { PushPermissionPrompt } from './components/PushPermissionPrompt.js'
-import { PermissionDeniedBanner } from './components/PermissionDeniedBanner.js'
-import { SettingsSheet } from './components/SettingsSheet.js'
-import { fetchMe } from './api/client.js'
+import { useState, useMemo } from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router';
+import { useQuery } from '@tanstack/react-query';
+import { CalendarShell } from './components/CalendarShell.js';
+import { ListsIndex } from './routes/ListsIndex.js';
+import { ListDetail } from './routes/ListDetail.js';
+import { BottomTabBar } from './components/BottomTabBar.js';
+import { AppNav } from './components/AppNav.js';
+import { PushPermissionPrompt } from './components/PushPermissionPrompt.js';
+import { PermissionDeniedBanner } from './components/PermissionDeniedBanner.js';
+import { SettingsSheet } from './components/SettingsSheet.js';
+import { fetchMe } from './api/client.js';
 
 function isPhone(): boolean {
-  return typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
+  return typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
 }
 
 export default function App() {
-  const [settingsOpen, setSettingsOpen] = useState(false)
-  const phone = isPhone()
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const phone = isPhone();
 
   // Fetch current user once at the app shell level so AppNav has member data on
   // ALL routes. This is the same query key (['me']) used by CalendarShell, so
@@ -65,19 +65,19 @@ export default function App() {
     queryFn: fetchMe,
     retry: false,
     staleTime: 5 * 60 * 1000,
-  })
+  });
 
   // Derive members for AppNav from the shared /api/me response
   const members = useMemo(() => {
-    if (!meQuery.data?.user) return []
+    if (!meQuery.data?.user) return [];
     return [
       {
         id: String(meQuery.data.user.id),
         name: meQuery.data.user.displayName ?? 'Member',
         color: meQuery.data.user.color,
       },
-    ]
-  }, [meQuery.data])
+    ];
+  }, [meQuery.data]);
 
   // Outer layout: phone = column, desktop = row (AppNav sidebar + content)
   const outerStyle: React.CSSProperties = {
@@ -88,7 +88,7 @@ export default function App() {
     color: 'var(--color-text-primary)',
     fontFamily: 'var(--font-family-base)',
     overflow: 'hidden',
-  }
+  };
 
   // Content area: fills remaining space next to / below AppNav
   const contentStyle: React.CSSProperties = {
@@ -99,7 +99,7 @@ export default function App() {
     flexDirection: 'column',
     overflow: 'hidden',
     position: 'relative',
-  }
+  };
 
   return (
     <BrowserRouter>
@@ -120,10 +120,7 @@ export default function App() {
         <div style={contentStyle}>
           <Routes>
             <Route path="/" element={<Navigate to="/calendar" replace />} />
-            <Route
-              path="/calendar"
-              element={<CalendarShell />}
-            />
+            <Route path="/calendar" element={<CalendarShell />} />
             <Route path="/lists" element={<ListsIndex />} />
             <Route path="/lists/:listId" element={<ListDetail />} />
           </Routes>
@@ -140,5 +137,5 @@ export default function App() {
       {/* Settings sheet — master notifications toggle (D-09), opened from avatar */}
       <SettingsSheet isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </BrowserRouter>
-  )
+  );
 }

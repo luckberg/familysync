@@ -22,46 +22,46 @@
  * NEVER use dangerouslySetInnerHTML here.
  */
 
-import { useEffect, useRef } from 'react'
-import { useFocusTrap } from '../hooks/useFocusTrap.js'
+import { useEffect, useRef } from 'react';
+import { useFocusTrap } from '../hooks/useFocusTrap.js';
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
 interface SeriesEditPromptProps {
-  open: boolean
-  onConfirm: () => void
-  onCancel: () => void
+  open: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
 }
 
 export function SeriesEditPrompt({ open, onConfirm, onCancel }: SeriesEditPromptProps) {
-  const dialogRef = useRef<HTMLDivElement>(null)
-  const headingId = 'series-edit-prompt-heading'
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const headingId = 'series-edit-prompt-heading';
 
   // Focus trap — focus the dialog when it opens
   useEffect(() => {
     if (open && dialogRef.current) {
-      dialogRef.current.focus()
+      dialogRef.current.focus();
     }
-  }, [open])
+  }, [open]);
 
   // Escape key listener — cancel without submitting
   useEffect(() => {
-    if (!open) return
+    if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        onCancel()
+        onCancel();
       }
-    }
-    document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
-  }, [open, onCancel])
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [open, onCancel]);
 
   // Focus trap: Tab / Shift+Tab cycles within dialog (IN-05: shared via useFocusTrap)
-  const handleDialogKeyDown = useFocusTrap(dialogRef)
+  const handleDialogKeyDown = useFocusTrap(dialogRef);
 
-  if (!open) return null
+  if (!open) return null;
 
-  const isPhone = typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
+  const isPhone = typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
 
   const dialogStyle: React.CSSProperties = isPhone
     ? {
@@ -89,7 +89,7 @@ export function SeriesEditPrompt({ open, onConfirm, onCancel }: SeriesEditPrompt
         maxWidth: '480px',
         zIndex: 400,
         fontFamily: 'var(--font-family-base)',
-      }
+      };
 
   return (
     <>
@@ -195,5 +195,5 @@ export function SeriesEditPrompt({ open, onConfirm, onCancel }: SeriesEditPrompt
         </div>
       </div>
     </>
-  )
+  );
 }

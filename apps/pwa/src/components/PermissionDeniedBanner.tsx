@@ -18,23 +18,23 @@
  * Security: T-05-24 — all copy is plain-text JSX children, no dangerouslySetInnerHTML.
  */
 
-import { useState } from 'react'
-import { AlertCircle } from 'lucide-react'
-import { readNotificationsEnabled } from '../hooks/usePushSubscription.js'
-import { InstructionSheet } from './InstructionSheet.js'
+import { useState } from 'react';
+import { AlertCircle } from 'lucide-react';
+import { readNotificationsEnabled } from '../hooks/usePushSubscription.js';
+import { InstructionSheet } from './InstructionSheet.js';
 
 // ── PermissionDeniedBanner ────────────────────────────────────────────────
 
 export function PermissionDeniedBanner() {
-  const [instructionsOpen, setInstructionsOpen] = useState(false)
+  const [instructionsOpen, setInstructionsOpen] = useState(false);
 
   // Only show when OS permission is 'denied' AND the user previously had notifications on.
   // This is the OS-revoked case (D-10). Silent re-subscribe handles the expired-sub case.
   const permissionDenied =
-    typeof Notification !== 'undefined' && Notification.permission === 'denied'
-  const wasEnabled = readNotificationsEnabled()
+    typeof Notification !== 'undefined' && Notification.permission === 'denied';
+  const wasEnabled = readNotificationsEnabled();
 
-  if (!permissionDenied || !wasEnabled) return null
+  if (!permissionDenied || !wasEnabled) return null;
 
   return (
     <>
@@ -94,9 +94,7 @@ export function PermissionDeniedBanner() {
         </div>
       </div>
 
-      {instructionsOpen && (
-        <InstructionSheet onClose={() => setInstructionsOpen(false)} />
-      )}
+      {instructionsOpen && <InstructionSheet onClose={() => setInstructionsOpen(false)} />}
     </>
-  )
+  );
 }
