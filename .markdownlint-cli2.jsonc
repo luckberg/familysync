@@ -16,8 +16,8 @@
     // Rules DISABLED (Prettier owns these OR they fire on non-author-controlled files):
     "MD041": false, // first-line-h1: CLAUDE.md legitimately starts with ## Project
     "MD034": false, // no-bare-urls: CLAUDE.md version table uses pkg@version syntax
-    "MD036": false // no-emphasis-as-heading: docs/API.md uses **Response 200** as label
+    "MD036": false, // no-emphasis-as-heading: docs/API.md uses **Response 200** as label
   },
   "globs": ["docs/**/*.md", "*.md", "apps/**/*.md"],
-  "ignores": [".planning/**", "node_modules/**", "**/node_modules/**", ".pnpm-store/**"]
+  "ignores": [".planning/**", "node_modules/**", "**/node_modules/**", ".pnpm-store/**"],
 }

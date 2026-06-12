@@ -49,9 +49,11 @@ Open `.env` and fill in the required values. See [docs/CONFIGURATION.md](CONFIGU
 
 - `DB_PASSWORD` and `DB_ROOT_PASSWORD` — pick any local passwords
 - `APP_PASSWORD_ENCRYPTION_KEY` — 64 hex characters; generate with:
+
   ```bash
   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
   ```
+
 - `DEV_AUTH_BYPASS=true` — bypasses the live Authelia OIDC flow for local dev
 - `DB_HOST=localhost` — the dev Docker Compose exposes MariaDB on the host at `localhost:3306`
 

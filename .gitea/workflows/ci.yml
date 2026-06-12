@@ -31,6 +31,9 @@ jobs:
       - name: Format check
         run: pnpm format:check
 
+      - name: Markdown lint
+        run: pnpm md:lint
+
       - name: Typecheck
         run: pnpm typecheck
 

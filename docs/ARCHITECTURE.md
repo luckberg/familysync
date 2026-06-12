@@ -61,7 +61,7 @@ graph TD
 
 ## Directory Structure
 
-```
+```text
 familysync/
 ├── apps/
 │   ├── api/                  # Hono backend (Node 22 + TypeScript)
@@ -168,7 +168,7 @@ familysync/
 
 ### Backend modules
 
-```
+```text
 routes/events.ts  ──→  broker/expand.ts     (read: RRULE expansion)
                   ──→  calendarOutbox (DB)   (write: enqueue)
                   ──→  broker/sync.ts        (write-sync after outbox drain)

@@ -42,7 +42,7 @@ The API backend must also be running for most features. See [GETTING-STARTED.md]
 
 ## Source layout
 
-```
+```text
 src/
   api/          # Typed fetch wrappers for @familysync/api (client.ts, listsClient.ts)
   components/   # Shared UI components co-located with their *.test.tsx files
