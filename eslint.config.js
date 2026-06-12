@@ -62,6 +62,27 @@ export default tseslint.config(
       // React 19 uses the automatic JSX transform (jsx: "react-jsx") — React does not
       // need to be in scope. The flat.recommended config enables this rule; we disable it.
       'react/react-in-jsx-scope': 'off',
+      // react-hooks v7.1.1 flat.recommended enables React Compiler rules (immutability,
+      // set-state-in-effect, purity, refs, etc.). These rules are designed for use with
+      // the React Compiler and flag valid pre-Compiler React patterns as violations.
+      // This codebase does NOT use the React Compiler — disable the Compiler-only rules.
+      'react-hooks/set-state-in-effect': 'off',
+      'react-hooks/immutability': 'off',
+      'react-hooks/purity': 'off',
+      'react-hooks/refs': 'off',
+      'react-hooks/static-components': 'off',
+      'react-hooks/use-memo': 'off',
+      'react-hooks/preserve-manual-memoization': 'off',
+      'react-hooks/incompatible-library': 'off',
+      'react-hooks/globals': 'off',
+      'react-hooks/error-boundaries': 'off',
+      'react-hooks/set-state-in-render': 'off',
+      'react-hooks/unsupported-syntax': 'off',
+      'react-hooks/config': 'off',
+      'react-hooks/gating': 'off',
+      // exhaustive-deps fires as a warn in v7 flat recommended; with --max-warnings 0
+      // that counts as a failure. Promote to error so violations are surfaced explicitly.
+      'react-hooks/exhaustive-deps': 'error',
     },
   },
 
@@ -78,6 +99,12 @@ export default tseslint.config(
       'apps/pwa/vitest.config.ts',
       'apps/pwa/playwright.config.ts',
       'apps/api/tests/**/*.ts', // excluded from apps/api/tsconfig.json (Pitfall 2)
+      // e2e specs live in tsconfig.e2e.json which extends tsconfig.json; projectService
+      // discovers tsconfigs by walking up from each file's directory, but the e2e dir
+      // has no tsconfig of its own — projectService maps it to tsconfig.e2e.json only
+      // when that tsconfig explicitly names the files. In practice projectService cannot
+      // find these files via automatic discovery, so type-aware rules are disabled here.
+      'apps/pwa/e2e/**/*.ts',
       'eslint.config.js',       // this file itself (not a ts project member)
     ],
     extends: [tseslint.configs.disableTypeChecked],

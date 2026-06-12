@@ -66,10 +66,11 @@ export function ListsIndex() {
       // TODO: surface "Couldn't delete. Try again." toast (Plan 06 / notification layer)
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ['lists'] })
+      // fire-and-forget: cache invalidation; React Query handles the refetch lifecycle
+      void queryClient.invalidateQueries({ queryKey: ['lists'] })
     },
     onSuccess: () => {
-      navigate('/lists')
+      void navigate('/lists')
       setDeleteTarget(null)
     },
   })
@@ -195,7 +196,7 @@ export function ListsIndex() {
               </div>
               <button
                 type="button"
-                onClick={() => refetch()}
+                onClick={() => { void refetch() }}
                 style={{
                   background: 'var(--color-member-0)',
                   color: '#fff',

@@ -22,7 +22,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { createList } from '../api/listsClient.js'
-import type { List, ListsResponse } from '../api/listsClient.js'
+import type { ListsResponse } from '../api/listsClient.js'
 import { useListsStore } from '../store/listsStore.js'
 
 export function CreateListSheet() {
@@ -82,7 +82,7 @@ export function CreateListSheet() {
             ownerId: 0, // unknown until response
             activeCount: 0,
             doneCount: 0,
-          } as List,
+          },
         ],
       }))
       return { previous }
@@ -94,8 +94,8 @@ export function CreateListSheet() {
       }
     },
     onSettled: () => {
-      // Always invalidate to get canonical server state
-      queryClient.invalidateQueries({ queryKey: ['lists'] })
+      // Always invalidate to get canonical server state; fire-and-forget (React Query handles cache update)
+      void queryClient.invalidateQueries({ queryKey: ['lists'] })
     },
     onSuccess: () => {
       handleClose()

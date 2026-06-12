@@ -271,7 +271,7 @@ export function EventForm() {
       // read it if a future API version adds it, and default to 'none' when not present
       // (WR-03 v1 comment: occurrence edits whose recurrence is not in the cache default
       // to 'none'; this will be addressed when the occurrence/expand contract is extended).
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-member-access -- occurrence.recurrence is not in CalendarOccurrence v1 type; cast to any to read a future API field, default 'none' when absent
       const derivedRecurrence = (occurrence as any)?.recurrence as RecurrencePreset | undefined
       setRecurrence(derivedRecurrence ?? 'none')
       // D-06: reset bound state to defaults on form open/occurrence change

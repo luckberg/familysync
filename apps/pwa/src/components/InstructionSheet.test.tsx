@@ -14,7 +14,7 @@ import { render, screen, fireEvent } from '@testing-library/react'
 
 vi.mock('../hooks/usePushSubscription.js', () => ({
   usePushSubscription: vi.fn(() => ({
-    permission: 'denied' as NotificationPermission,
+    permission: 'denied',
     isSubscribed: false,
     subscribe: vi.fn(),
     setEnabled: vi.fn(),

@@ -510,7 +510,6 @@ async function seedItem(
   rank: string,
   checked = false,
 ): Promise<number> {
-  const { eq } = await import('drizzle-orm')
   const [result] = await db.insert(listItems).values({ listId, text, rank, checked }).$returningId()
   return result.id
 }
@@ -646,7 +645,7 @@ describe('PATCH /api/list-items/:id — per-field LWW (D-08)', () => {
     const listId = await seedList(ownerId, 'Uncheck Rank', false)
     // Two active items
     await seedItem(listId, 'alpha', 'a0')
-    const lastActiveId = await seedItem(listId, 'beta', 'a1')
+    await seedItem(listId, 'beta', 'a1')
     // One checked item (to uncheck)
     const checkedItemId = await seedItem(listId, 'checked-one', 'Zz', true)
 
@@ -1055,8 +1054,8 @@ describe('PATCH /api/list-items/:id { position } — reorder ordering (LIST-03, 
     const ownerId = await seedUser('reorder-lww')
     currentDevUserId = ownerId
     const listId = await seedList(ownerId, 'Reorder LWW', false)
-    const id1 = await seedItem(listId, 'alpha', 'a0')
-    const id2 = await seedItem(listId, 'beta', 'a1')
+    const _id1 = await seedItem(listId, 'alpha', 'a0')
+    const _id2 = await seedItem(listId, 'beta', 'a1')
     const id3 = await seedItem(listId, 'gamma', 'a2')
 
     const app = await getApp()

@@ -91,7 +91,7 @@ describe('useAndroidInstallPrompt', () => {
     vi.clearAllMocks()
   })
 
-  it('sets canInstall=true when a beforeinstallprompt event is dispatched', async () => {
+  it('sets canInstall=true when a beforeinstallprompt event is dispatched', () => {
     const { result } = renderHook(() => useAndroidInstallPrompt())
     expect(result.current.canInstall).toBe(false)
 
@@ -109,7 +109,7 @@ describe('useAndroidInstallPrompt', () => {
     expect(result.current.canInstall).toBe(true)
   })
 
-  it('sets canInstall=false when appinstalled event fires', async () => {
+  it('sets canInstall=false when appinstalled event fires', () => {
     const { result } = renderHook(() => useAndroidInstallPrompt())
 
     // First fire beforeinstallprompt to set canInstall=true

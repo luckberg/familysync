@@ -63,10 +63,12 @@ export const RRULE_PRESETS: Record<string, string> = {
 export function extractRruleString(rawVevent: string): string | undefined {
   let parsed: ReturnType<typeof ICAL.parse>
   try {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- ical.js parse() returns 'any'; result is only passed to ICAL.Component which accepts it
     parsed = ICAL.parse(rawVevent)
   } catch {
     return undefined
   }
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument -- ical.js parse() output is 'any'; ICAL.Component is the correct consumer of this value
   const comp = new ICAL.Component(parsed)
   const vevent = comp.getFirstSubcomponent('vevent')
   if (!vevent) return undefined

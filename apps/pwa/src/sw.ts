@@ -35,7 +35,8 @@ declare const self: ServiceWorkerGlobalScope
 // AutoUpdate behavior: replace old SW immediately on install/activate.
 // Equivalent to the former generateSW autoUpdate: 'prompt' → 'autoUpdate' path.
 // ---------------------------------------------------------------------------
-self.skipWaiting()
+// skipWaiting() resolves when the SW is installed; fire-and-forget is the correct pattern here
+void self.skipWaiting()
 clientsClaim()
 
 // ---------------------------------------------------------------------------
@@ -156,10 +157,14 @@ self.addEventListener('push', (event: PushEvent) => {
 self.addEventListener('notificationclick', (event: NotificationEvent) => {
   event.notification.close()
 
-  const url: string =
-    typeof event.notification.data?.url === 'string'
-      ? event.notification.data.url
-      : '/'
+  // Notification.data is typed as 'any' in the ServiceWorker lib; we validate with typeof
+  // before using the value so the access is safe despite the lack of static types.
+  let url = '/'
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access -- Notification.data is 'any' per webworker lib; typeof guard on the right-hand side validates this access
+  if (typeof event.notification.data?.url === 'string') {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access -- Notification.data is 'any'; typeof check above validates this access
+    url = event.notification.data.url as string
+  }
 
   event.waitUntil(
     self.clients
@@ -170,8 +175,8 @@ self.addEventListener('notificationclick', (event: NotificationEvent) => {
         // from the current window location (query string with event uid / date).
         for (const client of clientList) {
           if ('focus' in client) {
-            return (client as WindowClient).focus().then(() =>
-              (client as WindowClient).navigate(url)
+            return client.focus().then(() =>
+              client.navigate(url)
             )
           }
         }

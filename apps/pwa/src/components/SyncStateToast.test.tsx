@@ -78,7 +78,7 @@ describe('SyncStateToast', () => {
     vi.useRealTimers()
   })
 
-  it('renders nothing when lastSyncedUid is null', async () => {
+  it('renders nothing when lastSyncedUid is null', () => {
     mockLastSyncedUid.value = null
     const { container } = renderToast(queryClient)
     expect(container.firstChild).toBeNull()

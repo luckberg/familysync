@@ -39,7 +39,7 @@ export function ListCard({ list, onDelete }: ListCardProps) {
   const [showDelete, setShowDelete] = useState(false)
 
   const handleCardClick = () => {
-    navigate(`/lists/${list.id}`)
+    void navigate(`/lists/${list.id}`)
   }
 
   const handleDeleteClick = (e: React.MouseEvent) => {

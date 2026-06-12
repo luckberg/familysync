@@ -50,7 +50,9 @@ async function main() {
   for (const cal of calendars) {
     console.log('---')
     console.log(`  url:         ${cal.url}`)
-    console.log(`  displayName: ${cal.displayName ?? '(none)'}`)
+    // displayName may be a string or a Record (language-tagged value) per CalDAV spec
+    const displayName = typeof cal.displayName === 'string' ? cal.displayName : JSON.stringify(cal.displayName ?? '(none)')
+    console.log(`  displayName: ${displayName}`)
     // ctag/syncToken: Fastmail may return either field (Pitfall #6)
     console.log(`  ctag:        ${(cal as { ctag?: string }).ctag ?? '(not returned)'}`)
     console.log(`  syncToken:   ${(cal as { syncToken?: string }).syncToken ?? '(not returned)'}`)

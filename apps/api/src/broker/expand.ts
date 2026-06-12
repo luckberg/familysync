@@ -180,11 +180,13 @@ export function expandOccurrences(
   // --- 1. Parse VCALENDAR — return [] on malformed input (matches sync.ts pattern) ---
   let parsed: ReturnType<typeof ICAL.parse>
   try {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- ical.js parse() returns 'any'; result is only passed to ICAL.Component which accepts it
     parsed = ICAL.parse(rawVevent)
   } catch {
     return []
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument -- ical.js parse() output is 'any'; ICAL.Component is the correct consumer of this value
   const comp = new ICAL.Component(parsed)
 
   // --- 2. Register VTIMEZONE components BEFORE constructing RecurExpansion (MANDATORY) ---
@@ -230,7 +232,7 @@ export function expandOccurrences(
       // Use ICAL.Event.endDate which derives end from DTEND, or DTSTART+DURATION, or sensible default.
       // Do NOT use getFirstPropertyValue('dtend') directly — events with only DURATION set return null,
       // producing zero-duration occurrences (BUG 1).
-      let occEnd: ICAL.Time = (event.endDate ?? dtstart) as ICAL.Time
+      let occEnd: ICAL.Time = event.endDate ?? dtstart
 
       // Positive-duration guard: ensure timed events have non-zero height in Schedule-X.
       if (!allDay && occEnd.compare(dtstart) <= 0) {

@@ -181,7 +181,8 @@ export function ListDetail() {
       }
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ['list', parsedListId] })
+      // fire-and-forget: cache invalidation; React Query handles the refetch lifecycle
+      void queryClient.invalidateQueries({ queryKey: ['list', parsedListId] })
     },
   })
 
@@ -207,7 +208,8 @@ export function ListDetail() {
       }
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ['list', parsedListId] })
+      // fire-and-forget: cache invalidation; React Query handles the refetch lifecycle
+      void queryClient.invalidateQueries({ queryKey: ['list', parsedListId] })
     },
   })
 
@@ -223,7 +225,8 @@ export function ListDetail() {
     },
     // No onError rollback — delete-wins (D-09)
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ['list', parsedListId] })
+      // fire-and-forget: cache invalidation; React Query handles the refetch lifecycle
+      void queryClient.invalidateQueries({ queryKey: ['list', parsedListId] })
     },
   })
 
@@ -251,7 +254,8 @@ export function ListDetail() {
       }
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ['list', parsedListId] })
+      // fire-and-forget: cache invalidation; React Query handles the refetch lifecycle
+      void queryClient.invalidateQueries({ queryKey: ['list', parsedListId] })
     },
   })
 
@@ -351,7 +355,7 @@ export function ListDetail() {
         }}
       >
         <button
-          onClick={() => navigate('/lists')}
+          onClick={() => { void navigate('/lists') }}
           aria-label="Back to lists"
           style={{
             background: 'none',

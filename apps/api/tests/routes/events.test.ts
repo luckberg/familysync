@@ -518,7 +518,7 @@ describe('GET /api/events/sync-status', () => {
     const mockOrderBy = vi.fn().mockImplementation(() => Promise.resolve(mockDbRows))
     const mockLimit = vi.fn().mockReturnValue(mockOrderBy)
     const mockSimpleWhere = vi.fn().mockReturnValue({ limit: mockLimit })
-    const mockOrderByDirect = vi.fn().mockImplementation(() => Promise.resolve(mockDbRows))
+    const _mockOrderByDirect = vi.fn().mockImplementation(() => Promise.resolve(mockDbRows))
     // Some implementations use .where().orderBy() or just .where()
     mockSimpleWhere.mockReturnValue({ limit: mockLimit, orderBy: vi.fn().mockReturnValue({ limit: vi.fn().mockResolvedValue(mockDbRows) }) })
     mockFromFn.mockReturnValue({ where: mockSimpleWhere })

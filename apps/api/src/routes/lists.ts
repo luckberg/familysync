@@ -601,7 +601,7 @@ listItemsRouter.patch('/:itemId', zValidator('json', patchItemSchema), async (c)
     }
 
     // Build the update payload — single-field write with updatedAt=NOW()
-    let updateValues: {
+    const updateValues: {
       checked?: boolean
       text?: string
       rank?: string

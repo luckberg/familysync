@@ -332,7 +332,7 @@ describe('EventForm', () => {
     const tomorrow = new Date(today)
     tomorrow.setDate(today.getDate() + 1)
     const todayStr = today.toISOString().slice(0, 10)
-    const yesterdayStr = new Date(today.setDate(today.getDate() - 1)).toISOString().slice(0, 10)
+    const _yesterdayStr = new Date(today.setDate(today.getDate() - 1)).toISOString().slice(0, 10)
 
     if (dateInputs.length >= 2) {
       fireEvent.change(dateInputs[0], { target: { value: todayStr } })
@@ -462,7 +462,7 @@ describe('EventForm', () => {
       eventOccurrence: EDIT_OCCURRENCE,
     })
 
-    const titleInput = screen.getByPlaceholderText('Event title') as HTMLInputElement
+    const titleInput = screen.getByPlaceholderText<HTMLInputElement>('Event title')
     expect(titleInput.value).toBe('Existing Meeting')
   })
 })
@@ -560,7 +560,7 @@ describe('EventForm — Plan 03-12 gap closures', () => {
     )
 
     // Title should be empty (occurrence not yet in cache)
-    const titleInput = screen.getByPlaceholderText('Event title') as HTMLInputElement
+    const titleInput = screen.getByPlaceholderText<HTMLInputElement>('Event title')
     expect(titleInput.value).toBe('')
 
     // Phase 2: occurrence arrives in cache (simulating TanStack Query resolving)
@@ -576,7 +576,7 @@ describe('EventForm — Plan 03-12 gap closures', () => {
     // WR-03 fix: the reset effect must re-run because occurrence changed,
     // so the title should now be populated
     await waitFor(() => {
-      const titleInputAfter = screen.getByPlaceholderText('Event title') as HTMLInputElement
+      const titleInputAfter = screen.getByPlaceholderText<HTMLInputElement>('Event title')
       expect(titleInputAfter.value).toBe('Late-Arriving Meeting')
     })
   })
@@ -676,7 +676,7 @@ describe('EventForm — Plan 03-12 gap closures', () => {
 
   it('IN-03: todayIso is exported from calendarStore (single source of truth)', async () => {
     // Use importActual to bypass the vi.mock() and test the real module export
-    const actualModule = await vi.importActual('../store/calendarStore.js') as Record<string, unknown>
+    const actualModule = await vi.importActual('../store/calendarStore.js')
     expect(typeof actualModule.todayIso).toBe('function')
     const result = (actualModule.todayIso as () => string)()
     // Should return a YYYY-MM-DD string
@@ -950,9 +950,11 @@ describe('EventForm — Plan 06-06 end-tracking + recurrence-bound', () => {
 
     await waitFor(() => {
       expect(mockCreateEvent).toHaveBeenCalledWith(
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- expect.anything() returns 'any' (Vitest asymmetric matcher); safe in assertion context
         expect.not.objectContaining({ recurrenceUntil: expect.anything() }),
       )
       expect(mockCreateEvent).toHaveBeenCalledWith(
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- expect.anything() returns 'any' (Vitest asymmetric matcher); safe in assertion context
         expect.not.objectContaining({ recurrenceCount: expect.anything() }),
       )
     })

@@ -55,7 +55,8 @@ export function useListSSE({ listId, onStateChange }: UseListSSEOptions): void {
 
   // handleListChange is stable — invalidate the list on any list-change event
   const handleListChange = useCallback(() => {
-    queryClient.invalidateQueries({ queryKey: ['list', listId] })
+    // fire-and-forget: cache invalidation; React Query handles the refetch lifecycle
+    void queryClient.invalidateQueries({ queryKey: ['list', listId] })
   }, [queryClient, listId])
 
   const connect = useCallback(() => {
@@ -76,8 +77,8 @@ export function useListSSE({ listId, onStateChange }: UseListSSEOptions): void {
       // Reset attempt counter on successful open (D-11)
       attemptsRef.current = 0
       onStateChange('connected')
-      // Full refetch on (re)connect — D-10: no Last-Event-ID replay, just refetch
-      queryClient.invalidateQueries({ queryKey: ['list', listId] })
+      // Full refetch on (re)connect — D-10: no Last-Event-ID replay, just refetch; fire-and-forget
+      void queryClient.invalidateQueries({ queryKey: ['list', listId] })
     }
 
     es.onerror = () => {

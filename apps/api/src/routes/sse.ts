@@ -93,12 +93,18 @@ sseRouter.get('/lists', async (c) => {
 
     // Subscribe to each accessible list's channel (D-04 — scoped, not global)
     for (const listId of accessibleListIds) {
-      const unsub = subscribeListEvents(listId, async (event) => {
-        if (stream.aborted) return
-        await stream.writeSSE({
-          data: JSON.stringify(event),
-          event: event.type,
-          id: `${listId}-${Date.now()}`,
+      const unsub = subscribeListEvents(listId, (event) => {
+        // The handler signature is void-returning; wrap the async write in void+catch.
+        // writeSSE errors are non-fatal — the SSE loop detects stream.aborted and cleans up.
+        void (async () => {
+          if (stream.aborted) return
+          await stream.writeSSE({
+            data: JSON.stringify(event),
+            event: event.type,
+            id: `${listId}-${Date.now()}`,
+          })
+        })().catch((err: unknown) => {
+          console.error('[sse] writeSSE error:', err)
         })
       })
       unsubscribers.push(unsub)

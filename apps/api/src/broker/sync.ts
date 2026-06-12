@@ -86,12 +86,14 @@ export async function syncCalendar(
 
     let parsed: ReturnType<typeof ICAL.parse>
     try {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- ical.js parse() returns 'any'; result is only passed to ICAL.Component which accepts it
       parsed = ICAL.parse(obj.data as string)
     } catch {
       // Malformed VCALENDAR — skip but do not crash the sync
       continue
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument -- ical.js parse() output is 'any'; ICAL.Component is the correct consumer of this value
     const comp = new ICAL.Component(parsed)
     const vevent = comp.getFirstSubcomponent('vevent')
     if (!vevent) continue
@@ -198,13 +200,14 @@ export async function syncCalendar(
         if ((oldRow.allDay ? true : false) !== allDay) changedFields.push('allDay')
 
         // Compare title (SUMMARY)
-        const oldTitle = (oldRow.title ?? null) as string | null
+        const oldTitle = oldRow.title ?? null
         if (oldTitle !== titleValue) changedFields.push('title')
 
         // Compare location — extract from old rawVevent for comparison
         let oldLocation: string | null = null
         if (oldRow.rawVevent) {
           try {
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-argument -- ical.js parse() returns 'any'; ICAL.Component is the correct consumer of this value
             const oldComp = new ICAL.Component(ICAL.parse(oldRow.rawVevent))
             const oldVevent = oldComp.getFirstSubcomponent('vevent')
             if (oldVevent) {

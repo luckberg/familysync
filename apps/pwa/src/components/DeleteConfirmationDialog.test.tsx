@@ -33,7 +33,7 @@ const {
   mockSetLastSyncedUid: vi.fn(),
   mockSetOpenEventId: vi.fn(),
   mockDeleteDialogOpen: { value: true },
-  mockDeleteDialogUid: { value: 'event-uid-to-delete' as string | null },
+  mockDeleteDialogUid: { value: 'event-uid-to-delete' },
 }))
 
 vi.mock('../store/calendarStore.js', () => ({

@@ -56,7 +56,7 @@ export async function runPoll(): Promise<void> {
 
         // ctag/syncToken: defensive null handling (Pitfall #6)
         const knownCtag = stored?.ctag ?? null
-        const currentCtag = (davCal.ctag ?? davCal.syncToken ?? null) as string | null
+        const currentCtag = davCal.ctag ?? davCal.syncToken ?? null
 
         // Skip if ctag is present on both sides and unchanged
         if (currentCtag !== null && currentCtag === knownCtag) {

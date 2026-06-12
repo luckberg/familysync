@@ -53,7 +53,7 @@ class MockEventSource {
   constructor(url: string, init?: { withCredentials?: boolean }) {
     this.url = url
     this.withCredentials = init?.withCredentials ?? false
-    mockInstances.push(this as unknown as MockEventSourceInstance)
+    mockInstances.push(this)
   }
 
   addEventListener(type: string, handler: (ev: MessageEvent) => void) {

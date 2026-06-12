@@ -129,7 +129,7 @@ export async function runReminderCheck(now = new Date()): Promise<void> {
     if (row.subId != null) {
       byUid.get(row.uid)!.subs.push({
         id: row.subId,
-        userId: row.subUserId!,
+        userId: row.subUserId,
         endpoint: row.subEndpoint,
         p256dh: row.subP256dh,
         auth: row.subAuth,

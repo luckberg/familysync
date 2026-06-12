@@ -32,7 +32,7 @@ const mockCredentialsSelectResult: Array<{
 
 // Each call to db.select() needs to return different chains
 // We use a call counter to decide which data to return
-let selectCallCount = 0
+let _callCount = 0
 
 const mockSelectLimit = vi.fn()
 const mockSelectWhere = vi.fn().mockReturnValue({ limit: mockSelectLimit })
@@ -44,7 +44,7 @@ mockSelectFrom.mockImplementation(() => ({
   where: mockSelectWhere,
   // Support both: direct await (no where) and .where().limit()
   then: (resolve: (v: typeof mockCredentialsSelectResult) => void) => {
-    selectCallCount++
+    _callCount++
     resolve(mockCredentialsSelectResult)
     return Promise.resolve(mockCredentialsSelectResult)
   },
@@ -71,7 +71,7 @@ vi.mock('../../src/broker/client.js', () => ({
 describe('broker poller — runPoll', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    selectCallCount = 0
+    _callCount = 0
 
     // Reset implementations
     mockSyncCalendar.mockResolvedValue(undefined)

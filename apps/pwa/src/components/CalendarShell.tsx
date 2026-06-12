@@ -156,7 +156,7 @@ export function CalendarShell() {
   // IANATimezone (the config's timezone type) is declared but not exported by @schedule-x/calendar,
   // so derive it from useCalendarApp's config parameter rather than importing it.
   type SxTimeZone = NonNullable<Parameters<typeof useCalendarApp>[0]['timezone']>
-  const displayTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone as SxTimeZone
+  const displayTimeZone: SxTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
 
   // useCalendarApp — config is stable; plugins passed as second argument
   const calendar = useCalendarApp(
@@ -169,7 +169,7 @@ export function CalendarShell() {
       ],
       defaultView,
       timezone: displayTimeZone,
-      firstDayOfWeek: SX_FIRST_DAY_OF_WEEK as 7,
+      firstDayOfWeek: SX_FIRST_DAY_OF_WEEK,
       calendars: calendarsConfig,
       callbacks: {
         onRangeUpdate(range) {
@@ -197,7 +197,7 @@ export function CalendarShell() {
   useEffect(() => {
     if (!eventsQuery.data) return
     const sxEvents = hydrateEvents(eventsQuery.data.occurrences)
-    eventsService.set(sxEvents as Parameters<typeof eventsService.set>[0])
+    eventsService.set(sxEvents)
   }, [eventsQuery.data, eventsService])
 
   // Auth redirect — one-shot full-page nav to /api/login when /api/me fails.
@@ -351,7 +351,7 @@ export function CalendarShell() {
                   color: 'var(--color-text-primary)',
                 }}
               >
-                Couldn't load events
+                Couldn&apos;t load events
               </h2>
               <p
                 style={{
@@ -363,7 +363,7 @@ export function CalendarShell() {
                 Check your connection and try again.
               </p>
               <button
-                onClick={() => queryClient.refetchQueries({ queryKey: ['events'] })}
+                onClick={() => { void queryClient.refetchQueries({ queryKey: ['events'] }) }}
                 style={{
                   background: 'var(--color-surface-dim)',
                   border: '1px solid var(--color-border)',

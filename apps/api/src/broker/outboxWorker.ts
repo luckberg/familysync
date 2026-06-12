@@ -372,7 +372,7 @@ async function dispatchRow(row: OutboxRow): Promise<DispatchResult> {
             rruleFromPayload,
             fields.recurrenceUntil,
             fields.recurrenceCount,
-            fields.allDay as boolean,
+            fields.allDay,
           )
         : undefined
     } else if (preservedRrule) {
@@ -383,7 +383,7 @@ async function dispatchRow(row: OutboxRow): Promise<DispatchResult> {
           strippedPreset,
           fields.recurrenceUntil,
           fields.recurrenceCount,
-          fields.allDay as boolean,
+          fields.allDay,
         )
       } else {
         finalRruleString = preservedRrule
@@ -394,12 +394,12 @@ async function dispatchRow(row: OutboxRow): Promise<DispatchResult> {
 
     const { icsString } = buildVeventString({
       uid: row.uid,
-      summary: fields.title as string,
-      allDay: fields.allDay as boolean,
-      dtstart: fields.allDay ? (fields.start as string) : new Date(fields.start as string),
-      dtend: fields.allDay ? (fields.end as string) : new Date(fields.end as string),
-      location: fields.location as string | undefined,
-      description: fields.description as string | undefined,
+      summary: fields.title,
+      allDay: fields.allDay,
+      dtstart: fields.allDay ? fields.start : new Date(fields.start),
+      dtend: fields.allDay ? fields.end : new Date(fields.end),
+      location: fields.location,
+      description: fields.description,
       rruleString: finalRruleString,
     })
 
@@ -463,7 +463,7 @@ async function dispatchRow(row: OutboxRow): Promise<DispatchResult> {
             rruleFromPayload,
             fields.recurrenceUntil,
             fields.recurrenceCount,
-            fields.allDay as boolean,
+            fields.allDay,
           )
         : undefined
     } else if (preservedRrule) {
@@ -474,7 +474,7 @@ async function dispatchRow(row: OutboxRow): Promise<DispatchResult> {
           strippedPreset,
           fields.recurrenceUntil,
           fields.recurrenceCount,
-          fields.allDay as boolean,
+          fields.allDay,
         )
       } else {
         finalRruleString = preservedRrule
@@ -485,12 +485,12 @@ async function dispatchRow(row: OutboxRow): Promise<DispatchResult> {
 
     const { icsString } = buildVeventString({
       uid: row.uid,
-      summary: fields.title as string,
-      allDay: fields.allDay as boolean,
-      dtstart: fields.allDay ? (fields.start as string) : new Date(fields.start as string),
-      dtend: fields.allDay ? (fields.end as string) : new Date(fields.end as string),
-      location: fields.location as string | undefined,
-      description: fields.description as string | undefined,
+      summary: fields.title,
+      allDay: fields.allDay,
+      dtstart: fields.allDay ? fields.start : new Date(fields.start),
+      dtend: fields.allDay ? fields.end : new Date(fields.end),
+      location: fields.location,
+      description: fields.description,
       rruleString: finalRruleString,
     })
     // Build a minimal DAVCalendar for the write wrapper (only url is needed)

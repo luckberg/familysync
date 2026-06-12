@@ -7,7 +7,7 @@
  *  3. NODE_ENV!='production' + DEV_AUTH_BYPASS='true' → DEV_USER injected into context
  */
 
-import { describe, it, expect, beforeEach, afterEach } from 'vitest'
+import { describe, it, expect, afterEach } from 'vitest'
 import { Hono } from 'hono'
 
 // We import after env manipulation since devAuthBypass() reads env vars at call time.
