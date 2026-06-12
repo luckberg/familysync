@@ -73,7 +73,7 @@ Set `DB_PASSWORD` (and other non-default values) via the shell or the repo root 
 
 The API enforces this via `apps/api/src/auth/devBypass.ts`:
 
-```
+```text
 if (process.env.NODE_ENV === 'production') → bypass is a no-op (always)
 if (process.env.DEV_AUTH_BYPASS !== 'true') → bypass is a no-op
 ```

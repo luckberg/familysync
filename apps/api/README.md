@@ -16,7 +16,7 @@ Part of the [FamilySync monorepo](../../README.md).
 
 ## Source layout
 
-```
+```text
 src/
   index.ts              Hono app entrypoint; server startup; background worker initialization
   routes/

@@ -6,7 +6,7 @@ Local development setup and workflows for FamilySync — a pnpm monorepo with tw
 
 ## Repo Layout
 
-```
+```text
 familysync/
 ├── apps/
 │   ├── api/          # Hono API server — Node.js 22, TypeScript, Drizzle/MariaDB
@@ -19,7 +19,7 @@ familysync/
 
 Key paths inside `apps/api/src/`:
 
-```
+```text
 src/
 ├── db/
 │   ├── schema.ts       # Drizzle table definitions (source of truth for migrations)

@@ -514,7 +514,7 @@ Streams `heartbeat` events every 10 seconds indefinitely. Used as a Pangolin tun
 
 **Event format**
 
-```
+```text
 event: heartbeat
 id: 0
 data: {"ts":"2025-06-10T14:00:00.000Z","id":0}
@@ -541,7 +541,7 @@ A `heartbeat` event is sent every 30 seconds to keep the Pangolin connection ali
 
 **Event format example**
 
-```
+```text
 event: item:added
 id: 1-1718020800000
 data: {"type":"item:added","listId":1,"payload":{"id":11,"listId":1,"text":"Eggs"}}
