@@ -4,12 +4,12 @@ milestone: v1.1
 milestone_name: Operability & Polish
 status: executing
 stopped_at: Phase 14 context gathered
-last_updated: "2026-06-12T14:30:50.407Z"
-last_activity: 2026-06-12 -- Phase 15 planning complete
+last_updated: "2026-06-12T14:39:49.644Z"
+last_activity: 2026-06-12 -- Phase 15 execution started
 progress:
   total_phases: 18
   completed_phases: 4
-  total_plans: 12
+  total_plans: 15
   completed_plans: 12
   percent: 22
 ---
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-10)
 
 **Core value:** One color-coded family calendar (shared + personal) and shared lists from a single low-friction PWA — cross-ecosystem, no app store
-**Current focus:** Phase 14 — desktop-e2e-coverage
+**Current focus:** Phase 15 — ci-skip-api-harness-jobs-for-doc-only-prs
 
 ## Current Position
 
-Phase: 999.1
-Plan: Not started
-Status: Ready to execute
-Last activity: 2026-06-12 -- Phase 15 planning complete
+Phase: 15 (ci-skip-api-harness-jobs-for-doc-only-prs) — EXECUTING
+Plan: 1 of 3
+Status: Executing Phase 15
+Last activity: 2026-06-12 -- Phase 15 execution started
 
 ## Performance Metrics
 
