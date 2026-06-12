@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Operability & Polish
-status: executing
+status: completed
 stopped_at: Phase 14 context gathered
-last_updated: "2026-06-12T14:39:49.644Z"
-last_activity: 2026-06-12 -- Phase 15 execution started
+last_updated: "2026-06-12T15:18:17.057Z"
+last_activity: 2026-06-12
 progress:
   total_phases: 18
-  completed_phases: 4
+  completed_phases: 5
   total_plans: 15
-  completed_plans: 12
-  percent: 22
+  completed_plans: 15
+  percent: 28
 ---
 
 # Project State
@@ -25,14 +25,15 @@ See: .planning/PROJECT.md (updated 2026-06-10)
 
 ## Current Position
 
-Phase: 15 (ci-skip-api-harness-jobs-for-doc-only-prs) — PENDING (deferred checkpoint)
-Plan: 15-03 (Task 2 of 2 — human-action checkpoint, deferred)
+Phase: 999.1
+Plan: Not started
 Status: Plans 15-01 + 15-02 complete; 15-03 Task 1 (publish.yml comment) committed (da623ac); 15-03 Task 2 awaiting operator after branch merges to main
-Last activity: 2026-06-12 -- Phase 15 code complete; PR pushed; 15-03 operator checkpoint deferred to post-merge
+Last activity: 2026-06-12
 
 ### Deferred Checkpoint — Phase 15 Plan 15-03 Task 2 (human-action)
 
 Operator must update Gitea branch protection on `main` AFTER this branch merges and `CI / gate` has reported at least once:
+
 - Set required status checks to EXACTLY: `CI / fast-checks` + `CI / gate`
 - REMOVE: `CI / api` + `CI / harness` (now conditionally skipped on doc-only PRs, gated via the always-running `CI / gate`)
 - CLI option (login Bergerhouse): `tea api --method PATCH repos/luckberg/familysync/branches/main/protection --data '{"status_check_contexts":["CI / fast-checks","CI / gate"]}'`
@@ -46,7 +47,7 @@ Resume: after the operator completes the change, re-run `/gsd-execute-phase 15` 
 
 **Velocity:**
 
-- Total plans completed: 25
+- Total plans completed: 31
 - Average duration: -
 - Total execution time: 0 hours
 
@@ -59,6 +60,7 @@ Resume: after the operator completes the change, re-run `/gsd-execute-phase 15` 
 | 07    | 4     | -     | -        |
 | 13 | 3 | - | - |
 | 14 | 1 | - | - |
+| 15 | 3 | - | - |
 
 **Recent Trend:**
 
