@@ -12,7 +12,8 @@
     "lint": "pnpm -r --if-present lint",
     "typecheck": "pnpm -r typecheck",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "md:lint": "markdownlint-cli2"
   },
   "devDependencies": {
     "@eslint/js": "9.39.4",
@@ -20,6 +21,7 @@
     "eslint-config-prettier": "10.1.8",
     "eslint-plugin-react": "7.37.5",
     "eslint-plugin-react-hooks": "7.1.1",
+    "markdownlint-cli2": "0.22.1",
     "prettier": "3.8.4",
     "typescript-eslint": "8.61.0"
   }
