@@ -17,7 +17,9 @@
  * T-03-14: create-before-delete ordering; create-fail aborts delete.
  *
  * runOutboxDrain is exported for unit testing.
- * startOutboxWorker wraps it in a 15-second setInterval.
+ * scheduleOutboxDrain is exported for unit testing; it wraps runOutboxDrain with the isDraining
+ * guard + drainRequested trailing-re-drain loop (D-05).
+ * startOutboxWorker wraps scheduleOutboxDrain in a 15-second setInterval.
  * (node-cron 4.2.1 silently skipped scheduled executions in the long-running server process;
  * setInterval fires reliably in the same process — replaced to fix the silent skip.)
  *
@@ -34,6 +36,7 @@ import { createCalendarEvent, updateCalendarEvent, deleteCalendarEvent } from '.
 import { buildVeventString, extractRruleString, RRULE_PRESETS } from './vevent.js';
 import type { FastmailClient } from './client.js';
 import { dispatchEventChange } from '../lib/eventChangeDispatcher.js';
+import { onOutboxDrain } from '../lib/outboxTrigger.js';
 
 // ── Constants (D-07) ────────────────────────────────────────────────────────
 
@@ -157,6 +160,47 @@ export function assembleRruleString(
  * Do not remove this comment if deploying to multi-process infrastructure.
  */
 let isDraining = false;
+
+/**
+ * D-05 / D-06: trailing-re-drain flag.
+ * Set to true when signalOutboxDrain() fires while a drain is already in flight.
+ * Collapses any number of mid-drain signals into exactly one trailing drain — never
+ * rate-limited, never dropped, never more than one extra pass (D-06).
+ * Reset to false BEFORE the recursive scheduleOutboxDrain() call (Pitfall 3 — resetting
+ * after would allow an unbounded re-drain chain against Fastmail rate limits / T-09-01).
+ */
+let drainRequested = false;
+
+/**
+ * Schedule an outbox drain pass.
+ *
+ * If no drain is currently running, kicks off runOutboxDrain() immediately.
+ * If a drain IS running (isDraining=true), records drainRequested=true so the
+ * currently-running drain triggers exactly one trailing re-drain on completion (D-05).
+ *
+ * Errors from runOutboxDrain are caught and logged (D-02 / T-09-03).
+ *
+ * Called by:
+ *   - initOutboxTrigger's onOutboxDrain listener (event-driven path, CAL-15)
+ *   - startOutboxWorker's 15-second setInterval (polling fallback, D-08)
+ */
+export function scheduleOutboxDrain(): void {
+  if (isDraining) {
+    drainRequested = true;
+    return;
+  }
+  runOutboxDrain()
+    .catch((err: unknown) => {
+      console.error('[outboxWorker] Unhandled runOutboxDrain error:', err);
+    })
+    .finally(() => {
+      if (drainRequested) {
+        // Reset BEFORE recursive call (Pitfall 3) — prevents unbounded re-drain chain
+        drainRequested = false;
+        scheduleOutboxDrain();
+      }
+    });
+}
 
 /**
  * WR-06: max time to wait on the post-write targeted re-sync before marking the
@@ -788,15 +832,29 @@ export async function runOutboxDrain(): Promise<void> {
 // ── Scheduler ────────────────────────────────────────────────────────────────
 
 /**
- * Starts the 15-second background outbox drain schedule.
+ * Register the in-process EventEmitter drain signal listener (CAL-15 / D-01).
+ * Call once at API startup (in index.ts, after startOutboxWorker).
+ * After registration, any signalOutboxDrain() call (fired post-enqueue) immediately
+ * routes through scheduleOutboxDrain — eliminating the up-to-15s polling delay.
+ *
+ * T-09-02: initOutboxTrigger is called only under isMainModule() in index.ts;
+ * tests import runOutboxDrain/scheduleOutboxDrain directly and never register
+ * a listener — no open-handle leak preventing process exit.
+ */
+export function initOutboxTrigger(): void {
+  onOutboxDrain(() => scheduleOutboxDrain());
+}
+
+/**
+ * Starts the 15-second background outbox drain schedule (polling fallback, D-08).
  * Call once at API startup (wired in index.ts beside startBrokerPoller).
  * Uses setInterval instead of node-cron: node-cron 4.2.1 silently skipped executions
  * in the long-running server process; setInterval fires reliably.
+ * The interval body calls scheduleOutboxDrain() so errors are absorbed by its .catch
+ * and mid-drain signals collapse correctly via drainRequested (D-05).
  */
 export function startOutboxWorker(): void {
   setInterval(() => {
-    runOutboxDrain().catch((err: unknown) => {
-      console.error('[outboxWorker] Unhandled runOutboxDrain error:', err);
-    });
+    scheduleOutboxDrain();
   }, 15 * 1000);
 }
