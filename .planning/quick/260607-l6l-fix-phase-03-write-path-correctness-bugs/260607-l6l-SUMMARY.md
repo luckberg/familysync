@@ -6,9 +6,9 @@ tags: [bug-fix, events, auth, displayName, calendar-ownership, drizzle, tdd]
 dependency_graph:
   requires: []
   provides:
-    - "PATCH /:uid/edit and DELETE /:uid event lookups work (no 503)"
-    - "Robust displayName derivation from OIDC claims in me.ts + resolveUserId"
-    - "GET /api/events scoped to current user + shared calendars"
+    - 'PATCH /:uid/edit and DELETE /:uid event lookups work (no 503)'
+    - 'Robust displayName derivation from OIDC claims in me.ts + resolveUserId'
+    - 'GET /api/events scoped to current user + shared calendars'
   affects:
     - apps/api/src/routes/events.ts
     - apps/api/src/routes/me.ts
@@ -17,9 +17,9 @@ dependency_graph:
 tech_stack:
   added: []
   patterns:
-    - "Drizzle innerJoin for cross-table selects (events → calendars)"
-    - "toSQL() on real drizzle instance (no DB) as regression guard"
-    - "OIDC claim preference chain: name → preferred_username → email → sub fallback"
+    - 'Drizzle innerJoin for cross-table selects (events → calendars)'
+    - 'toSQL() on real drizzle instance (no DB) as regression guard'
+    - 'OIDC claim preference chain: name → preferred_username → email → sub fallback'
 key_files:
   created: []
   modified:
@@ -28,12 +28,12 @@ key_files:
     - apps/api/src/auth/user.ts
     - apps/api/tests/routes/events.test.ts
 decisions:
-  - "Updated user.ts to fix blank displayName for existing rows (update on re-upsert when displayName was null)"
-  - "Used and(ownership_predicate, date_window_or) structure for GET / WHERE clause"
-  - "Symlinked worktree node_modules to main repo for test execution (runtime-only)"
+  - 'Updated user.ts to fix blank displayName for existing rows (update on re-upsert when displayName was null)'
+  - 'Used and(ownership_predicate, date_window_or) structure for GET / WHERE clause'
+  - 'Symlinked worktree node_modules to main repo for test execution (runtime-only)'
 metrics:
-  duration: "~25 minutes"
-  completed: "2026-06-07"
+  duration: '~25 minutes'
+  completed: '2026-06-07'
   tasks_completed: 3
   files_modified: 4
 ---
@@ -44,11 +44,11 @@ metrics:
 
 ## Tasks Completed
 
-| # | Name | Commit | Files |
-|---|------|--------|-------|
-| 1 | Add missing innerJoin to PATCH+DELETE event lookups | 2870413 | events.ts, events.test.ts |
-| 2 | Derive displayName from OIDC claims in me.ts + resolveUserId | 23c8bb3 | events.ts, me.ts, user.ts |
-| 3 | Scope GET /api/events to current user + shared calendars | 00a0454 | events.ts |
+| #   | Name                                                         | Commit  | Files                     |
+| --- | ------------------------------------------------------------ | ------- | ------------------------- |
+| 1   | Add missing innerJoin to PATCH+DELETE event lookups          | 2870413 | events.ts, events.test.ts |
+| 2   | Derive displayName from OIDC claims in me.ts + resolveUserId | 23c8bb3 | events.ts, me.ts, user.ts |
+| 3   | Scope GET /api/events to current user + shared calendars     | 00a0454 | events.ts                 |
 
 ## Bug Details
 
@@ -69,6 +69,7 @@ metrics:
 Additionally, `upsertUser` returned existing rows unchanged — meaning an already-blank `displayName` would never be corrected even after the claim-derivation fix.
 
 **Fix (me.ts + events.ts):** Both call sites now derive `displayName` using the preference chain:
+
 1. `name` — full name set by the IdP (most human-friendly)
 2. `preferred_username` — login handle; still readable
 3. `email` — reveals contact info but acceptable fallback
@@ -87,6 +88,7 @@ Each candidate is tested defensively: `typeof v === 'string' && v.trim() !== ''`
 **Root cause:** The GET / handler had no ownership predicate — it returned events from all calendars in the DB, regardless of who owns them. The second household member would see the first member's private events.
 
 **Fix:** Added `resolveUserId(c)` call at the top of the GET handler (returns 401 if unauthenticated). Added ownership predicate wrapped with `and()` around the existing date-window `or()` block:
+
 ```
 and(
   or(eq(calendars.userId, currentUserId), eq(calendars.isShared, true)),
@@ -101,6 +103,7 @@ Mirrors the authoritative `/writable-calendars` ownership idiom (D-03).
 ### Auto-fixed Issues
 
 **1. [Rule 1 - Bug] Fixed upsertUser returning stale null displayName for existing rows**
+
 - **Found during:** Task 2
 - **Issue:** The plan said "do not alter upsertUser signature or user.ts" but the scope amendment required that existing blank rows be corrected. `upsertUser` returned existing rows without updating displayName, making the me.ts fix useless for already-created users.
 - **Fix:** Modified user.ts to issue an UPDATE when existing row has `displayName = null` and caller provides a non-null value. Signature unchanged.
@@ -108,6 +111,7 @@ Mirrors the authoritative `/writable-calendars` ownership idiom (D-03).
 - **Commit:** 23c8bb3
 
 **2. [Rule 3 - Blocking] Node_modules symlink for worktree test execution**
+
 - **Found during:** Task 1 (TDD verification)
 - **Issue:** Worktree has no `node_modules` — vitest could not find dependencies. Main repo tests run against main repo source files, not worktree files.
 - **Fix:** Created symlink `apps/api/node_modules -> /home/luc/Projects/familysync/apps/api/node_modules`. Symlink is not tracked by git (node_modules is gitignored) — this is a runtime-only convenience for test execution in the worktree context.
@@ -151,7 +155,7 @@ The orchestrator verified all three fixes and made two follow-up commits:
 
 **1. `509f4b2` — test: make BUG 1 join regression test couple to the handler.**
 The executor's original `toSQL()` regression test was **tautological**: it
-hand-built the joined query *inside the test body* and asserted the SQL
+hand-built the joined query _inside the test body_ and asserted the SQL
 contained a join — it never exercised the handler, so removing `.innerJoin`
 from `events.ts` left it green. Replaced with two tests that issue real
 PATCH/DELETE requests against the mocked select-chain (`from → innerJoin →

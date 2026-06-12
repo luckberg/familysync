@@ -9,17 +9,20 @@
  * (Pitfall #1: tsdav service discovery via /.well-known/caldav resolves to this principal)
  */
 
-import { createDAVClient } from 'tsdav'
+import { createDAVClient } from 'tsdav';
 
 /** The resolved type of a tsdav client returned by createDAVClient. */
-export type FastmailClient = Awaited<ReturnType<typeof createDAVClient>>
+export type FastmailClient = Awaited<ReturnType<typeof createDAVClient>>;
 
 /**
  * Creates a tsdav DAVClient authenticated with Basic auth (app password).
  * The returned client can call fetchCalendars() and fetchCalendarObjects().
  * This call performs a service-discovery round-trip (Pitfall #3 — cache this client).
  */
-export async function createFastmailClient(email: string, appPassword: string): Promise<FastmailClient> {
+export async function createFastmailClient(
+  email: string,
+  appPassword: string,
+): Promise<FastmailClient> {
   return createDAVClient({
     serverUrl: 'https://caldav.fastmail.com',
     credentials: {
@@ -28,5 +31,5 @@ export async function createFastmailClient(email: string, appPassword: string): 
     },
     authMethod: 'Basic',
     defaultAccountType: 'caldav',
-  })
+  });
 }

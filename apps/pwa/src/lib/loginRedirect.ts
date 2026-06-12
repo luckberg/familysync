@@ -13,7 +13,7 @@
  * maybeRedirectToLogin() call is a no-op and the "Sign-in required" UI is shown.
  */
 
-export const LOGIN_REDIRECT_KEY = 'familysync.loginRedirectAttempted'
+export const LOGIN_REDIRECT_KEY = 'familysync.loginRedirectAttempted';
 
 /**
  * Navigate to /api/login if this is the first attempt.
@@ -26,21 +26,21 @@ export const LOGIN_REDIRECT_KEY = 'familysync.loginRedirectAttempted'
  * sessionStorage is unavailable.
  */
 export function maybeRedirectToLogin(): boolean {
-  if (typeof window === 'undefined') return false
-  if (typeof sessionStorage === 'undefined') return false
+  if (typeof window === 'undefined') return false;
+  if (typeof sessionStorage === 'undefined') return false;
 
   try {
     if (sessionStorage.getItem(LOGIN_REDIRECT_KEY) !== null) {
       // Already attempted — do not redirect again (loop guard).
-      return false
+      return false;
     }
-    sessionStorage.setItem(LOGIN_REDIRECT_KEY, '1')
-    window.location.href = '/api/login'
-    return true
+    sessionStorage.setItem(LOGIN_REDIRECT_KEY, '1');
+    window.location.href = '/api/login';
+    return true;
   } catch {
     // sessionStorage access can throw in private-browsing mode or with storage quota
     // exceeded. Fail open: do not redirect, let the caller render the error.
-    return false
+    return false;
   }
 }
 
@@ -53,11 +53,11 @@ export function maybeRedirectToLogin(): boolean {
  * Safe under SSR/test environments (guarded).
  */
 export function clearLoginRedirect(): void {
-  if (typeof window === 'undefined') return
-  if (typeof sessionStorage === 'undefined') return
+  if (typeof window === 'undefined') return;
+  if (typeof sessionStorage === 'undefined') return;
 
   try {
-    sessionStorage.removeItem(LOGIN_REDIRECT_KEY)
+    sessionStorage.removeItem(LOGIN_REDIRECT_KEY);
   } catch {
     // Ignore storage errors — clearing the flag is best-effort.
   }

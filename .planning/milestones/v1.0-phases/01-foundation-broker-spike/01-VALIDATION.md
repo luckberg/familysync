@@ -15,13 +15,13 @@ created: 2026-06-04
 
 ## Test Infrastructure
 
-| Property | Value |
-|----------|-------|
-| **Framework** | vitest (Vite-native, shared backend + frontend per CLAUDE.md) |
-| **Config file** | `apps/api/vitest.config.ts` (environment: node) — created Plan 01 Task 1 (Wave 0) |
-| **Quick run command** | `pnpm vitest run --reporter=dot` |
-| **Full suite command** | `pnpm vitest run` |
-| **Estimated runtime** | ~30 seconds |
+| Property               | Value                                                                             |
+| ---------------------- | --------------------------------------------------------------------------------- |
+| **Framework**          | vitest (Vite-native, shared backend + frontend per CLAUDE.md)                     |
+| **Config file**        | `apps/api/vitest.config.ts` (environment: node) — created Plan 01 Task 1 (Wave 0) |
+| **Quick run command**  | `pnpm vitest run --reporter=dot`                                                  |
+| **Full suite command** | `pnpm vitest run`                                                                 |
+| **Estimated runtime**  | ~30 seconds                                                                       |
 
 ---
 
@@ -38,16 +38,16 @@ created: 2026-06-04
 
 > Mapped to final task IDs. Each phase success criterion maps to at least one automated or manual verification.
 
-| Success Criterion | Requirement | Plan/Task | Verification approach | Test Type |
-|-------------------|-------------|-----------|-----------------------|-----------|
-| SC1 — OIDC login lands on home, no Fastmail creds | AUTH-01 | 01-02 Task 2 (wiring) + 01-04 Task 3 (live) | Middleware mounted on /api/*, /callback wired (tsc/grep); live: unauth /api/me 302→Authelia, login lands on shell | integration + manual (real Authelia/Pangolin) |
-| SC2 — Sessions persist across browser restart | AUTH-02 | 01-02 Task 2 + 01-04 Task 3 (live) | Backend refresh-token rotation configured (no iframe); live: close browser, revisit, no re-login | integration + manual |
-| SC3 — Stable distinct member color | AUTH-03 | 01-02 Task 1 (unit) + 01-04 Task 3 (2nd member, live) | Unit: round-robin palette by join order, idempotent re-upsert, identity by iss+sub (`tests/auth/user.test.ts`); live: 2nd member distinct color | unit + manual |
-| SC4 — Broker fetches + caches ≥1 real event | CAL-01 | 01-03 Task 2/3 (unit) + 01-04 Task 2 (live spike) | Unit: sync all-day/timed split + UID upsert (`tests/broker/sync.test.ts`), ctag skip (`tests/broker/poller.test.ts`), crypto roundtrip (`tests/broker/crypto.test.ts`); live: ≥1 event row cached + shown on landing page | unit + manual (real Fastmail) |
-| SC5 — CAL-08 go/no-go documented | CAL-08 | 01-04 Task 2 | Manual spike: app password reads shared + personal collections; `CAL-08-DECISION.md` committed with `Decision: GO|NO-GO` + fallback | manual (decision artifact) |
-| Bonus — Pangolin SSE pass-through | D-08 (de-risks Phase 4) | 01-04 Task 1 (endpoint) + Task 3 (smoke) | `/api/sse/heartbeat` via streamSSE (tsc/grep); live: stream alive 5+ min over public URL, PASS/FAIL recorded | integration + manual |
+| Success Criterion                                 | Requirement             | Plan/Task                                             | Verification approach                                                                                                                                                                                                     | Test Type                                     |
+| ------------------------------------------------- | ----------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- | -------------------------- |
+| SC1 — OIDC login lands on home, no Fastmail creds | AUTH-01                 | 01-02 Task 2 (wiring) + 01-04 Task 3 (live)           | Middleware mounted on /api/\*, /callback wired (tsc/grep); live: unauth /api/me 302→Authelia, login lands on shell                                                                                                        | integration + manual (real Authelia/Pangolin) |
+| SC2 — Sessions persist across browser restart     | AUTH-02                 | 01-02 Task 2 + 01-04 Task 3 (live)                    | Backend refresh-token rotation configured (no iframe); live: close browser, revisit, no re-login                                                                                                                          | integration + manual                          |
+| SC3 — Stable distinct member color                | AUTH-03                 | 01-02 Task 1 (unit) + 01-04 Task 3 (2nd member, live) | Unit: round-robin palette by join order, idempotent re-upsert, identity by iss+sub (`tests/auth/user.test.ts`); live: 2nd member distinct color                                                                           | unit + manual                                 |
+| SC4 — Broker fetches + caches ≥1 real event       | CAL-01                  | 01-03 Task 2/3 (unit) + 01-04 Task 2 (live spike)     | Unit: sync all-day/timed split + UID upsert (`tests/broker/sync.test.ts`), ctag skip (`tests/broker/poller.test.ts`), crypto roundtrip (`tests/broker/crypto.test.ts`); live: ≥1 event row cached + shown on landing page | unit + manual (real Fastmail)                 |
+| SC5 — CAL-08 go/no-go documented                  | CAL-08                  | 01-04 Task 2                                          | Manual spike: app password reads shared + personal collections; `CAL-08-DECISION.md` committed with `Decision: GO                                                                                                         | NO-GO` + fallback                             | manual (decision artifact) |
+| Bonus — Pangolin SSE pass-through                 | D-08 (de-risks Phase 4) | 01-04 Task 1 (endpoint) + Task 3 (smoke)              | `/api/sse/heartbeat` via streamSSE (tsc/grep); live: stream alive 5+ min over public URL, PASS/FAIL recorded                                                                                                              | integration + manual                          |
 
-*Status legend: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
+_Status legend: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky_
 
 ---
 
@@ -66,14 +66,14 @@ created: 2026-06-04
 
 ## Manual-Only Verifications
 
-| Behavior | Requirement | Why Manual | Plan/Task |
-|----------|-------------|------------|-----------|
-| Authelia OIDC end-to-end login (both members) | AUTH-01 | Requires real Authelia + Pangolin topology | 01-04 Task 3 |
-| Session persistence across restart | AUTH-02 | Browser-restart behavior not unit-testable | 01-04 Task 3 |
-| Real Fastmail event fetch + cache | CAL-01 | Requires real app password + live calendar | 01-04 Task 2 |
-| CAL-08 personal-calendar ACL spike | CAL-08 | Spike produces a human go/no-go judgement | 01-04 Task 2 |
-| Pangolin SSE pass-through smoke test | D-08 | Idle-timeout behavior only observable over real public URL | 01-04 Task 3 |
-| drizzle-kit push against live MariaDB | CAL-01 (schema) | Live DB apply; [BLOCKING] gate | 01-01 Task 3 |
+| Behavior                                      | Requirement     | Why Manual                                                 | Plan/Task    |
+| --------------------------------------------- | --------------- | ---------------------------------------------------------- | ------------ |
+| Authelia OIDC end-to-end login (both members) | AUTH-01         | Requires real Authelia + Pangolin topology                 | 01-04 Task 3 |
+| Session persistence across restart            | AUTH-02         | Browser-restart behavior not unit-testable                 | 01-04 Task 3 |
+| Real Fastmail event fetch + cache             | CAL-01          | Requires real app password + live calendar                 | 01-04 Task 2 |
+| CAL-08 personal-calendar ACL spike            | CAL-08          | Spike produces a human go/no-go judgement                  | 01-04 Task 2 |
+| Pangolin SSE pass-through smoke test          | D-08            | Idle-timeout behavior only observable over real public URL | 01-04 Task 3 |
+| drizzle-kit push against live MariaDB         | CAL-01 (schema) | Live DB apply; [BLOCKING] gate                             | 01-01 Task 3 |
 
 ---
 

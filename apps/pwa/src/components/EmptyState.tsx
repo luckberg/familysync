@@ -10,7 +10,7 @@
  * Only rendered when fetch succeeded AND zero events in the visible window.
  */
 
-import { CalendarDays } from 'lucide-react'
+import { CalendarDays } from 'lucide-react';
 
 export function EmptyState() {
   return (
@@ -27,11 +27,7 @@ export function EmptyState() {
         flex: 1,
       }}
     >
-      <CalendarDays
-        size={32}
-        style={{ color: 'var(--color-text-muted)' }}
-        aria-hidden="true"
-      />
+      <CalendarDays size={32} style={{ color: 'var(--color-text-muted)' }} aria-hidden="true" />
       <div>
         <h2
           style={{
@@ -58,5 +54,5 @@ export function EmptyState() {
         </p>
       </div>
     </div>
-  )
+  );
 }

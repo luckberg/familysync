@@ -16,31 +16,31 @@
  *   - dispatchPush resolves (never throws) so fan-out loops continue after failures.
  */
 
-import webpush from 'web-push'
-import { eq } from 'drizzle-orm'
-import { db } from '../db/client.js'
-import { pushSubscriptions } from '../db/schema.js'
+import webpush from 'web-push';
+import { eq } from 'drizzle-orm';
+import { db } from '../db/client.js';
+import { pushSubscriptions } from '../db/schema.js';
 
 /**
  * Push subscription row shape (subset of schema.pushSubscriptions used by dispatcher).
  */
 export type PushSubscription = {
-  id: number
-  userId: number
-  endpoint: string
-  p256dh: string
-  auth: string
-}
+  id: number;
+  userId: number;
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+};
 
 /**
  * Notification content passed to dispatchPush and used to build the push body.
  */
 export type NotificationPayload = {
-  title: string
-  body?: string
-  tag?: string
-  navigate?: string
-}
+  title: string;
+  body?: string;
+  tag?: string;
+  navigate?: string;
+};
 
 /**
  * Build the dual-format push payload body string.
@@ -52,7 +52,7 @@ export type NotificationPayload = {
  * The service worker reads whichever format the browser understands.
  */
 export function buildPushBody(notification: NotificationPayload): string {
-  const { title, body = '', tag, navigate } = notification
+  const { title, body = '', tag, navigate } = notification;
 
   return JSON.stringify({
     // iOS 18.4+ declarative web push format (WebKit blog 2025-04-14)
@@ -69,7 +69,7 @@ export function buildPushBody(notification: NotificationPayload): string {
     data: {
       url: navigate,
     },
-  })
+  });
 }
 
 /**
@@ -96,26 +96,26 @@ export async function dispatchPush(
       p256dh: sub.p256dh,
       auth: sub.auth,
     },
-  }
+  };
 
-  const body = buildPushBody(notification)
+  const body = buildPushBody(notification);
 
   try {
     await webpush.sendNotification(webPushSub, body, {
       TTL: 300,
       urgency: 'normal',
-    })
+    });
   } catch (err: unknown) {
-    const statusCode = (err as { statusCode?: number }).statusCode
+    const statusCode = (err as { statusCode?: number }).statusCode;
 
     if (statusCode === 410 || statusCode === 404) {
       // Dead subscription — prune from DB (D-11)
-      await db.delete(pushSubscriptions).where(eq(pushSubscriptions.id, sub.id))
-      return
+      await db.delete(pushSubscriptions).where(eq(pushSubscriptions.id, sub.id));
+      return;
     }
 
     // Transient error — log and continue; do NOT delete subscription
-    const message = err instanceof Error ? err.message : String(err)
-    console.error('[pushDispatcher] sendNotification failed:', statusCode, message)
+    const message = err instanceof Error ? err.message : String(err);
+    console.error('[pushDispatcher] sendNotification failed:', statusCode, message);
   }
 }

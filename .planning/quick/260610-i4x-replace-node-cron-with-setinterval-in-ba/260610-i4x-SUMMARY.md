@@ -1,6 +1,6 @@
 ---
 phase: quick-260610-i4x
-plan: "01"
+plan: '01'
 subsystem: broker
 tags: [scheduler, setInterval, node-cron, fix]
 dependency_graph:
@@ -17,9 +17,9 @@ key_files:
     - apps/api/src/broker/outboxWorker.ts
     - apps/api/src/broker/reminderScheduler.ts
 decisions:
-  - "Use setInterval for broker worker scheduling: node-cron 4.2.1 silently skipped executions in the long-running API process; setInterval is reliable in the same process"
+  - 'Use setInterval for broker worker scheduling: node-cron 4.2.1 silently skipped executions in the long-running API process; setInterval is reliable in the same process'
 metrics:
-  completed: "2026-06-10"
+  completed: '2026-06-10'
 ---
 
 # Quick Task 260610-i4x: Replace node-cron with setInterval in Broker Workers Summary
@@ -28,23 +28,26 @@ metrics:
 
 ## Tasks Completed
 
-| Task | Name | Commit | Files |
-|------|------|--------|-------|
-| 1 | Swap node-cron schedule() for setInterval in the three worker start* functions | d9efbc1 | poller.ts, outboxWorker.ts, reminderScheduler.ts |
+| Task | Name                                                                            | Commit  | Files                                            |
+| ---- | ------------------------------------------------------------------------------- | ------- | ------------------------------------------------ |
+| 1    | Swap node-cron schedule() for setInterval in the three worker start\* functions | d9efbc1 | poller.ts, outboxWorker.ts, reminderScheduler.ts |
 
 ## Changes Made
 
 ### apps/api/src/broker/poller.ts
+
 - Removed `import { schedule } from 'node-cron'`
 - `startBrokerPoller`: `schedule('*/5 * * * *', cb)` → `setInterval(cb, 5 * 60 * 1000)`
 - Updated file-header and JSDoc comments to reference setInterval and document the WHY
 
 ### apps/api/src/broker/outboxWorker.ts
+
 - Removed `import { schedule } from 'node-cron'`
 - `startOutboxWorker`: `schedule('*/15 * * * * *', cb)` → `setInterval(cb, 15 * 1000)`
 - Updated header comment and scheduler JSDoc
 
 ### apps/api/src/broker/reminderScheduler.ts
+
 - Removed `import { schedule } from 'node-cron'`
 - `startReminderScheduler`: `schedule('* * * * *', cb)` → `setInterval(cb, 60 * 1000)`
 - Updated file-header "Fires every minute" line and scheduler JSDoc

@@ -1,6 +1,6 @@
 ---
 phase: 04-shared-lists-live-sync
-plan: "07"
+plan: '07'
 subsystem: api
 tags: [mariadb, drizzle, fractional-indexing, collation, security, authorization]
 
@@ -11,18 +11,18 @@ requires:
   - phase: 04-05
     provides: fractional-rank reorder PATCH route for list items
 provides:
-  - "list_items.rank column with COLLATE utf8mb4_bin (migration 0002)"
-  - "owner-only guard on PATCH /api/lists/:id isShared mutations"
-  - "rank-collation regression test (LIST-03)"
-  - "T-04-08 negative test: sharee sending { isShared } receives 403"
+  - 'list_items.rank column with COLLATE utf8mb4_bin (migration 0002)'
+  - 'owner-only guard on PATCH /api/lists/:id isShared mutations'
+  - 'rank-collation regression test (LIST-03)'
+  - 'T-04-08 negative test: sharee sending { isShared } receives 403'
 affects: [04-verification, 04-security]
 
 # Tech tracking
 tech-stack:
   added: []
   patterns:
-    - "Drizzle customType for MySQL column-level COLLATE (no first-class option in drizzle 0.45.x)"
-    - "TDD RED commit (test:) before GREEN commit (feat:/fix:) per phase-04 convention"
+    - 'Drizzle customType for MySQL column-level COLLATE (no first-class option in drizzle 0.45.x)'
+    - 'TDD RED commit (test:) before GREEN commit (feat:/fix:) per phase-04 convention'
 
 key-files:
   created:
@@ -33,18 +33,18 @@ key-files:
     - apps/api/tests/routes/lists.test.ts
 
 key-decisions:
-  - "D-04-07-collation: Drizzle 0.45.x has no first-class collation option on varchar; used customType to emit varchar(255) COLLATE utf8mb4_bin — keeps schema-as-code and generate+migrate workflow intact"
-  - "D-04-07-guard-placement: isShared owner guard placed immediately after the access check, before any updateValues construction, so the body is never parsed for non-owners"
+  - 'D-04-07-collation: Drizzle 0.45.x has no first-class collation option on varchar; used customType to emit varchar(255) COLLATE utf8mb4_bin — keeps schema-as-code and generate+migrate workflow intact'
+  - 'D-04-07-guard-placement: isShared owner guard placed immediately after the access check, before any updateValues construction, so the body is never parsed for non-owners'
 
 patterns-established:
-  - "customType pattern for MySQL column collation: define a named factory (varcharBin) in schema.ts that emits the full SQL type string including COLLATE"
-  - "Owner-only guard idiom: if (patch.sensitiveField !== undefined && !access.isOwner) return 403 — mirrors the existing DELETE owner check"
+  - 'customType pattern for MySQL column collation: define a named factory (varcharBin) in schema.ts that emits the full SQL type string including COLLATE'
+  - 'Owner-only guard idiom: if (patch.sensitiveField !== undefined && !access.isOwner) return 403 — mirrors the existing DELETE owner check'
 
 requirements-completed: [LIST-03]
 
 # Metrics
 duration: 6min
-completed: "2026-06-09"
+completed: '2026-06-09'
 ---
 
 # Phase 04 Plan 07: Gap-Closure (LIST-03 Rank Collation + T-04-08 Owner Guard) Summary
@@ -91,12 +91,12 @@ None — plan executed exactly as written. The `customType` approach for collati
 
 ## Must-Haves Verification
 
-| Must-Have | Status |
-|-----------|--------|
-| listItems.rank gets explicit COLLATE utf8mb4_bin with a migration | PASS — migration 0002; DB reports utf8mb4_bin via information_schema |
-| PATCH isShared reconciliation runs ONLY for the list owner (access.isOwner === true) | PASS — guard at lists.ts:336 |
-| Non-owner sharee sending { isShared } receives 403, list_shares never mutated | PASS — T-04-08 tests assert 403 + unchanged shares |
-| Regression test for rank collation + negative sharee-403 test | PASS — 3 new tests in lists.test.ts |
+| Must-Have                                                                            | Status                                                               |
+| ------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| listItems.rank gets explicit COLLATE utf8mb4_bin with a migration                    | PASS — migration 0002; DB reports utf8mb4_bin via information_schema |
+| PATCH isShared reconciliation runs ONLY for the list owner (access.isOwner === true) | PASS — guard at lists.ts:336                                         |
+| Non-owner sharee sending { isShared } receives 403, list_shares never mutated        | PASS — T-04-08 tests assert 403 + unchanged shares                   |
+| Regression test for rank collation + negative sharee-403 test                        | PASS — 3 new tests in lists.test.ts                                  |
 
 ## Issues Encountered
 
@@ -118,5 +118,6 @@ None — migration is applied automatically via `db:migrate`. The dev MariaDB wa
 All files found. All commits verified.
 
 ---
-*Phase: 04-shared-lists-live-sync*
-*Completed: 2026-06-09*
+
+_Phase: 04-shared-lists-live-sync_
+_Completed: 2026-06-09_

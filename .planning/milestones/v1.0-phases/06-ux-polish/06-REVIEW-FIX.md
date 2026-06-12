@@ -16,6 +16,7 @@ status: partial
 **Iteration:** 1
 
 **Summary:**
+
 - Findings in scope: 15 (fix_scope=all — CR + WR + IN)
 - Fixed: 13
 - Skipped: 2
@@ -36,7 +37,7 @@ Verification note: the isolated worktree has no `node_modules`, so a full `tsc -
 
 **Files modified:** `apps/api/src/routes/events.ts`
 **Commit:** eb00ec7
-**Applied fix:** Added `sql\`${calendarEvents.hasRrule} = 0\`` to the all-day `and(...)` branch so a recurring all-day master whose `dtstartDate` lands in the window is no longer matched twice (it is already carried by the recurring branch), eliminating duplicate on-the-wire occurrences.
+**Applied fix:** Added `sql\`${calendarEvents.hasRrule} = 0\``to the all-day`and(...)`branch so a recurring all-day master whose`dtstartDate` lands in the window is no longer matched twice (it is already carried by the recurring branch), eliminating duplicate on-the-wire occurrences.
 
 ### WR-02: EventForm silently creates an unbounded series when "On date" is selected but blank / WR-07: fragile string comparison
 

@@ -22,44 +22,44 @@
  * Security: T-03-15 — all text rendered as plain-text JSX children.
  */
 
-import { useEffect, useRef } from 'react'
-import { useMutation } from '@tanstack/react-query'
-import { Trash2 } from 'lucide-react'
-import { useCalendarStore } from '../store/calendarStore.js'
-import { deleteEvent } from '../api/client.js'
+import { useEffect, useRef } from 'react';
+import { useMutation } from '@tanstack/react-query';
+import { Trash2 } from 'lucide-react';
+import { useCalendarStore } from '../store/calendarStore.js';
+import { deleteEvent } from '../api/client.js';
 
 // ── Component ──────────────────────────────────────────────────────────────────
 
 export function DeleteConfirmationDialog() {
-  const deleteDialogOpen = useCalendarStore((s) => s.deleteDialogOpen)
-  const deleteDialogUid = useCalendarStore((s) => s.deleteDialogUid)
-  const setDeleteDialog = useCalendarStore((s) => s.setDeleteDialog)
-  const setLastSyncedUid = useCalendarStore((s) => s.setLastSyncedUid)
-  const setOpenEventId = useCalendarStore((s) => s.setOpenEventId)
-  const dialogRef = useRef<HTMLDivElement>(null)
+  const deleteDialogOpen = useCalendarStore((s) => s.deleteDialogOpen);
+  const deleteDialogUid = useCalendarStore((s) => s.deleteDialogUid);
+  const setDeleteDialog = useCalendarStore((s) => s.setDeleteDialog);
+  const setLastSyncedUid = useCalendarStore((s) => s.setLastSyncedUid);
+  const setOpenEventId = useCalendarStore((s) => s.setOpenEventId);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   // Focus trap — focus the dialog when it opens
   useEffect(() => {
     if (deleteDialogOpen && dialogRef.current) {
-      dialogRef.current.focus()
+      dialogRef.current.focus();
     }
-  }, [deleteDialogOpen])
+  }, [deleteDialogOpen]);
 
   // Escape key listener — cancel without deleting (T-03-17: no accidental delete)
   useEffect(() => {
-    if (!deleteDialogOpen) return
+    if (!deleteDialogOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        handleCancel()
+        handleCancel();
       }
-    }
-    document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
-  }, [deleteDialogOpen]) // eslint-disable-line react-hooks/exhaustive-deps
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [deleteDialogOpen]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleCancel = () => {
-    setDeleteDialog(false)
-  }
+    setDeleteDialog(false);
+  };
 
   // TanStack mutation — DELETE /api/events/:uid (enqueued to outbox, D-05)
   const mutation = useMutation({
@@ -67,21 +67,21 @@ export function DeleteConfirmationDialog() {
     onSuccess: () => {
       // Wire sync-toast: set the UID so SyncStateToast starts polling (D-05/D-09)
       if (deleteDialogUid) {
-        setLastSyncedUid(deleteDialogUid)
+        setLastSyncedUid(deleteDialogUid);
       }
       // Close both dialog and popover (per UI-SPEC delete interaction step 4)
-      setDeleteDialog(false)
-      setOpenEventId(null)
+      setDeleteDialog(false);
+      setOpenEventId(null);
     },
-  })
+  });
 
   const handleDelete = () => {
-    if (!deleteDialogUid) return
-    mutation.mutate(deleteDialogUid)
-  }
+    if (!deleteDialogUid) return;
+    mutation.mutate(deleteDialogUid);
+  };
 
   // Nothing to show when closed
-  if (!deleteDialogOpen) return null
+  if (!deleteDialogOpen) return null;
 
   return (
     <>
@@ -204,5 +204,5 @@ export function DeleteConfirmationDialog() {
         </div>
       </div>
     </>
-  )
+  );
 }

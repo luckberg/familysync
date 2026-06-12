@@ -17,12 +17,12 @@ key_files:
     - .gitea/workflows/ci.yml
     - README.md
 decisions:
-  - "D-OZT-01: Safety gate is branch protection on main (not needs:) — publish.yml runs in a separate workflow invocation from ci.yml PR jobs"
+  - 'D-OZT-01: Safety gate is branch protection on main (not needs:) — publish.yml runs in a separate workflow invocation from ci.yml PR jobs'
   - "D-OZT-02: README is the documentation home for the release model (not a separate docs/RELEASE.md) — consistent with this project's single-maintainer pattern"
   - "D-OZT-03: Dropped the redundant if: github.event_name == 'push' guard — push-to-main trigger in publish.yml fully replaces it"
 metrics:
   duration: ~5 minutes
-  completed: "2026-06-11"
+  completed: '2026-06-11'
   tasks_completed: 2
   tasks_total: 2
   files_changed: 3
@@ -37,6 +37,7 @@ Split the `publish` job out of `.gitea/workflows/ci.yml` into a new standalone `
 ### .gitea/workflows/publish.yml (created)
 
 New standalone push-only workflow:
+
 - `name: Publish`, `on: push: branches: [main]` only
 - Workflow-level `MILESTONE: v1.1` env (moved from ci.yml)
 - Single `publish` job with all four steps verbatim from ci.yml: checkout, compute image tags, docker login, build+push, docker logout
@@ -56,6 +57,7 @@ New standalone push-only workflow:
 ### README.md (modified)
 
 Added "Publishing / Releases" section between "Deployment" and "License" covering:
+
 - Auto-trigger on push to main (PR merge)
 - Image name and two-tag scheme (:latest + :<MILESTONE>-<shortsha>)
 - REGISTRY_PAT secret requirement and naming rationale
@@ -68,14 +70,15 @@ Added "Publishing / Releases" section between "Deployment" and "License" coverin
 
 ## Commits
 
-| Hash | Message |
-|------|---------|
-| 6efc062 | chore(260611-ozt): split publish job into standalone publish.yml |
+| Hash    | Message                                                                        |
+| ------- | ------------------------------------------------------------------------------ |
+| 6efc062 | chore(260611-ozt): split publish job into standalone publish.yml               |
 | 0c9139b | docs(260611-ozt): document release model in README Publishing/Releases section |
 
 ## YAML Verification
 
 Both workflow files validated with `docker run --rm -i mikefarah/yq:4 e '.' -`:
+
 - `.gitea/workflows/publish.yml`: **VALID**
 - `.gitea/workflows/ci.yml`: **VALID**
 

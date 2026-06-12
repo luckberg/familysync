@@ -1,8 +1,8 @@
-import { Hono } from 'hono'
-import { db } from '../db/client.js'
-import { sql } from 'drizzle-orm'
+import { Hono } from 'hono';
+import { db } from '../db/client.js';
+import { sql } from 'drizzle-orm';
 
-export const healthRouter = new Hono()
+export const healthRouter = new Hono();
 
 /**
  * GET /health — unauthenticated endpoint that proves a real DB read+write round-trip.
@@ -17,11 +17,11 @@ healthRouter.get('/', async (c) => {
   try {
     // Real DB write+read round-trip (Walking Skeleton requirement)
     // Use a simple SELECT 1 + COUNT to prove connectivity without a dedicated scratch table
-    await db.execute(sql`SELECT 1`)
+    await db.execute(sql`SELECT 1`);
 
-    return c.json({ ok: true, db: 'up' })
+    return c.json({ ok: true, db: 'up' });
   } catch (err) {
-    console.error('[health] DB round-trip failed:', err)
-    return c.json({ ok: false, db: 'down' }, 503)
+    console.error('[health] DB round-trip failed:', err);
+    return c.json({ ok: false, db: 'down' }, 503);
   }
-})
+});

@@ -16,11 +16,13 @@ status: all_fixed
 **Iteration:** 2
 
 **Summary:**
+
 - Findings in scope: 8 (fix_scope: all — Critical + Warning + Info)
 - Fixed: 8
 - Skipped: 0
 
 All fixes verified with `tsc --noEmit` AND the full vitest suite in BOTH apps:
+
 - `apps/api`: 108 tests pass (was 103 baseline; +5 new regression tests)
 - `apps/pwa`: 145 tests pass (was 141 baseline; +4 new regression tests)
 - Typecheck clean in both packages.

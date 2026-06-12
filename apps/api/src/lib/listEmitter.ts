@@ -15,29 +15,29 @@
  * Source: RESEARCH.md Finding 1 verbatim pattern.
  */
 
-import { EventEmitter } from 'node:events'
+import { EventEmitter } from 'node:events';
 
 // Module-level singleton — one emitter shared across all route handlers
 // in this Node.js process.
-const emitter = new EventEmitter()
-emitter.setMaxListeners(200) // 100 members × 2 devices, generous headroom (T-04-04)
+const emitter = new EventEmitter();
+emitter.setMaxListeners(200); // 100 members × 2 devices, generous headroom (T-04-04)
 
 /**
  * Event type union for list change notifications.
  * All events carry the originating listId and an opaque payload.
  */
 export type ListEvent = {
-  type: 'item:added' | 'item:updated' | 'item:deleted' | 'list:updated' | 'list:deleted'
-  listId: number
-  payload: unknown
-}
+  type: 'item:added' | 'item:updated' | 'item:deleted' | 'list:updated' | 'list:deleted';
+  listId: number;
+  payload: unknown;
+};
 
 /**
  * Broadcast an event to all SSE subscribers watching this list.
  * Channel is keyed by listId — events for list A never reach subscribers of list B.
  */
 export function publishListEvent(listId: number, event: ListEvent): void {
-  emitter.emit(`list:${listId}`, event)
+  emitter.emit(`list:${listId}`, event);
 }
 
 /**
@@ -48,7 +48,7 @@ export function subscribeListEvents(
   listId: number,
   handler: (event: ListEvent) => void,
 ): () => void {
-  const channel = `list:${listId}`
-  emitter.on(channel, handler)
-  return () => emitter.off(channel, handler)
+  const channel = `list:${listId}`;
+  emitter.on(channel, handler);
+  return () => emitter.off(channel, handler);
 }

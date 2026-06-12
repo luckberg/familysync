@@ -18,11 +18,11 @@ key_files:
     - apps/pwa/src/components/PermissionDeniedBanner.tsx
     - apps/pwa/src/components/SettingsSheet.tsx
 decisions:
-  - "Extracted InstructionSheet verbatim from PermissionDeniedBanner; zero markup/copy/style changes (behaviour-preserving extraction)"
-  - "SettingsSheet uses local instructionsOpen state to gate rendering InstructionSheet, not onClose"
+  - 'Extracted InstructionSheet verbatim from PermissionDeniedBanner; zero markup/copy/style changes (behaviour-preserving extraction)'
+  - 'SettingsSheet uses local instructionsOpen state to gate rendering InstructionSheet, not onClose'
 metrics:
   duration: ~8 minutes
-  completed: "2026-06-10"
+  completed: '2026-06-10'
 requirements: [UAT-05-T4]
 ---
 
@@ -32,11 +32,11 @@ requirements: [UAT-05-T4]
 
 ## Tasks Completed
 
-| Task | Name | Commit | Files |
-|------|------|--------|-------|
-| 1 | Extract InstructionSheet into shared component + rewire PermissionDeniedBanner | 74b5d44 | InstructionSheet.tsx (new), PermissionDeniedBanner.tsx |
-| 2 | Wire SettingsSheet "How to enable" + write test | 874c030 | SettingsSheet.tsx, InstructionSheet.test.tsx (new) |
-| 3 | Full typecheck + build + test gate | (no code change) | — |
+| Task | Name                                                                           | Commit           | Files                                                  |
+| ---- | ------------------------------------------------------------------------------ | ---------------- | ------------------------------------------------------ |
+| 1    | Extract InstructionSheet into shared component + rewire PermissionDeniedBanner | 74b5d44          | InstructionSheet.tsx (new), PermissionDeniedBanner.tsx |
+| 2    | Wire SettingsSheet "How to enable" + write test                                | 874c030          | SettingsSheet.tsx, InstructionSheet.test.tsx (new)     |
+| 3    | Full typecheck + build + test gate                                             | (no code change) | —                                                      |
 
 ## Quality Gate Results
 

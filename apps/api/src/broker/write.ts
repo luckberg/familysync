@@ -24,8 +24,8 @@
  *   - https://github.com/natelindev/tsdav/blob/main/src/request.ts (If-Match confirmed)
  */
 
-import type { FastmailClient } from './client.js'
-import type { DAVCalendar } from 'tsdav'
+import type { FastmailClient } from './client.js';
+import type { DAVCalendar } from 'tsdav';
 
 /**
  * Creates a new CalDAV object via PUT with If-None-Match: * (create semantics).
@@ -46,7 +46,7 @@ export async function createCalendarEvent(
     calendar,
     filename: `${uid}.ics`,
     iCalString: icsString,
-  })
+  });
 }
 
 /**
@@ -74,7 +74,7 @@ export async function updateCalendarEvent(
   if (etag == null || etag === '') {
     console.warn(
       `[write] updateCalendarObject dispatching with NO If-Match (unconditional PUT) — conflict detection disabled for url=${calendarObjectUrl}`,
-    )
+    );
   }
   return client.updateCalendarObject({
     calendarObject: {
@@ -82,7 +82,7 @@ export async function updateCalendarEvent(
       data: icsString,
       etag: etag ?? '', // tsdav maps etag → If-Match header; '' skips the header (safe default)
     },
-  })
+  });
 }
 
 /**
@@ -103,7 +103,7 @@ export async function deleteCalendarEvent(
   if (etag == null || etag === '') {
     console.warn(
       `[write] deleteCalendarObject dispatching with NO If-Match (unconditional DELETE) — conflict detection disabled for url=${calendarObjectUrl}`,
-    )
+    );
   }
   return client.deleteCalendarObject({
     calendarObject: {
@@ -111,5 +111,5 @@ export async function deleteCalendarEvent(
       data: '', // tsdav deleteCalendarObject requires the DAVCalendarObject shape; data unused
       etag: etag ?? '',
     },
-  })
+  });
 }

@@ -39,7 +39,7 @@ export function serializeEventDateTime(
 ): { start: string; end: string } {
   if (allDay) {
     // DATE contract (D-13): no time component, timezone-independent.
-    return { start: startDate, end: endDate }
+    return { start: startDate, end: endDate };
   }
 
   // Timed: build the instant from local wall-clock parts (browser is in the
@@ -48,7 +48,7 @@ export function serializeEventDateTime(
   return {
     start: localWallClockToUtcIso(startDate, startTime),
     end: localWallClockToUtcIso(endDate, endTime),
-  }
+  };
 }
 
 /**
@@ -57,7 +57,7 @@ export function serializeEventDateTime(
  * local timezone per ECMAScript, giving the correct instant for the operator.
  */
 export function localWallClockToUtcIso(date: string, time: string): string {
-  return new Date(`${date}T${time}:00`).toISOString()
+  return new Date(`${date}T${time}:00`).toISOString();
 }
 
 // ─── Private date helpers (local accessor pattern — WR-05 constraint) ────────
@@ -65,7 +65,7 @@ export function localWallClockToUtcIso(date: string, time: string): string {
 // local date. Always use getFullYear/getMonth/getDate/getHours/getMinutes.
 
 function pad2(n: number): string {
-  return n < 10 ? `0${n}` : `${n}`
+  return n < 10 ? `0${n}` : `${n}`;
 }
 
 /**
@@ -74,12 +74,12 @@ function pad2(n: number): string {
  * (initialCalendarRange/todayIso) can drop its banned toISOString().slice(0,10).
  */
 export function localDateISO(d: Date): string {
-  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
 }
 
 /** Format a Date as 'HH:MM' using LOCAL clock accessors. */
 function localTimeHHMM(d: Date): string {
-  return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`
+  return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
 }
 
 /**
@@ -88,9 +88,9 @@ function localTimeHHMM(d: Date): string {
  * Uses midnight-local Date arithmetic to stay in the local calendar.
  */
 function dateDiffDays(startDate: string, endDate: string): number {
-  const startMs = new Date(`${startDate}T00:00:00`).getTime()
-  const endMs = new Date(`${endDate}T00:00:00`).getTime()
-  return Math.round((endMs - startMs) / (24 * 60 * 60 * 1000))
+  const startMs = new Date(`${startDate}T00:00:00`).getTime();
+  const endMs = new Date(`${endDate}T00:00:00`).getTime();
+  return Math.round((endMs - startMs) / (24 * 60 * 60 * 1000));
 }
 
 /**
@@ -98,9 +98,9 @@ function dateDiffDays(startDate: string, endDate: string): number {
  * 'YYYY-MM-DD' string. Uses local midnight to avoid DST-boundary issues.
  */
 function addDaysISO(dateStr: string, days: number): string {
-  const d = new Date(`${dateStr}T00:00:00`)
-  d.setDate(d.getDate() + days)
-  return localDateISO(d)
+  const d = new Date(`${dateStr}T00:00:00`);
+  d.setDate(d.getDate() + days);
+  return localDateISO(d);
 }
 
 // ─── D-04: Duration-preservation helpers ─────────────────────────────────────
@@ -123,14 +123,14 @@ export function computeNewTimedEnd(
   oldEndDate: string,
   oldEndTime: string,
 ): { endDate: string; endTime: string } {
-  const oldStartMs = new Date(`${oldStartDate}T${oldStartTime}:00`).getTime()
-  const oldEndMs = new Date(`${oldEndDate}T${oldEndTime}:00`).getTime()
-  const deltaMs = oldEndMs > oldStartMs ? oldEndMs - oldStartMs : 60 * 60 * 1000 // 1h floor
-  const newEndDate = new Date(new Date(`${newStartDate}T${newStartTime}:00`).getTime() + deltaMs)
+  const oldStartMs = new Date(`${oldStartDate}T${oldStartTime}:00`).getTime();
+  const oldEndMs = new Date(`${oldEndDate}T${oldEndTime}:00`).getTime();
+  const deltaMs = oldEndMs > oldStartMs ? oldEndMs - oldStartMs : 60 * 60 * 1000; // 1h floor
+  const newEndDate = new Date(new Date(`${newStartDate}T${newStartTime}:00`).getTime() + deltaMs);
   return {
     endDate: localDateISO(newEndDate),
     endTime: localTimeHHMM(newEndDate),
-  }
+  };
 }
 
 /**
@@ -148,6 +148,6 @@ export function computeNewAllDayEnd(
   oldStartDate: string,
   oldEndDate: string,
 ): string {
-  const span = Math.max(0, dateDiffDays(oldStartDate, oldEndDate))
-  return addDaysISO(newStartDate, span)
+  const span = Math.max(0, dateDiffDays(oldStartDate, oldEndDate));
+  return addDaysISO(newStartDate, span);
 }

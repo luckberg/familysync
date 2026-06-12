@@ -11,7 +11,7 @@
  *   pnpm --filter @familysync/pwa test:e2e
  *   pnpm --filter @familysync/pwa exec playwright test --project=pixel
  */
-import { defineConfig, devices } from '@playwright/test'
+import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: './e2e',
@@ -62,4 +62,4 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },
-})
+});

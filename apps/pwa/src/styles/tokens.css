@@ -18,18 +18,18 @@
    * BASE SURFACE / BORDER / TEXT PALETTE
    * ───────────────────────────────────────────────────────────────────────── */
 
-  --color-surface: #FFFFFF;
-  --color-surface-dim: #F7F7F8;
-  --color-surface-raised: #FFFFFF;
+  --color-surface: #ffffff;
+  --color-surface-dim: #f7f7f8;
+  --color-surface-raised: #ffffff;
 
-  --color-border: #E2E4E9;
-  --color-border-subtle: #ECEEF2;
+  --color-border: #e2e4e9;
+  --color-border-subtle: #eceef2;
 
   --color-text-primary: #111318;
-  --color-text-secondary: #6B7280;
-  --color-text-muted: #9CA3AF;
+  --color-text-secondary: #6b7280;
+  --color-text-muted: #9ca3af;
 
-  --color-focus-ring: #4A90D9;
+  --color-focus-ring: #4a90d9;
   --color-overlay: rgba(0, 0, 0, 0.32);
 
   /* ─────────────────────────────────────────────────────────────────────────
@@ -37,18 +37,18 @@
    * 10% accent band — ONLY for event chip fills and color legend swatches.
    * ───────────────────────────────────────────────────────────────────────── */
 
-  --color-member-0: #4A90D9;
-  --color-member-1: #50C878;
-  --color-member-2: #F5A623;
-  --color-member-3: #9B59B6;
-  --color-member-4: #E67E22;
-  --color-member-5: #1ABC9C;
+  --color-member-0: #4a90d9;
+  --color-member-1: #50c878;
+  --color-member-2: #f5a623;
+  --color-member-3: #9b59b6;
+  --color-member-4: #e67e22;
+  --color-member-5: #1abc9c;
 
   /* Shared-family calendar — rose, confirmed by user */
-  --color-shared-family: #F25C7A;
+  --color-shared-family: #f25c7a;
 
   /* Destructive — declared for Phase 3 reuse; not used in Phase 2 (read-only) */
-  --color-destructive: #DC2626;
+  --color-destructive: #dc2626;
 
   /* ─────────────────────────────────────────────────────────────────────────
    * SPACING SCALE (multiples of 4px)
@@ -66,7 +66,7 @@
    * TYPOGRAPHY
    * ───────────────────────────────────────────────────────────────────────── */
 
-  --font-family-base: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-family-base: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
   /* Body — 15px/400/1.5: popover description, agenda location lines */
   --text-body-size: 15px;
@@ -147,7 +147,8 @@
 }
 
 @keyframes pulse {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 1;
   }
   50% {

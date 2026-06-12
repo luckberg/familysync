@@ -108,17 +108,17 @@ body {
    * current /api/me members list). Remapping it keeps all-day events solid-filled
    * even in that fallback case, so the pill never degrades to the light tint. */
   --sx-color-primary-container: var(--sx-color-primary);
-  --sx-color-on-primary-container: #FFFFFF;
+  --sx-color-on-primary-container: #ffffff;
   --sx-color-shared-container: var(--sx-color-shared);
-  --sx-color-on-shared-container: #FFFFFF;
+  --sx-color-on-shared-container: #ffffff;
   --sx-color-member-1-container: var(--sx-color-member-1);
-  --sx-color-on-member-1-container: #FFFFFF;
+  --sx-color-on-member-1-container: #ffffff;
   --sx-color-member-2-container: var(--sx-color-member-2);
-  --sx-color-on-member-2-container: #FFFFFF;
+  --sx-color-on-member-2-container: #ffffff;
   --sx-color-member-3-container: var(--sx-color-member-3);
-  --sx-color-on-member-3-container: #FFFFFF;
+  --sx-color-on-member-3-container: #ffffff;
   --sx-color-member-4-container: var(--sx-color-member-4);
-  --sx-color-on-member-4-container: #FFFFFF;
+  --sx-color-on-member-4-container: #ffffff;
 }
 
 /* Week/Day all-day row — .sx__date-grid-event is exclusively all-day in this view */

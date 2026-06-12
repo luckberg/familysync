@@ -1,4 +1,5 @@
 <!-- generated-by: gsd-doc-writer -->
+
 # @familysync/api
 
 The Hono backend for FamilySync. Acts as a calendar broker over Fastmail CalDAV, stores collaborative lists in MariaDB, enforces OIDC auth via Authelia, and delivers live list updates via SSE and push notifications via VAPID.
@@ -106,23 +107,23 @@ Migration files are written to `src/db/migrations/` and checked into source cont
 
 ## Environment variables
 
-| Variable | Required | Description |
-|---|---|---|
-| `DB_HOST` | Yes | MariaDB host |
-| `DB_USER` | Yes | MariaDB user |
-| `DB_PASSWORD` | Yes | MariaDB password |
-| `DB_NAME` | Yes | MariaDB database name |
-| `DB_PORT` | No (default `3306`) | MariaDB port |
-| `OIDC_ISSUER` | Yes (production) | Authelia issuer URL |
-| `OIDC_CLIENT_ID` | Yes (production) | OIDC client ID |
-| `OIDC_CLIENT_SECRET` | Yes (production) | OIDC client secret |
-| `OIDC_AUTH_EXTERNAL_URL` | Yes (production) | External-facing URL for redirect_uri behind Pangolin tunnel |
-| `VAPID_SUBJECT` | Yes (push) | `mailto:` or `https:` operator identifier |
-| `VAPID_PUBLIC_KEY` | Yes (push) | VAPID public key |
-| `VAPID_PRIVATE_KEY` | Yes (push) | VAPID private key |
-| `CREDENTIAL_ENCRYPTION_KEY` | Yes | AES-256-GCM key for stored Fastmail app passwords |
-| `DEV_AUTH_BYPASS` | No | Set to `true` (non-production only) to skip OIDC and inject a dev user |
-| `NODE_ENV` | No | Set to `production` to enforce OIDC unconditionally |
+| Variable                    | Required            | Description                                                            |
+| --------------------------- | ------------------- | ---------------------------------------------------------------------- |
+| `DB_HOST`                   | Yes                 | MariaDB host                                                           |
+| `DB_USER`                   | Yes                 | MariaDB user                                                           |
+| `DB_PASSWORD`               | Yes                 | MariaDB password                                                       |
+| `DB_NAME`                   | Yes                 | MariaDB database name                                                  |
+| `DB_PORT`                   | No (default `3306`) | MariaDB port                                                           |
+| `OIDC_ISSUER`               | Yes (production)    | Authelia issuer URL                                                    |
+| `OIDC_CLIENT_ID`            | Yes (production)    | OIDC client ID                                                         |
+| `OIDC_CLIENT_SECRET`        | Yes (production)    | OIDC client secret                                                     |
+| `OIDC_AUTH_EXTERNAL_URL`    | Yes (production)    | External-facing URL for redirect_uri behind Pangolin tunnel            |
+| `VAPID_SUBJECT`             | Yes (push)          | `mailto:` or `https:` operator identifier                              |
+| `VAPID_PUBLIC_KEY`          | Yes (push)          | VAPID public key                                                       |
+| `VAPID_PRIVATE_KEY`         | Yes (push)          | VAPID private key                                                      |
+| `CREDENTIAL_ENCRYPTION_KEY` | Yes                 | AES-256-GCM key for stored Fastmail app passwords                      |
+| `DEV_AUTH_BYPASS`           | No                  | Set to `true` (non-production only) to skip OIDC and inject a dev user |
+| `NODE_ENV`                  | No                  | Set to `production` to enforce OIDC unconditionally                    |
 
 See [../../docs/CONFIGURATION.md](../../docs/CONFIGURATION.md) for the full reference.
 

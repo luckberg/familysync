@@ -1,6 +1,6 @@
 ---
 phase: 04-shared-lists-live-sync
-plan: "06"
+plan: '06'
 subsystem: api-routes, api-sse, pwa-hooks, pwa-components
 tags: [live-sync, sse, fan-out, D-04, D-10, D-11, D-12, tdd, list-04, scoped-sse, bounded-backoff]
 dependency_graph:
@@ -43,13 +43,13 @@ key_files:
     - apps/pwa/src/hooks/useListSSE.test.ts (stubs → 8 real assertions; MockEventSource class)
     - apps/pwa/src/routes/ListDetail.tsx (useListSSE + setSyncState + LiveSyncIndicator)
 decisions:
-  - "SSE connection lives in ListDetail per plan spec; hoisting to Lists route level deferred to Phase 5 (acceptable for Phase 4 per RESEARCH note)"
-  - "publishListEvent carries minimal payload (id, listId, minimal fields) — client uses only to trigger invalidateQueries/refetch (D-10)"
-  - "resolveUserId duplicated in sse.ts (not extracted to shared module) — matches per-router convention established in events.ts + lists.ts"
-  - "getAccessibleListIds called once at SSE connection time (D-03/D-10) — new shares visible after reconnect, acceptable per D-10"
+  - 'SSE connection lives in ListDetail per plan spec; hoisting to Lists route level deferred to Phase 5 (acceptable for Phase 4 per RESEARCH note)'
+  - 'publishListEvent carries minimal payload (id, listId, minimal fields) — client uses only to trigger invalidateQueries/refetch (D-10)'
+  - 'resolveUserId duplicated in sse.ts (not extracted to shared module) — matches per-router convention established in events.ts + lists.ts'
+  - 'getAccessibleListIds called once at SSE connection time (D-03/D-10) — new shares visible after reconnect, acceptable per D-10'
 metrics:
-  duration: "~11 minutes"
-  completed: "2026-06-09"
+  duration: '~11 minutes'
+  completed: '2026-06-09'
   task_count: 2
   file_count: 7
 ---
@@ -60,17 +60,17 @@ metrics:
 
 ## TDD Gate Compliance
 
-| Gate | Commit | Status |
-|------|--------|--------|
-| RED — 5 fan-out spy tests (API) + module-not-found (PWA hook) | 5a8d1ef | PASS — 5 API tests fail (subscribeListEvents receives 0 events; publishListEvent commented out); PWA test file fails (useListSSE.ts not created) |
-| GREEN — fan-out wired + SSE endpoint + hook + indicator | 1652a68 | PASS — all 54 API tests pass; all 8 PWA hook tests pass |
-| REFACTOR | (skipped) | Implementation was clean on first pass |
+| Gate                                                          | Commit    | Status                                                                                                                                           |
+| ------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| RED — 5 fan-out spy tests (API) + module-not-found (PWA hook) | 5a8d1ef   | PASS — 5 API tests fail (subscribeListEvents receives 0 events; publishListEvent commented out); PWA test file fails (useListSSE.ts not created) |
+| GREEN — fan-out wired + SSE endpoint + hook + indicator       | 1652a68   | PASS — all 54 API tests pass; all 8 PWA hook tests pass                                                                                          |
+| REFACTOR                                                      | (skipped) | Implementation was clean on first pass                                                                                                           |
 
 ## Tasks Completed
 
-| Task | Name | Commit | Files |
-|------|------|--------|-------|
-| RED | Failing tests: LIST-04 fan-out spy + D-04 scoped (API) + useListSSE.test.ts (PWA) | 5a8d1ef | tests/routes/lists.test.ts, hooks/useListSSE.test.ts |
+| Task  | Name                                                                                                   | Commit  | Files                                                                                      |
+| ----- | ------------------------------------------------------------------------------------------------------ | ------- | ------------------------------------------------------------------------------------------ |
+| RED   | Failing tests: LIST-04 fan-out spy + D-04 scoped (API) + useListSSE.test.ts (PWA)                      | 5a8d1ef | tests/routes/lists.test.ts, hooks/useListSSE.test.ts                                       |
 | GREEN | fan-out in lists.ts + /api/sse/lists in sse.ts + useListSSE.ts + LiveSyncIndicator + ListDetail wiring | 1652a68 | lists.ts, sse.ts, useListSSE.ts, LiveSyncIndicator.tsx, ListDetail.tsx, useListSSE.test.ts |
 
 ## Deviations from Plan
@@ -94,12 +94,14 @@ Note: Two-context cross-member test (two separate authenticated users) requires 
 ## Verification Results
 
 ### API Tests
+
 - `tests/routes/lists.test.ts`: 54 passed (0 failed)
 - LIST-04 fan-out spy tests (5): all GREEN — subscribeListEvents receives events after each mutation
 - D-04 scoped subscription tests (4): all GREEN — private list excluded from getAccessibleListIds for non-owner; shared list included
 - All prior LIST-01/02/03 tests: 45 passing (no regressions)
 
 ### PWA Tests
+
 - `src/hooks/useListSSE.test.ts`: 8 passed (0 failed)
 - D-10 reconnect invalidation — GREEN
 - D-11 bounded backoff exhaustion (MAX_ATTEMPTS=6) — GREEN
@@ -108,17 +110,19 @@ Note: Two-context cross-member test (two separate authenticated users) requires 
 - Pitfall 7 withCredentials:true — GREEN
 
 ### TypeScript
+
 - `pnpm --filter @familysync/api typecheck` — PASS
 - `pnpm --filter @familysync/pwa exec tsc --noEmit` — PASS
 
 ### SSE Endpoint Verification
+
 - `GET /api/sse/lists`: responds with `event: heartbeat` + `event: item:added` per fan-out trigger — PASS
 - `event: item:added` data shape: `{type, listId, payload:{id, listId, text}}` — PASS (minimal payload per D-10)
 
 ## Known Stubs
 
-| File | Stub | Reason |
-|------|------|--------|
+| File                                     | Stub                                      | Reason                                                                                                                                           |
+| ---------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `apps/pwa/src/routes/ListDetail.tsx:379` | List heading shows "List" (not list name) | Pre-existing from Plan 04-04; fetchListItems returns items only; Plan 05/06 spec noted enrichment from ['lists'] cache; non-blocking for LIST-04 |
 
 This stub does not prevent the plan's goal (live co-edit). It was explicitly called out as pre-existing in the Plan 04-04 SUMMARY.
@@ -127,12 +131,12 @@ This stub does not prevent the plan's goal (live co-edit). It was explicitly cal
 
 All threats from the plan's threat model are mitigated:
 
-| Threat ID | Status | Notes |
-|-----------|--------|-------|
-| T-04-02 (Info Disclosure — D-04 scoped fan-out leak) | Mitigated | /api/sse/lists subscribes ONLY to getAccessibleListIds channels; 4 route-layer tests assert private list excluded from non-owner's accessible set |
-| T-04-01 (Spoofing/AuthZ — unauthenticated SSE subscription) | Mitigated | resolveUserId → 401 on null; same OIDC guard as /api/sse/heartbeat; withCredentials:true sends session cookie |
-| T-04-11 (DoS — EventSource reconnect storm) | Mitigated | es.close() before setTimeout; MAX_ATTEMPTS=6 → 'disconnected' state stops retrying; Pitfall 3 test confirms no post-unmount reconnects |
-| T-04-12 (Info Disclosure — over-broad payload) | Mitigated | Payload carries minimal {type, listId, id} only; client uses only to invalidate/refetch (D-10); no sensitive data in SSE payload |
+| Threat ID                                                   | Status    | Notes                                                                                                                                             |
+| ----------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T-04-02 (Info Disclosure — D-04 scoped fan-out leak)        | Mitigated | /api/sse/lists subscribes ONLY to getAccessibleListIds channels; 4 route-layer tests assert private list excluded from non-owner's accessible set |
+| T-04-01 (Spoofing/AuthZ — unauthenticated SSE subscription) | Mitigated | resolveUserId → 401 on null; same OIDC guard as /api/sse/heartbeat; withCredentials:true sends session cookie                                     |
+| T-04-11 (DoS — EventSource reconnect storm)                 | Mitigated | es.close() before setTimeout; MAX_ATTEMPTS=6 → 'disconnected' state stops retrying; Pitfall 3 test confirms no post-unmount reconnects            |
+| T-04-12 (Info Disclosure — over-broad payload)              | Mitigated | Payload carries minimal {type, listId, id} only; client uses only to invalidate/refetch (D-10); no sensitive data in SSE payload                  |
 
 No new threat surface beyond the plan's trust boundaries.
 

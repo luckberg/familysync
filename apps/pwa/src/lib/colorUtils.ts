@@ -13,18 +13,18 @@
  * Parse a 6-digit hex color string to [r, g, b] in 0–255 range.
  */
 function hexToRgb(hex: string): [number, number, number] {
-  const clean = hex.replace('#', '')
-  const r = parseInt(clean.slice(0, 2), 16)
-  const g = parseInt(clean.slice(2, 4), 16)
-  const b = parseInt(clean.slice(4, 6), 16)
-  return [r, g, b]
+  const clean = hex.replace('#', '');
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  return [r, g, b];
 }
 
 /**
  * Convert [r, g, b] (0–255) to a #RRGGBB hex string.
  */
 function rgbToHex(r: number, g: number, b: number): string {
-  return '#' + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')
+  return '#' + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
 }
 
 /**
@@ -35,10 +35,10 @@ function rgbToHex(r: number, g: number, b: number): string {
  *   result = fg * alpha + 255 * (1 - alpha)
  */
 export function hexToContainer(hex: string): string {
-  const [r, g, b] = hexToRgb(hex)
-  const alpha = 0.15
-  const blendChannel = (fg: number) => fg * alpha + 255 * (1 - alpha)
-  return rgbToHex(blendChannel(r), blendChannel(g), blendChannel(b))
+  const [r, g, b] = hexToRgb(hex);
+  const alpha = 0.15;
+  const blendChannel = (fg: number) => fg * alpha + 255 * (1 - alpha);
+  return rgbToHex(blendChannel(r), blendChannel(g), blendChannel(b));
 }
 
 /**
@@ -46,9 +46,9 @@ export function hexToContainer(hex: string): string {
  * A factor of 0.4 means "40% darker" — each channel is multiplied by (1 - factor).
  */
 export function hexToOnContainer(hex: string): string {
-  const [r, g, b] = hexToRgb(hex)
-  const factor = 1 - 0.4  // darken 40%
-  return rgbToHex(r * factor, g * factor, b * factor)
+  const [r, g, b] = hexToRgb(hex);
+  const factor = 1 - 0.4; // darken 40%
+  return rgbToHex(r * factor, g * factor, b * factor);
 }
 
 /**
@@ -60,13 +60,13 @@ export function hexToOnContainer(hex: string): string {
  *   onContainer — main darkened 40% (event chip text, passed to Schedule-X)
  */
 export function deriveScheduleXColors(main: string): {
-  main: string
-  container: string
-  onContainer: string
+  main: string;
+  container: string;
+  onContainer: string;
 } {
   return {
     main,
     container: hexToContainer(main),
     onContainer: hexToOnContainer(main),
-  }
+  };
 }

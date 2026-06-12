@@ -1,6 +1,6 @@
 ---
 phase: quick-260610-hbu
-plan: "01"
+plan: '01'
 subsystem: api/broker
 tags: [push-notifications, reminder-scheduler, resilience, dedup]
 dependency_graph:
@@ -16,13 +16,13 @@ key_files:
     - apps/api/src/broker/reminderScheduler.ts
     - apps/api/tests/broker/reminderScheduler.test.ts
 decisions:
-  - "Window changed from [now+14min, now+16min] to (now, now+16min] for missed-tick catch-up"
-  - "Dedup key changed from uid:minuteBucket (Set) to bare uid (Map<uid, dtstartMs>) for cross-tick exactly-once"
+  - 'Window changed from [now+14min, now+16min] to (now, now+16min] for missed-tick catch-up'
+  - 'Dedup key changed from uid:minuteBucket (Set) to bare uid (Map<uid, dtstartMs>) for cross-tick exactly-once'
   - "Body changed from hardcoded 'Starts in 15 min' to lead-accurate 'Starts in N min'"
-  - "CR-01 pruning changed from minuteBucket-age to started-event (dtstartMs <= now)"
+  - 'CR-01 pruning changed from minuteBucket-age to started-event (dtstartMs <= now)'
 metrics:
-  duration: "~15min"
-  completed: "2026-06-10"
+  duration: '~15min'
+  completed: '2026-06-10'
   tasks_completed: 2
   files_modified: 2
 ---
@@ -33,10 +33,10 @@ metrics:
 
 ## Tasks Completed
 
-| Task | Name | Commit | Files |
-|------|------|--------|-------|
-| 1 | Catch-up window + per-uid dedup in reminderScheduler.ts | 3fdb242 | apps/api/src/broker/reminderScheduler.ts |
-| 2 | Update tests for catch-up + single-fire + missed-tick | 93bb2c1 | apps/api/tests/broker/reminderScheduler.test.ts |
+| Task | Name                                                    | Commit  | Files                                           |
+| ---- | ------------------------------------------------------- | ------- | ----------------------------------------------- |
+| 1    | Catch-up window + per-uid dedup in reminderScheduler.ts | 3fdb242 | apps/api/src/broker/reminderScheduler.ts        |
+| 2    | Update tests for catch-up + single-fire + missed-tick   | 93bb2c1 | apps/api/tests/broker/reminderScheduler.test.ts |
 
 ## Verification Output
 
@@ -90,13 +90,14 @@ grep -n "minuteBucket" apps/api/src/broker/reminderScheduler.ts
 
 **Dispatch loop check:** `sentReminders.has(uid:minuteBucket)` replaced with `sentReminders.has(uid)`. WR-01 mark-after-dispatch preserved: `sentReminders.set(uid, dtstartMs)` after fan-out loop.
 
-**Notification body:** Hardcoded `'Starts in 15 min'` replaced with `\`Starts in ${minutes} min\`` where `minutes = Math.max(1, Math.round((dtstartMs - now) / 60000))`.
+**Notification body:** Hardcoded `'Starts in 15 min'` replaced with `\`Starts in ${minutes} min\``where`minutes = Math.max(1, Math.round((dtstartMs - now) / 60000))`.
 
 **CR-01 pruning:** Stale minuteBucket iteration replaced with started-event pruning: delete entries whose stored `dtstartMs <= now.getTime()`.
 
 ### Task 2 — reminderScheduler.test.ts
 
 New tests added:
+
 - **SINGLE-FIRE across 3 consecutive ticks:** 3 calls to `runReminderCheck` with event still in window; asserts `dispatchPush` called exactly once.
 - **MISSED-TICK-RECOVERY:** No scan at the ideal 15-min mark; call at 8 min before start; asserts dispatch fires.
 - **ALREADY-STARTED:** dtstart <= now excluded by SQL `gt`; mocked as empty rows; 0 dispatches.
@@ -105,10 +106,12 @@ New tests added:
 - **Fan-out:** 2 subscriber rows for one event uid; 2 dispatches.
 
 Old minuteBucket tests removed:
+
 - `(eventUid, minuteBucket) twice within the same run` — replaced by per-uid SINGLE-FIRE test.
 - `CR-01: re-dispatch in next minute bucket` — replaced by CR-01 started-event pruning test.
 
 Retained:
+
 - D-07 all-day exclusion test.
 - D-05 non-shared exclusion test.
 - WR-01 mark-after-dispatch test (updated to per-uid dedup language).

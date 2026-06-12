@@ -1,6 +1,6 @@
 ---
 phase: quick-260610-czd
-plan: "01"
+plan: '01'
 subsystem: docs
 tags: [docs, local-dev, deployment]
 dependency_graph:
@@ -15,10 +15,10 @@ key_files:
   modified:
     - docs/deployment.md
 decisions:
-  - "D: Sourcing .env manually with DB_HOST override is intentional — baking --env-file into the dev script would load DB_HOST=mariadb and break host-side dev."
+  - 'D: Sourcing .env manually with DB_HOST override is intentional — baking --env-file into the dev script would load DB_HOST=mariadb and break host-side dev.'
 metrics:
-  duration: "~5 min"
-  completed: "2026-06-10"
+  duration: '~5 min'
+  completed: '2026-06-10'
 ---
 
 # Phase quick-260610-czd Plan 01: Fix docs/deployment.md local-dev command — Summary
@@ -27,9 +27,9 @@ metrics:
 
 ## Tasks Completed
 
-| # | Task | Commit | Files |
-|---|------|--------|-------|
-| 1 | Add "Running locally (host-side, no Docker)" subsection | 39e2ee0 | docs/deployment.md |
+| #   | Task                                                    | Commit  | Files              |
+| --- | ------------------------------------------------------- | ------- | ------------------ |
+| 1   | Add "Running locally (host-side, no Docker)" subsection | 39e2ee0 | docs/deployment.md |
 
 ## Verification Output
 

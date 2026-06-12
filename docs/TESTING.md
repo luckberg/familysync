@@ -1,14 +1,15 @@
 <!-- generated-by: gsd-doc-writer -->
+
 # Testing
 
 ## Test framework and setup
 
 Both apps use **Vitest** (`^4.1.8`).
 
-| App | Environment | Setup file |
-|-----|-------------|------------|
-| `apps/api` | `node` | `apps/api/test/setup.ts` |
-| `apps/pwa` | `jsdom` | `apps/pwa/src/test-setup.ts` |
+| App        | Environment | Setup file                   |
+| ---------- | ----------- | ---------------------------- |
+| `apps/api` | `node`      | `apps/api/test/setup.ts`     |
+| `apps/pwa` | `jsdom`     | `apps/pwa/src/test-setup.ts` |
 
 **apps/api setup** (`test/setup.ts`) registers a global `afterEach` that truncates `list_items`, `list_shares`, `push_subscriptions`, and `lists` in FK-safe order after every test. This keeps DB-backed integration tests isolated without requiring a full DB reset between runs. Parallel file execution is disabled (`fileParallelism: false`) to prevent FK violations when multiple test files share the same MariaDB.
 
@@ -84,10 +85,10 @@ Pure-logic tests (e.g. `apps/api/tests/broker/expand.test.ts`, `apps/api/tests/l
 
 ### File naming and location
 
-| App | Convention | Example |
-|-----|------------|---------|
+| App        | Convention                            | Example                              |
+| ---------- | ------------------------------------- | ------------------------------------ |
 | `apps/api` | `apps/api/tests/{category}/*.test.ts` | `apps/api/tests/routes/push.test.ts` |
-| `apps/pwa` | co-located `*.test.ts` / `*.test.tsx` | `src/components/AppNav.test.tsx` |
+| `apps/pwa` | co-located `*.test.ts` / `*.test.tsx` | `src/components/AppNav.test.tsx`     |
 
 Test categories for `apps/api`:
 

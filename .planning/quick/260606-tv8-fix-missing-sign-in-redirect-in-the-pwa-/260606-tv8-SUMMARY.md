@@ -1,12 +1,17 @@
 ---
 phase: quick-260606-tv8
-plan: "01"
+plan: '01'
 subsystem: auth-entry
 tags: [auth, pwa, oidc, redirect, one-shot-guard]
 dependency_graph:
   requires: []
   provides: [AUTH-ENTRY-01]
-  affects: [apps/api/src/index.ts, apps/pwa/src/lib/loginRedirect.ts, apps/pwa/src/components/CalendarShell.tsx]
+  affects:
+    [
+      apps/api/src/index.ts,
+      apps/pwa/src/lib/loginRedirect.ts,
+      apps/pwa/src/components/CalendarShell.tsx,
+    ]
 tech_stack:
   added: []
   patterns:
@@ -22,12 +27,12 @@ key_files:
     - apps/pwa/src/api/client.ts
     - apps/pwa/src/components/CalendarShell.tsx
 decisions:
-  - "GET /api/login placed after OIDC guard with bare app.get (not app.route) — single redirect, no router needed"
-  - "sessionStorage chosen over localStorage for the one-shot flag — flag is per-tab and clears on tab close, preventing stale block across sessions"
-  - "useEffect dependencies are meQuery.isError and meQuery.isSuccess (not the query object) — stable boolean flags, no unnecessary re-invocations"
+  - 'GET /api/login placed after OIDC guard with bare app.get (not app.route) — single redirect, no router needed'
+  - 'sessionStorage chosen over localStorage for the one-shot flag — flag is per-tab and clears on tab close, preventing stale block across sessions'
+  - 'useEffect dependencies are meQuery.isError and meQuery.isSuccess (not the query object) — stable boolean flags, no unnecessary re-invocations'
 metrics:
-  duration: "5 minutes"
-  completed_date: "2026-06-07"
+  duration: '5 minutes'
+  completed_date: '2026-06-07'
   tasks_completed: 3
   files_changed: 6
 ---
@@ -41,6 +46,7 @@ metrics:
 ### Task 1: GET /api/login backend route + tests (commit 237ec49)
 
 Added `app.get('/api/login', (c) => c.redirect('/'))` in `apps/api/src/index.ts`, placed after the OIDC guard block. When an unauthenticated user navigates to `/api/login` as a top-level browser request:
+
 1. The guard intercepts and 302s to Authelia.
 2. After login, Authelia POSTs to `/callback`; the middleware sets a `continue` cookie pointing to `/api/login`.
 3. The browser follows the cookie back to `/api/login` (now authenticated); the handler 302s to `/` and the SPA boots.
@@ -52,6 +58,7 @@ Created `apps/api/tests/routes/login.test.ts` (3 tests, mirrors `me.test.ts` pat
 ### Task 2: One-shot login-redirect helper + tests (commit 6dc9ccd)
 
 Created `apps/pwa/src/lib/loginRedirect.ts` exporting:
+
 - `maybeRedirectToLogin()` — sets `sessionStorage['familysync.loginRedirectAttempted']` and assigns `window.location.href = '/api/login'` on first call; returns `false` on subsequent calls (loop guard). Guarded against `window`/`sessionStorage` unavailability.
 - `clearLoginRedirect()` — removes the flag, allowing future re-auth redirects.
 
@@ -62,6 +69,7 @@ Updated `apps/pwa/src/api/client.ts` to remove the false claim that "the browser
 ### Task 3: CalendarShell meQuery wiring (commit c2e0ab1)
 
 Added two `useEffect` hooks in `CalendarShell.tsx`:
+
 - On `meQuery.isError`: calls `maybeRedirectToLogin()`. If first attempt, page navigates away. If already attempted, falls through to the existing "Sign-in required" branch.
 - On `meQuery.isSuccess`: calls `clearLoginRedirect()` so a later session expiry can redirect again.
 
@@ -88,6 +96,7 @@ None — no new network endpoints (the `/api/login` route is behind the existing
 ## Self-Check: PASSED
 
 Files exist:
+
 - apps/api/src/index.ts (modified)
 - apps/api/tests/routes/login.test.ts (created)
 - apps/pwa/src/lib/loginRedirect.ts (created)
@@ -96,6 +105,7 @@ Files exist:
 - apps/pwa/src/components/CalendarShell.tsx (modified)
 
 Commits:
+
 - 237ec49: feat(260606-tv8-01): add guarded GET /api/login route + tests
 - 6dc9ccd: feat(260606-tv8-01): add one-shot login-redirect helper + tests; fix client.ts comment
 - c2e0ab1: feat(260606-tv8-01): wire login redirect into CalendarShell meQuery handling

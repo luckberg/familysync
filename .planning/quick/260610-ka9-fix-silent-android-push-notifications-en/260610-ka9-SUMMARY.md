@@ -15,7 +15,7 @@ key_files:
     - apps/pwa/src/sw.ts
     - apps/pwa/src/components/InstructionSheet.tsx
 decisions:
-  - "Used `as NotificationOptions` narrow cast (not type suppression) to handle renotify/vibrate absent from this lib.dom; cast is scoped to the single options object"
+  - 'Used `as NotificationOptions` narrow cast (not type suppression) to handle renotify/vibrate absent from this lib.dom; cast is scoped to the single options object'
 metrics:
   duration: ~5 min
   completed: 2026-06-10
@@ -27,10 +27,10 @@ metrics:
 
 ## Tasks Completed
 
-| # | Task | Commit | Files |
-|---|------|--------|-------|
-| 1 | Enrich showNotification options to fix silent Android push | c864fc4 | apps/pwa/src/sw.ts |
-| 2 | Make Android re-enable instructions browser-agnostic | c864fc4 | apps/pwa/src/components/InstructionSheet.tsx |
+| #   | Task                                                       | Commit  | Files                                        |
+| --- | ---------------------------------------------------------- | ------- | -------------------------------------------- |
+| 1   | Enrich showNotification options to fix silent Android push | c864fc4 | apps/pwa/src/sw.ts                           |
+| 2   | Make Android re-enable instructions browser-agnostic       | c864fc4 | apps/pwa/src/components/InstructionSheet.tsx |
 
 ## Changes Made
 
@@ -73,6 +73,7 @@ pnpm --filter @familysync/pwa test
 ### Auto-fixed Issues
 
 **1. [Rule 1 - Bug] TypeScript error: renotify absent from NotificationOptions in this lib.dom**
+
 - **Found during:** Task 1 typecheck
 - **Issue:** `tsc --noEmit` reported `error TS2353: Object literal may only specify known properties, and 'renotify' does not exist in type 'NotificationOptions'` (same for `vibrate`).
 - **Fix:** Changed `const options: NotificationOptions = { ... }` to `const options = { ... } as NotificationOptions`. The cast is minimal and scoped to the single options object; no other errors suppressed.
