@@ -1,6 +1,6 @@
 # E2E Test Harness
 
-Playwright test harness for the FamilySync PWA — mobile-emulated (iPhone 14/WebKit + Pixel 7/Chromium), authenticated via `DEV_AUTH_BYPASS`, deterministically seeded, runs headlessly in CI.
+Playwright test harness for the FamilySync PWA — mobile-emulated (iPhone 14/WebKit + Pixel 7/Chromium) and Desktop Chrome (1280×720), authenticated via `DEV_AUTH_BYPASS`, deterministically seeded, runs headlessly in CI.
 
 ---
 
@@ -34,11 +34,12 @@ environment (not only the API's). Source the DB credentials from the repo-root `
 set -a; source .env; set +a
 export DEV_AUTH_BYPASS=true DB_HOST=127.0.0.1 DB_PORT=3306
 
-# Full suite — both iPhone (WebKit) and Pixel (Chromium) profiles
+# Full suite — iPhone (WebKit), Pixel (Chromium), Desktop Chrome profiles
 pnpm --filter @familysync/pwa test:e2e
 
 # Single profile (faster local iteration)
 pnpm --filter @familysync/pwa exec playwright test --project=pixel
+pnpm --filter @familysync/pwa exec playwright test --project=desktop
 
 # Headed (local debug — shows the browser)
 pnpm --filter @familysync/pwa exec playwright test --headed

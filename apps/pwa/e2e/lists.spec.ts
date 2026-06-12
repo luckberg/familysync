@@ -13,9 +13,10 @@
  * The empty state is simulated by routing /api/lists to return [] BEFORE navigation —
  * this keeps the seeded DB intact (T-07-11 / D-06 deterministic seed).
  *
- * Runs on both device profiles automatically (playwright.config.ts matrix):
- *   iphone: iPhone 14 / WebKit / 390×844
- *   pixel:  Pixel 7 / Chromium / 412×915
+ * Runs on all three device profiles automatically (playwright.config.ts matrix):
+ *   iphone:  iPhone 14 / WebKit / 390×844
+ *   pixel:   Pixel 7 / Chromium / 412×915
+ *   desktop: Desktop Chrome / Chromium / 1280×720 (all tests pass unchanged)
  *
  * Run:
  *   pnpm --filter @familysync/pwa test:e2e
