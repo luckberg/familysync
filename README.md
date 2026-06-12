@@ -75,7 +75,7 @@ The API listens on port 3000. The PWA build is served separately (Vite `preview`
 
 ## Monorepo Structure
 
-```
+```text
 apps/
   api/        Hono backend — CalDAV sync, OIDC auth, lists API, push notifications
   pwa/        React 19 PWA — calendar view, lists UI, service worker
@@ -116,7 +116,7 @@ docker-compose.dev.yml   Dev overrides (bind-mount src/, expose DB/Redis ports)
 
 FamilySync reads and writes calendars via CalDAV against Fastmail — not JMAP (not available for Fastmail calendars). Configure your Fastmail app password under the "Mail, Contacts & Calendars" scope. The principal URL follows the pattern:
 
-```
+```text
 https://caldav.fastmail.com/dav/principals/user/<your-fastmail-address>/
 ```
 
