@@ -303,5 +303,11 @@ jobs:
         uses: https://github.com/ChristopherHX/gitea-upload-artifact@v4
         with:
           name: playwright-traces-${{ github.run_id }}
-          path: apps/pwa/test-results/
+          # Upload BOTH the raw traces/screenshots/videos (test-results/) AND the
+          # navigable HTML report (playwright-report/, built by --reporter=list,html).
+          # Without the report dir the most useful triage artifact for a remote CI
+          # failure is built on every run and then discarded at runner teardown (WR-02).
+          path: |
+            apps/pwa/test-results/
+            apps/pwa/playwright-report/
           retention-days: 14
