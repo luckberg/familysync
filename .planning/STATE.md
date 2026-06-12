@@ -4,12 +4,12 @@ milestone: v1.1
 milestone_name: Operability & Polish
 status: executing
 stopped_at: Phase 14 context gathered
-last_updated: "2026-06-12T12:09:50.254Z"
-last_activity: 2026-06-12 -- Phase 14 planning complete
+last_updated: "2026-06-12T12:14:45.983Z"
+last_activity: 2026-06-12 -- Phase 14 execution started
 progress:
   total_phases: 18
   completed_phases: 3
-  total_plans: 11
+  total_plans: 12
   completed_plans: 11
   percent: 17
 ---
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-10)
 
 **Core value:** One color-coded family calendar (shared + personal) and shared lists from a single low-friction PWA — cross-ecosystem, no app store
-**Current focus:** Phase 13 — real-lint-gate-eslint
+**Current focus:** Phase 14 — desktop-e2e-coverage
 
 ## Current Position
 
-Phase: 999.1
-Plan: Not started
-Status: Ready to execute
-Last activity: 2026-06-12 -- Phase 14 planning complete
+Phase: 14 (desktop-e2e-coverage) — EXECUTING
+Plan: 1 of 1
+Status: Executing Phase 14
+Last activity: 2026-06-12 -- Phase 14 execution started
 
 ## Performance Metrics
 
