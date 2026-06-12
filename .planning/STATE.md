@@ -4,8 +4,8 @@ milestone: v1.1
 milestone_name: Operability & Polish
 status: completed
 stopped_at: Phase 9 context gathered
-last_updated: "2026-06-12T18:02:28.162Z"
-last_activity: 2026-06-12
+last_updated: "2026-06-12T18:28:01.547Z"
+last_activity: 2026-06-12 -- Phase 09 planning complete
 progress:
   total_phases: 18
   completed_phases: 5
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-06-10)
 Phase: 999.1
 Plan: Not started
 Status: Plans 15-01 + 15-02 complete; 15-03 Task 1 (publish.yml comment) committed (da623ac); 15-03 Task 2 awaiting operator after branch merges to main
-Last activity: 2026-06-12
+Last activity: 2026-06-12 -- Phase 09 planning complete
 
 ### Deferred Checkpoint — Phase 15 Plan 15-03 Task 2 (human-action)
 
