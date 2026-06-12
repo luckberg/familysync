@@ -248,7 +248,7 @@ Make FamilySync configurable, administrable, and maintainable for real multi-mem
 | 10. Admin Role & Settings         | v1.1      | 0/?            | Not started | -          |
 | 11. Per-Event Reminders           | v1.1      | 0/?            | Not started | -          |
 | 12. Initial Setup Wizard          | v1.1      | 0/?            | Not started | -          |
-| 13. Real Lint Gate (ESLint)       | v1.1      | 3/3 | Complete   | 2026-06-12 |
+| 13. Real Lint Gate (ESLint)       | v1.1      | 3/3 | Complete    | 2026-06-12 |
 
 ## Backlog
 
