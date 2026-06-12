@@ -10,9 +10,10 @@
  * Requires the dev stack running with DEV_AUTH_BYPASS=true (see e2e/README.md).
  * global-setup seeds 'Seeded Test Event' on calendar_id=10 for user_id=1.
  *
- * Runs on both device profiles automatically (playwright.config.ts matrix):
- *   iphone: iPhone 14 / WebKit / 390×844
- *   pixel:  Pixel 7 / Chromium / 412×915
+ * Runs on all three device profiles automatically (playwright.config.ts matrix):
+ *   iphone:  iPhone 14 / WebKit / 390×844
+ *   pixel:   Pixel 7 / Chromium / 412×915
+ *   desktop: Desktop Chrome / Chromium / 1280×720 (all tests pass unchanged)
  *
  * Run:
  *   pnpm --filter @familysync/pwa test:e2e
