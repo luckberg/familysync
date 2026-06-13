@@ -9,6 +9,7 @@ import { eventsRouter } from './routes/events.js';
 import { sseRouter } from './routes/sse.js';
 import { listsRouter, listItemsRouter } from './routes/lists.js';
 import { pushRouter } from './routes/push.js';
+import { adminRouter } from './routes/admin.js';
 import { oidcAuthMiddleware, processOAuthCallback } from './auth/middleware.js';
 import { devAuthBypass } from './auth/devBypass.js';
 import { persistSessionCookie } from './auth/persistSessionCookie.js';
@@ -70,6 +71,7 @@ app.route('/api/sse', sseRouter);
 app.route('/api/lists', listsRouter);
 app.route('/api/list-items', listItemsRouter);
 app.route('/api/push', pushRouter);
+app.route('/api/admin', adminRouter);
 
 // WR-04: background worker startup (cron schedules) moved into the isMainModule()
 // guard below. Calling them at top level registered real node-cron schedules whenever

@@ -1,5 +1,5 @@
 /**
- * GET /api/me — returns the authenticated user's identity and assigned color.
+ * GET /api/me — returns the authenticated user's identity, admin role, and provider setup status.
  *
  * Flow (normal — OIDC active):
  *   1. getAuth(c) reads iss + sub from the OIDC session JWT cookie
@@ -7,36 +7,98 @@
  *   2. Derives displayName from OIDC claims (name → preferred_username → email → sub fallback)
  *      then calls upsertUser(iss, sub, displayName) — writes on first visit, corrects a
  *      previously blank displayName on subsequent visits (idempotent, keyed on iss+sub, D-10)
- *   3. Returns { user: { id, displayName, color } }
+ *   3. Queries users.isAdmin and member_credentials existence for the resolved user
+ *   4. Returns { user: { id, displayName, color, isAdmin, needsProviderSetup } }
  *
  * Flow (dev bypass — DEV_AUTH_BYPASS=true, non-production):
  *   devAuthBypass() injects DEV_USER via c.set('user', DEV_USER). oidcAuthMiddleware
  *   is NOT mounted in index.ts when the bypass is active, so getAuth(c) is never called.
- *   This handler reads c.get('user') first and short-circuits to return the dev identity
- *   directly, skipping the DB upsert.
+ *   This handler reads c.get('user') first and short-circuits using the dev user's id,
+ *   but STILL queries the DB for isAdmin (T-10-05: bypass skips OIDC, not the DB check)
+ *   and member_credentials existence.
+ *
+ * Security (D-03, T-10-06):
+ *   isAdmin is exposed for UX-only PWA nav gating — it is NOT the security boundary.
+ *   The server enforces the role on every /api/admin/* request via requireAdmin (Plan 03).
  *
  * The OIDC session cookie is httpOnly + Secure + SameSite (T-02-03).
- * No credential or refresh-token data is included in the response (T-02-04).
+ * No credential or refresh-token data is included in the response (T-02-04, T-10-07).
  */
 
 import { Hono } from 'hono';
+import type { Context } from 'hono';
+import { zValidator } from '@hono/zod-validator';
+import { z } from 'zod';
+import { eq } from 'drizzle-orm';
 import { getAuth } from '../auth/middleware.js';
 import { upsertUser, deriveDisplayName } from '../auth/user.js';
+import { db } from '../db/client.js';
+import { users, memberCredentials } from '../db/schema.js';
+import {
+  validateEncryptAndStoreCredential,
+  CredentialValidationError,
+} from '../broker/credentialSync.js';
 // Side-effect import: brings in the ContextVariableMap augmentation for c.get('user')
 import '../auth/devBypass.js';
 
 export const meRouter = new Hono();
 
+/**
+ * Looks up isAdmin and needsProviderSetup for a given userId.
+ * Always reads from the DB — bypass only skips OIDC, not this check (T-10-05).
+ */
+async function resolveAdminAndSetupStatus(userId: number) {
+  const [userRow] = await db
+    .select({ isAdmin: users.isAdmin })
+    .from(users)
+    .where(eq(users.id, userId))
+    .limit(1);
+
+  const [cred] = await db
+    .select({ id: memberCredentials.id })
+    .from(memberCredentials)
+    .where(eq(memberCredentials.userId, userId))
+    .limit(1);
+
+  return {
+    isAdmin: userRow?.isAdmin ?? false,
+    needsProviderSetup: !cred,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Auth helper — resolves the current user id from dev-bypass or OIDC session.
+// Per project convention: duplicated per router (not extracted to shared module).
+// ---------------------------------------------------------------------------
+
+async function resolveUserId(c: Context): Promise<number | null> {
+  const devUser = c.get('user') as { id: number } | undefined;
+  if (devUser) return devUser.id;
+
+  const auth = await getAuth(c);
+  if (!auth) return null;
+
+  const iss = (auth.iss as string | undefined) ?? '';
+  const sub = auth.sub ?? '';
+  const displayName = deriveDisplayName(auth);
+  const user = await upsertUser(iss, sub, displayName);
+  return user?.id ?? null;
+}
+
 meRouter.get('/', async (c) => {
   // Dev-auth bypass path: devAuthBypass() sets c.get('user') to DEV_USER when active.
-  // Return the injected dev identity directly — no DB round-trip, no OIDC session needed.
+  // Use the injected dev identity's id for DB lookups — no OIDC session needed,
+  // but isAdmin and needsProviderSetup are still resolved from the DB (T-10-05).
   const devUser = c.get('user');
   if (devUser) {
+    const { isAdmin, needsProviderSetup } = await resolveAdminAndSetupStatus(devUser.id);
     return c.json({
       user: {
         id: devUser.id,
         displayName: devUser.displayName,
         color: devUser.color,
+        isAdmin,
+        needsProviderSetup,
       },
     });
   }
@@ -64,11 +126,77 @@ meRouter.get('/', async (c) => {
     return c.json({ error: 'Could not resolve user' }, 500);
   }
 
+  const { isAdmin, needsProviderSetup } = await resolveAdminAndSetupStatus(user.id);
+
   return c.json({
     user: {
       id: user.id,
       displayName: user.displayName,
       color: user.color,
+      isAdmin,
+      needsProviderSetup,
     },
   });
+});
+
+// ---------------------------------------------------------------------------
+// POST /api/me/credential — member self-service credential endpoint (D-07)
+//
+// Security contract (T-10-12 Pitfall 6):
+//   - ALWAYS writes to currentUserId from the session — NEVER a body userId.
+//   - Any body.userId field is IGNORED — this endpoint cannot cross-write.
+//   - Uses the SAME shared validateEncryptAndStoreCredential helper as admin path.
+//   - Does NOT require requireAdmin — any authenticated member can set their own credential.
+//   - Failure (any Zod or validation failure) returns { error: 'Invalid request' } 400
+//     with NO echoed password (noEchoHook + CredentialValidationError → 400).
+// ---------------------------------------------------------------------------
+
+const meCredentialSchema = z.object({
+  // D-07: no userId field — body userId is not accepted (Pitfall 6)
+  providerType: z.literal('caldav'),
+  fastmailEmail: z.string().email().max(256),
+  appPassword: z.string().min(1).max(500),
+});
+
+/**
+ * noEchoHook for /api/me/credential: NEVER echo Zod error details (T-10-09 / Pitfall 7).
+ */
+const meNoEchoHook = (result: { success: boolean }, c: Context) => {
+  if (!result.success) {
+    return c.json({ error: 'Invalid request' }, 400);
+  }
+};
+
+meRouter.post('/credential', zValidator('json', meCredentialSchema, meNoEchoHook), async (c) => {
+  // Pitfall 6: ALWAYS resolve currentUserId from the session — never from the body.
+  const currentUserId = await resolveUserId(c);
+  if (!currentUserId) {
+    return c.json({ error: 'Unauthorized' }, 401);
+  }
+
+  const { fastmailEmail, appPassword, providerType } = c.req.valid('json');
+  // T-10-10: NEVER log appPassword or c.req.valid('json') here
+
+  try {
+    // D-07: identical validate→encrypt→store→sync path as admin, but always with
+    // currentUserId (not a body userId). Admin passes the target member's userId;
+    // self-service passes the authenticated session userId. Same helper, same argument order.
+    await validateEncryptAndStoreCredential(
+      currentUserId,
+      fastmailEmail,
+      appPassword,
+      providerType,
+    );
+  } catch (err) {
+    if (err instanceof CredentialValidationError) {
+      return c.json({ error: 'Invalid request' }, 400);
+    }
+    console.error(
+      '[me/POST /credential] Unexpected error:',
+      err instanceof Error ? err.message : String(err),
+    );
+    return c.json({ error: 'Service unavailable' }, 503);
+  }
+
+  return c.json({ ok: true }, 200);
 });

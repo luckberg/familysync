@@ -18,7 +18,7 @@
  */
 
 import { NavLink } from 'react-router';
-import { CalendarDays, List } from 'lucide-react';
+import { CalendarDays, List, ShieldCheck } from 'lucide-react';
 
 function isPhone(): boolean {
   return typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
@@ -49,7 +49,12 @@ const tabActiveOverride: React.CSSProperties = {
   borderBottom: '2px solid var(--color-member-0)',
 };
 
-export function BottomTabBar() {
+interface BottomTabBarProps {
+  /** When true, renders the Admin tab (ShieldCheck). UX gating only (D-03). */
+  isAdmin?: boolean;
+}
+
+export function BottomTabBar({ isAdmin = false }: BottomTabBarProps) {
   // Phone-only: return null on desktop (≥768px) so the fixed bar does not overlay
   // the AppNav sidebar's Settings/avatar button (FIX 4). Consistent with the
   // isPhone() breakpoint used in AppNav and CalendarShell.
@@ -96,6 +101,21 @@ export function BottomTabBar() {
         <List size={22} aria-hidden="true" />
         <span>Lists</span>
       </NavLink>
+
+      {/* Admin tab — only when isAdmin=true (UX gating, D-03) */}
+      {isAdmin && (
+        <NavLink
+          to="/admin"
+          aria-label="Admin settings"
+          style={({ isActive }) => ({
+            ...tabBase,
+            ...(isActive ? tabActiveOverride : {}),
+          })}
+        >
+          <ShieldCheck size={22} aria-hidden="true" />
+          <span>Admin</span>
+        </NavLink>
+      )}
     </nav>
   );
 }
