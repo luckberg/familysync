@@ -296,7 +296,9 @@ export function CredentialSheet({
           id="credential-helper"
           style={{
             fontSize: 'var(--text-label-size, 13px)',
-            color: validationError ? 'var(--color-destructive, #DC2626)' : 'var(--color-text-secondary)',
+            color: validationError
+              ? 'var(--color-destructive, #DC2626)'
+              : 'var(--color-text-secondary)',
             lineHeight: 1.4,
             marginBottom: 'var(--space-6, 24px)',
             display: 'flex',

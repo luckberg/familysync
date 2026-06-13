@@ -24,7 +24,13 @@ vi.mock('../../src/db/client.js', () => ({
 
 // Bring in the ContextVariableMap augmentation (sets up c.get('user') typing)
 vi.mock('../../src/auth/devBypass.js', () => ({
-  DEV_USER: { id: 1, oidcIss: 'dev', oidcSub: 'dev-user', displayName: 'Dev User', color: '#4A90D9' },
+  DEV_USER: {
+    id: 1,
+    oidcIss: 'dev',
+    oidcSub: 'dev-user',
+    displayName: 'Dev User',
+    color: '#4A90D9',
+  },
   devAuthBypass: () => async (_c: unknown, next: () => Promise<void>) => next(),
   COLOR_PALETTE: ['#4A90D9'],
 }));

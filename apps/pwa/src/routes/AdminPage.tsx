@@ -77,8 +77,7 @@ export function AdminPage() {
   });
 
   // Derive current saved shared calendar id from the data
-  const currentSharedId =
-    calendarsQuery.data?.calendars.find((c) => c.isShared)?.id ?? null;
+  const currentSharedId = calendarsQuery.data?.calendars.find((c) => c.isShared)?.id ?? null;
 
   // Effective selected = user pick OR fallback to current saved
   const effectiveSelected = selectedCalendarId ?? currentSharedId;
@@ -97,8 +96,7 @@ export function AdminPage() {
   // Open credential sheet for a member
   function openSheet(member: AdminMember, buttonRef: React.RefObject<HTMLButtonElement | null>) {
     // Capture the button so focus can return on close
-    (triggerRef as React.MutableRefObject<HTMLElement | null>).current =
-      buttonRef.current;
+    (triggerRef as React.MutableRefObject<HTMLElement | null>).current = buttonRef.current;
     setSheetMember(member);
     setSheetMode(member.hasCredential ? 'admin-rotate' : 'admin-add');
     setSheetOpen(true);
@@ -298,7 +296,7 @@ export function AdminPage() {
           mode={sheetMode}
           memberName={sheetMember.displayName}
           memberId={sheetMember.id}
-          triggerRef={triggerRef as React.RefObject<HTMLElement | null>}
+          triggerRef={triggerRef}
         />
       )}
     </div>

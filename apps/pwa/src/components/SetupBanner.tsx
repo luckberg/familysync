@@ -30,6 +30,7 @@ import { CredentialSheet } from './CredentialSheet.js';
 
 export function SetupBanner() {
   const [sheetOpen, setSheetOpen] = useState(false);
+  // Use HTMLButtonElement for the ref (assignable to the CredentialSheet's HTMLElement trigger)
   const ctaRef = useRef<HTMLButtonElement>(null);
 
   const meQuery = useQuery({
@@ -124,7 +125,7 @@ export function SetupBanner() {
         onClose={() => setSheetOpen(false)}
         mode="self-service"
         memberName={memberName}
-        triggerRef={ctaRef as React.RefObject<HTMLElement | null>}
+        triggerRef={ctaRef}
       />
     </>
   );

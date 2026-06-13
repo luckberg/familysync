@@ -100,9 +100,7 @@ test.describe('Non-admin user — admin nav entry hidden + /admin redirect', () 
     await page.waitForURL(/\/calendar/, { timeout: 10_000 });
     // Should have landed on /calendar
     const url = new URL(page.url());
-    expect(url.pathname, `Expected /calendar but got ${url.pathname}`).toMatch(
-      /^\/(calendar)?$/,
-    );
+    expect(url.pathname, `Expected /calendar but got ${url.pathname}`).toMatch(/^\/(calendar)?$/);
     // "Admin Settings" heading must NOT be present
     await expect(page.getByRole('heading', { name: 'Admin Settings' })).toHaveCount(0);
   });

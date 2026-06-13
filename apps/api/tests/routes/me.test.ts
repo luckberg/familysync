@@ -167,13 +167,16 @@ describe('GET /api/me — isAdmin + needsProviderSetup (Plan 10-02, D-03)', () =
     let callCount = 0;
     vi.mocked(db.select).mockImplementation(() => {
       callCount++;
-      const limitFn = callCount === 1
-        ? vi.fn().mockResolvedValue([{ isAdmin: true }])   // users.isAdmin lookup
-        : vi.fn().mockResolvedValue([]);                    // memberCredentials lookup (none)
+      const limitFn =
+        callCount === 1
+          ? vi.fn().mockResolvedValue([{ isAdmin: true }]) // users.isAdmin lookup
+          : vi.fn().mockResolvedValue([]); // memberCredentials lookup (none)
       return {
         from: vi.fn().mockReturnValue({
           where: vi.fn().mockReturnValue({ limit: limitFn }),
-          innerJoin: vi.fn().mockReturnValue({ innerJoin: vi.fn().mockReturnValue({ where: vi.fn().mockResolvedValue([]) }) }),
+          innerJoin: vi.fn().mockReturnValue({
+            innerJoin: vi.fn().mockReturnValue({ where: vi.fn().mockResolvedValue([]) }),
+          }),
         }),
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
       } as any;
@@ -183,7 +186,9 @@ describe('GET /api/me — isAdmin + needsProviderSetup (Plan 10-02, D-03)', () =
     const res = await app.request('/api/me');
     expect(res.status).toBe(200);
 
-    const body = (await res.json()) as { user: { id: number; isAdmin: boolean; needsProviderSetup: boolean } };
+    const body = (await res.json()) as {
+      user: { id: number; isAdmin: boolean; needsProviderSetup: boolean };
+    };
     expect(body.user).toHaveProperty('isAdmin');
     expect(body.user.isAdmin).toBe(true); // DB returns true, not hardcoded
   });
@@ -194,13 +199,16 @@ describe('GET /api/me — isAdmin + needsProviderSetup (Plan 10-02, D-03)', () =
     let callCount = 0;
     vi.mocked(db.select).mockImplementation(() => {
       callCount++;
-      const limitFn = callCount === 1
-        ? vi.fn().mockResolvedValue([{ isAdmin: false }])  // users.isAdmin lookup
-        : vi.fn().mockResolvedValue([]);                   // no member_credentials row
+      const limitFn =
+        callCount === 1
+          ? vi.fn().mockResolvedValue([{ isAdmin: false }]) // users.isAdmin lookup
+          : vi.fn().mockResolvedValue([]); // no member_credentials row
       return {
         from: vi.fn().mockReturnValue({
           where: vi.fn().mockReturnValue({ limit: limitFn }),
-          innerJoin: vi.fn().mockReturnValue({ innerJoin: vi.fn().mockReturnValue({ where: vi.fn().mockResolvedValue([]) }) }),
+          innerJoin: vi.fn().mockReturnValue({
+            innerJoin: vi.fn().mockReturnValue({ where: vi.fn().mockResolvedValue([]) }),
+          }),
         }),
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
       } as any;
@@ -221,13 +229,16 @@ describe('GET /api/me — isAdmin + needsProviderSetup (Plan 10-02, D-03)', () =
     let callCount = 0;
     vi.mocked(db.select).mockImplementation(() => {
       callCount++;
-      const limitFn = callCount === 1
-        ? vi.fn().mockResolvedValue([{ isAdmin: false }])        // users.isAdmin lookup
-        : vi.fn().mockResolvedValue([{ id: 7 }]);               // has member_credentials row
+      const limitFn =
+        callCount === 1
+          ? vi.fn().mockResolvedValue([{ isAdmin: false }]) // users.isAdmin lookup
+          : vi.fn().mockResolvedValue([{ id: 7 }]); // has member_credentials row
       return {
         from: vi.fn().mockReturnValue({
           where: vi.fn().mockReturnValue({ limit: limitFn }),
-          innerJoin: vi.fn().mockReturnValue({ innerJoin: vi.fn().mockReturnValue({ where: vi.fn().mockResolvedValue([]) }) }),
+          innerJoin: vi.fn().mockReturnValue({
+            innerJoin: vi.fn().mockReturnValue({ where: vi.fn().mockResolvedValue([]) }),
+          }),
         }),
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
       } as any;

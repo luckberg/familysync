@@ -314,7 +314,15 @@ describe('upsertUser', () => {
       }
       // Re-fetch after insert
       return makeSelectChain([
-        { id: 10, oidcIss: iss, oidcSub: sub, displayName: null, color: COLOR_PALETTE[0], isAdmin: true, createdAt: new Date() },
+        {
+          id: 10,
+          oidcIss: iss,
+          oidcSub: sub,
+          displayName: null,
+          color: COLOR_PALETTE[0],
+          isAdmin: true,
+          createdAt: new Date(),
+        },
       ]);
     });
     mockDb.insert.mockReturnValue(makeInsertChain([{ id: 10 }]));
@@ -344,7 +352,15 @@ describe('upsertUser', () => {
         return makeSelectChain([{ count: 1 }]);
       }
       return makeSelectChain([
-        { id: 11, oidcIss: iss, oidcSub: sub, displayName: null, color: COLOR_PALETTE[1], isAdmin: false, createdAt: new Date() },
+        {
+          id: 11,
+          oidcIss: iss,
+          oidcSub: sub,
+          displayName: null,
+          color: COLOR_PALETTE[1],
+          isAdmin: false,
+          createdAt: new Date(),
+        },
       ]);
     });
     mockDb.insert.mockReturnValue(makeInsertChain([{ id: 11 }]));
