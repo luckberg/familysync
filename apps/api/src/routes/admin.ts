@@ -153,11 +153,28 @@ adminRouter.put('/calendars/:id/shared', async (c) => {
     return c.json({ error: 'Invalid calendar id' }, 400);
   }
 
-  // Step 1: Clear is_shared on any currently-shared calendar
-  await db.update(calendars).set({ isShared: false }).where(eq(calendars.isShared, true));
+  // CR-01: verify the target exists and flip the shared lane atomically.
+  // Without the existence check + transaction, a bad/stale id would clear the
+  // current shared calendar in step 1 and update 0 rows in step 2 — silently
+  // leaving the household with NO shared calendar while still returning ok.
+  const found = await db.transaction(async (tx) => {
+    const [target] = await tx
+      .select({ id: calendars.id })
+      .from(calendars)
+      .where(eq(calendars.id, targetId))
+      .limit(1);
+    if (!target) return false;
 
-  // Step 2: Set is_shared on the target calendar
-  await db.update(calendars).set({ isShared: true }).where(eq(calendars.id, targetId));
+    // Step 1: Clear is_shared on any currently-shared calendar
+    await tx.update(calendars).set({ isShared: false }).where(eq(calendars.isShared, true));
+    // Step 2: Set is_shared on the target calendar (D-06 single-select)
+    await tx.update(calendars).set({ isShared: true }).where(eq(calendars.id, targetId));
+    return true;
+  });
+
+  if (!found) {
+    return c.json({ error: 'Calendar not found' }, 404);
+  }
 
   return c.json({ ok: true }, 200);
 });
