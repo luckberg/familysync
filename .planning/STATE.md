@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Operability & Polish
 status: executing
-stopped_at: Phase 16 context gathered
-last_updated: "2026-06-13T03:25:36.437Z"
-last_activity: 2026-06-13 -- Phase 16 planning complete
+stopped_at: Completed 16-01-PLAN.md
+last_updated: "2026-06-13T09:15:26.256Z"
+last_activity: 2026-06-13 -- Phase 16 execution started
 progress:
   total_phases: 19
   completed_phases: 6
-  total_plans: 17
-  completed_plans: 17
+  total_plans: 23
+  completed_plans: 18
   percent: 32
 ---
 
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-10)
 
 **Core value:** One color-coded family calendar (shared + personal) and shared lists from a single low-friction PWA — cross-ecosystem, no app store
-**Current focus:** Phase 09 — faster-write-back
+**Current focus:** Phase 16 — ci-dependency-audit-and-security-checks
 
 ## Current Position
 
-Phase: 13
-Plan: Not started
+Phase: 16 (ci-dependency-audit-and-security-checks) — EXECUTING
+Plan: 2 of 6
 Status: Ready to execute
-Last activity: 2026-06-13 -- Phase 16 planning complete
+Last activity: 2026-06-13 -- Phase 16 execution started
 
 ### Deferred Checkpoint — Phase 15 Plan 15-03 Task 2 (human-action)
 
@@ -103,6 +103,7 @@ _Updated after each plan completion_
 | Phase 13-real-lint-gate-eslint P02 | 90 | 2 tasks | 31 files |
 | Phase 13-real-lint-gate-eslint P03 | 10 | 3 tasks | 399 files |
 | Phase 09-faster-write-back P01 | 341 | 3 tasks | 3 files |
+| Phase 16 P01 | 188 | 3 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -164,6 +165,8 @@ Recent decisions affecting current work:
 - [Phase ?]: D-04-SCHEDULE-X-LOCATOR: Used .sx-react-calendar-wrapper CSS class to assert Schedule-X grid — no semantic role on outer wrapper div
 - [Phase ?]: D-04-EMPTY-NETWORK-SIM: Lists empty state simulated via page.route to 200 empty array — preserves seeded DB for parallel workers (D-06 / T-07-11)
 - [Phase ?]: D-13-08: Prettier reformat committed as isolated mechanical diff; CI Format check step added to fast-checks job
+- [Phase ?]: D-07 (16-01): ENV NODE_ENV=production baked into production Dockerfile stage — engages devBypass.ts hard guard so DEV_AUTH_BYPASS never injects in production
+- [Phase ?]: D-08 (16-01): assertNotDevBypassInProduction() boot guard — first statement in isMainModule(), exits non-zero when NODE_ENV=production AND DEV_AUTH_BYPASS=true; unit-tested
 
 ### Roadmap Evolution
 
@@ -228,9 +231,9 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-13T02:50:57.477Z
-Stopped at: Phase 16 context gathered
-Resume file: .planning/phases/16-ci-dependency-audit-and-security-checks/16-CONTEXT.md
+Last session: 2026-06-13T09:15:26.245Z
+Stopped at: Completed 16-01-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
