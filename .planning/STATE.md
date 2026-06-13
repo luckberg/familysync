@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-10)
 
 **Core value:** One color-coded family calendar (shared + personal) and shared lists from a single low-friction PWA — cross-ecosystem, no app store
-**Current focus:** Phase 16 — ci-dependency-audit-and-security-checks
+**Current focus:** Phase 10 — admin-role-settings
 
 ## Current Position
 
-Phase: 999.1
-Plan: Not started
+Phase: 10 — admin-role-settings
+Plan: Not started (4 plans, 4 waves planned)
 Status: Ready to execute
-Last activity: 2026-06-13 - Completed quick task 260613-fp9: .gitea/.planning-only pushes skip the Docker publish
+Last activity: 2026-06-13 - Planned Phase 10 (4 plans, 4 waves); plans verified, research + validation + patterns committed
 
 ### ✅ Resolved Checkpoint — Phase 15 Plan 15-03 Task 2 (human-action)
 
