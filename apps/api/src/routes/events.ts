@@ -34,6 +34,7 @@ import { expandOccurrences } from '../broker/expand.js';
 import { extractRruleString } from '../broker/vevent.js';
 import { getAuth } from '../auth/middleware.js';
 import { upsertUser, deriveDisplayName } from '../auth/user.js';
+import { signalOutboxDrain } from '../lib/outboxTrigger.js';
 // Side-effect import: brings in the ContextVariableMap augmentation for c.get('user')
 import '../auth/devBypass.js';
 
@@ -306,6 +307,8 @@ eventsRouter.post('/create', zValidator('json', eventFieldsSchema), async (c) =>
       payload: JSON.stringify(payload),
     });
 
+    // must stay AFTER the enqueue commit — worker selects committed pending rows only
+    signalOutboxDrain();
     return c.json({ uid }, 202);
   } catch (err) {
     console.error('[events/create] DB operation failed:', err);
@@ -429,6 +432,8 @@ eventsRouter.patch('/:uid/edit', zValidator('json', eventFieldsSchema), async (c
         });
       });
 
+      // must stay AFTER the enqueue commit — worker selects committed pending rows only
+      signalOutboxDrain();
       return c.json({ uid: newUid }, 202);
     }
 
@@ -444,6 +449,8 @@ eventsRouter.patch('/:uid/edit', zValidator('json', eventFieldsSchema), async (c
       payload: JSON.stringify(payload),
     });
 
+    // must stay AFTER the enqueue commit — worker selects committed pending rows only
+    signalOutboxDrain();
     return c.json({ uid }, 202);
   } catch (err) {
     console.error('[events/edit] DB operation failed:', err);
@@ -518,6 +525,8 @@ eventsRouter.delete('/:uid', async (c) => {
       etag: eventRow.etag ?? undefined,
     });
 
+    // must stay AFTER the enqueue commit — worker selects committed pending rows only
+    signalOutboxDrain();
     return c.json({ uid }, 202);
   } catch (err) {
     console.error('[events/delete] DB operation failed:', err);

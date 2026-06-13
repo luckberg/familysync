@@ -17,7 +17,9 @@
  * T-03-14: create-before-delete ordering; create-fail aborts delete.
  *
  * runOutboxDrain is exported for unit testing.
- * startOutboxWorker wraps it in a 15-second setInterval.
+ * scheduleOutboxDrain is exported for unit testing; it wraps runOutboxDrain with the isDraining
+ * guard + drainRequested trailing-re-drain loop (D-05).
+ * startOutboxWorker wraps scheduleOutboxDrain in a 15-second setInterval.
  * (node-cron 4.2.1 silently skipped scheduled executions in the long-running server process;
  * setInterval fires reliably in the same process — replaced to fix the silent skip.)
  *
@@ -34,6 +36,7 @@ import { createCalendarEvent, updateCalendarEvent, deleteCalendarEvent } from '.
 import { buildVeventString, extractRruleString, RRULE_PRESETS } from './vevent.js';
 import type { FastmailClient } from './client.js';
 import { dispatchEventChange } from '../lib/eventChangeDispatcher.js';
+import { onOutboxDrain } from '../lib/outboxTrigger.js';
 
 // ── Constants (D-07) ────────────────────────────────────────────────────────
 
@@ -140,6 +143,56 @@ export function assembleRruleString(
   return s;
 }
 
+/**
+ * IN-02: shared RRULE-resolution decision tree for the update and create branches.
+ *
+ * The two branches differ only in the SOURCE of `preservedRrule` (the update branch
+ * re-reads it from calendarEvents.rawVevent; the create branch reads the
+ * `_preservedRrule` payload field threaded by the edit-as-move route). The precedence
+ * logic is identical and was previously copy-pasted, risking drift between the two
+ * copies of the RFC-5545 bound-strip (`;(UNTIL|COUNT)=` removal) — see Pitfall 3.
+ *
+ * Precedence:
+ *   1. Explicit recurrence on the payload wins (recurrence:'none' clears the RRULE).
+ *   2. Else, if a preserved RRULE exists and the payload changes only the bound
+ *      (UNTIL/COUNT), strip the preserved RRULE's existing bound and re-apply the new
+ *      one — never naive-concatenate (would produce a double-UNTIL/COUNT).
+ *   3. Else fall back to the payload's preset (rruleFromPayload), or the preserved
+ *      RRULE unchanged when no bound change was requested.
+ */
+function resolveFinalRrule(
+  fields: OutboxPayloadFields,
+  hasExplicitRecurrence: boolean,
+  rruleFromPayload: string | undefined,
+  preservedRrule: string | undefined,
+): string | undefined {
+  if (hasExplicitRecurrence) {
+    // Explicit recurrence wins — recurrence:'none' yields undefined (no RRULE emitted)
+    return rruleFromPayload
+      ? assembleRruleString(
+          rruleFromPayload,
+          fields.recurrenceUntil,
+          fields.recurrenceCount,
+          fields.allDay,
+        )
+      : undefined;
+  }
+  if (preservedRrule) {
+    if (fields.recurrenceUntil || fields.recurrenceCount !== undefined) {
+      // Bound change only: strip existing UNTIL/COUNT, then re-apply the new bound (Pitfall 3)
+      const strippedPreset = preservedRrule.replace(/;(UNTIL|COUNT)=[^;]*/g, '');
+      return assembleRruleString(
+        strippedPreset,
+        fields.recurrenceUntil,
+        fields.recurrenceCount,
+        fields.allDay,
+      );
+    }
+    return preservedRrule;
+  }
+  return rruleFromPayload;
+}
+
 // ── Drain concurrency guard (CR-05) ──────────────────────────────────────────
 
 /**
@@ -157,6 +210,47 @@ export function assembleRruleString(
  * Do not remove this comment if deploying to multi-process infrastructure.
  */
 let isDraining = false;
+
+/**
+ * D-05 / D-06: trailing-re-drain flag.
+ * Set to true when signalOutboxDrain() fires while a drain is already in flight.
+ * Collapses any number of mid-drain signals into exactly one trailing drain — never
+ * rate-limited, never dropped, never more than one extra pass (D-06).
+ * Reset to false BEFORE the recursive scheduleOutboxDrain() call (Pitfall 3 — resetting
+ * after would allow an unbounded re-drain chain against Fastmail rate limits / T-09-01).
+ */
+let drainRequested = false;
+
+/**
+ * Schedule an outbox drain pass.
+ *
+ * If no drain is currently running, kicks off runOutboxDrain() immediately.
+ * If a drain IS running (isDraining=true), records drainRequested=true so the
+ * currently-running drain triggers exactly one trailing re-drain on completion (D-05).
+ *
+ * Errors from runOutboxDrain are caught and logged (D-02 / T-09-03).
+ *
+ * Called by:
+ *   - initOutboxTrigger's onOutboxDrain listener (event-driven path, CAL-15)
+ *   - startOutboxWorker's 15-second setInterval (polling fallback, D-08)
+ */
+export function scheduleOutboxDrain(): void {
+  if (isDraining) {
+    drainRequested = true;
+    return;
+  }
+  runOutboxDrain()
+    .catch((err: unknown) => {
+      console.error('[outboxWorker] Unhandled runOutboxDrain error:', err);
+    })
+    .finally(() => {
+      if (drainRequested) {
+        // Reset BEFORE recursive call (Pitfall 3) — prevents unbounded re-drain chain
+        drainRequested = false;
+        scheduleOutboxDrain();
+      }
+    });
+}
 
 /**
  * WR-06: max time to wait on the post-write targeted re-sync before marking the
@@ -378,33 +472,13 @@ async function dispatchRow(row: OutboxRow): Promise<DispatchResult> {
     // concatenate onto `FREQ=WEEKLY;BYDAY=...` which would produce double-UNTIL.
     // WR-01 note: preservedRrule is only set when !hasExplicitRecurrence (see above),
     // so the hasExplicitRecurrence branch always takes precedence over preserved RRULE.
-    let finalRruleString: string | undefined;
-    if (hasExplicitRecurrence) {
-      // Explicit recurrence wins — recurrence:'none' yields undefined (no RRULE emitted)
-      finalRruleString = rruleFromPayload
-        ? assembleRruleString(
-            rruleFromPayload,
-            fields.recurrenceUntil,
-            fields.recurrenceCount,
-            fields.allDay,
-          )
-        : undefined;
-    } else if (preservedRrule) {
-      if (fields.recurrenceUntil || fields.recurrenceCount !== undefined) {
-        // Series edit with bound change only: strip existing UNTIL/COUNT, then re-apply
-        const strippedPreset = preservedRrule.replace(/;(UNTIL|COUNT)=[^;]*/g, '');
-        finalRruleString = assembleRruleString(
-          strippedPreset,
-          fields.recurrenceUntil,
-          fields.recurrenceCount,
-          fields.allDay,
-        );
-      } else {
-        finalRruleString = preservedRrule;
-      }
-    } else {
-      finalRruleString = rruleFromPayload;
-    }
+    // IN-02: shared decision tree extracted to resolveFinalRrule (mirrored in create branch).
+    const finalRruleString = resolveFinalRrule(
+      fields,
+      hasExplicitRecurrence,
+      rruleFromPayload,
+      preservedRrule,
+    );
 
     const { icsString } = buildVeventString({
       uid: row.uid,
@@ -476,33 +550,13 @@ async function dispatchRow(row: OutboxRow): Promise<DispatchResult> {
     // CR-01: an explicit recurrence preset wins over _preservedRrule (deliberate user choice).
     // recurrence:'none' explicitly clears any RRULE — including when _preservedRrule is present.
     // If no explicit recurrence, fall back to _preservedRrule (edit-as-move RRULE carry-through).
-    let finalRruleString: string | undefined;
-    if (hasExplicitRecurrence) {
-      // Explicit recurrence wins — recurrence:'none' yields undefined (no RRULE emitted)
-      finalRruleString = rruleFromPayload
-        ? assembleRruleString(
-            rruleFromPayload,
-            fields.recurrenceUntil,
-            fields.recurrenceCount,
-            fields.allDay,
-          )
-        : undefined;
-    } else if (preservedRrule) {
-      if (fields.recurrenceUntil || fields.recurrenceCount !== undefined) {
-        // Bound change on preserved RRULE: strip existing UNTIL/COUNT first (Pitfall 3)
-        const strippedPreset = preservedRrule.replace(/;(UNTIL|COUNT)=[^;]*/g, '');
-        finalRruleString = assembleRruleString(
-          strippedPreset,
-          fields.recurrenceUntil,
-          fields.recurrenceCount,
-          fields.allDay,
-        );
-      } else {
-        finalRruleString = preservedRrule;
-      }
-    } else {
-      finalRruleString = rruleFromPayload;
-    }
+    // IN-02: shared decision tree extracted to resolveFinalRrule (mirrored in update branch).
+    const finalRruleString = resolveFinalRrule(
+      fields,
+      hasExplicitRecurrence,
+      rruleFromPayload,
+      preservedRrule,
+    );
 
     const { icsString } = buildVeventString({
       uid: row.uid,
@@ -788,15 +842,60 @@ export async function runOutboxDrain(): Promise<void> {
 // ── Scheduler ────────────────────────────────────────────────────────────────
 
 /**
- * Starts the 15-second background outbox drain schedule.
+ * Register the in-process EventEmitter drain signal listener (CAL-15 / D-01).
+ * Call once at API startup (in index.ts, after startOutboxWorker).
+ * After registration, any signalOutboxDrain() call (fired post-enqueue) immediately
+ * routes through scheduleOutboxDrain — eliminating the up-to-15s polling delay.
+ *
+ * T-09-02: initOutboxTrigger is called only under isMainModule() in index.ts;
+ * tests import runOutboxDrain/scheduleOutboxDrain directly and never register
+ * a listener — no open-handle leak preventing process exit.
+ *
+ * WR-02: idempotent. The unsubscribe handle is retained so a duplicate call is a
+ * no-op (never double-registers the 'drain' listener) and stopOutboxTrigger() can
+ * remove it for a clean teardown (tests, graceful shutdown).
+ */
+let unsubscribeDrain: (() => void) | null = null;
+
+export function initOutboxTrigger(): void {
+  if (unsubscribeDrain) return; // idempotent — never double-register
+  unsubscribeDrain = onOutboxDrain(() => scheduleOutboxDrain());
+}
+
+/**
+ * Remove the 'drain' listener registered by initOutboxTrigger() and reset the
+ * idempotency guard so a later initOutboxTrigger() can re-register cleanly.
+ * Used by the test suite's afterAll teardown (WR-03) and available for graceful
+ * shutdown.
+ */
+export function stopOutboxTrigger(): void {
+  unsubscribeDrain?.();
+  unsubscribeDrain = null;
+}
+
+/**
+ * IN-03: test-only reset for the module-level concurrency flags.
+ * isDraining/drainRequested are the entire concurrency contract for the
+ * single-process deployment and are NOT touched by vi.resetAllMocks(). Tests call
+ * this in beforeEach so each test starts from a known-quiescent state instead of
+ * relying on the previous test having drained cleanly. Not for production use.
+ */
+export function __resetDrainState(): void {
+  if (process.env.NODE_ENV === 'production') return; // test-only; never clear the guard in prod
+  isDraining = false;
+  drainRequested = false;
+}
+
+/**
+ * Starts the 15-second background outbox drain schedule (polling fallback, D-08).
  * Call once at API startup (wired in index.ts beside startBrokerPoller).
  * Uses setInterval instead of node-cron: node-cron 4.2.1 silently skipped executions
  * in the long-running server process; setInterval fires reliably.
+ * The interval body calls scheduleOutboxDrain() so errors are absorbed by its .catch
+ * and mid-drain signals collapse correctly via drainRequested (D-05).
  */
 export function startOutboxWorker(): void {
   setInterval(() => {
-    runOutboxDrain().catch((err: unknown) => {
-      console.error('[outboxWorker] Unhandled runOutboxDrain error:', err);
-    });
+    scheduleOutboxDrain();
   }, 15 * 1000);
 }
