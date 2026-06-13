@@ -101,6 +101,7 @@ app.get('*', serveStatic({ path: './public/index.html' }));
 function isMainModule(): boolean {
   if (!process.argv[1]) return false;
   try {
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- process.argv[1] is the Node runtime entry path, not user input
     return fileURLToPath(import.meta.url) === realpathSync(process.argv[1]);
   } catch {
     return false;

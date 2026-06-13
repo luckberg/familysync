@@ -25,6 +25,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const FIXTURES = join(__dirname, '../fixtures');
 
 function loadFixture(name: string): string {
+  // eslint-disable-next-line security/detect-non-literal-fs-filename -- name is a test-controlled fixture filename, not user input
   return readFileSync(join(FIXTURES, name), 'utf8');
 }
 

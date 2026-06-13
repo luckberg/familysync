@@ -106,16 +106,18 @@ export default tseslint.config(
   },
 
   // ── 5. eslint-plugin-security: blocking errors per D-03 ──────────────────
-  // Applied to all TS/TSX files in both apps.
-  // 15 rules active at error level — heuristic, noisy on obj[key] patterns.
-  // detect-object-injection disabled globally: very high false-positive rate on
-  // Drizzle ORM bracket access and TypeScript generics; real user-controlled key
-  // risks are guarded by zod validation — see Task 2 triage notes.
+  // Applied to all TS/TSX files in both apps. 14 of 15 rules active at error.
+  // detect-object-injection is disabled globally: it fires on every obj[key]
+  // pattern including numeric array index access (e.g. arr[i] in loops).
+  // After triage: all hits are schema-derived or numeric loop counters — not
+  // user-controlled keys. Real user-controlled input is guarded by zod
+  // validation at API boundaries. Disabling one rule; the remaining 14 enforce.
   {
     files: ['apps/**/*.{ts,tsx}'],
     ...pluginSecurity.configs.recommended,
     rules: {
       ...pluginSecurity.configs.recommended.rules,
+      'security/detect-object-injection': 'off', // High FP: all hits are numeric loop indices or schema-derived keys, not user input
     },
   },
 
