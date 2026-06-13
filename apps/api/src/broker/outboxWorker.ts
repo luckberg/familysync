@@ -874,6 +874,18 @@ export function stopOutboxTrigger(): void {
 }
 
 /**
+ * IN-03: test-only reset for the module-level concurrency flags.
+ * isDraining/drainRequested are the entire concurrency contract for the
+ * single-process deployment and are NOT touched by vi.resetAllMocks(). Tests call
+ * this in beforeEach so each test starts from a known-quiescent state instead of
+ * relying on the previous test having drained cleanly. Not for production use.
+ */
+export function __resetDrainState(): void {
+  isDraining = false;
+  drainRequested = false;
+}
+
+/**
  * Starts the 15-second background outbox drain schedule (polling fallback, D-08).
  * Call once at API startup (wired in index.ts beside startBrokerPoller).
  * Uses setInterval instead of node-cron: node-cron 4.2.1 silently skipped executions
