@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Operability & Polish
 status: executing
-stopped_at: Completed 16-01-PLAN.md
-last_updated: "2026-06-13T09:20:23.640Z"
+stopped_at: Completed 16-03-PLAN.md
+last_updated: "2026-06-13T09:26:02.327Z"
 last_activity: 2026-06-13 -- Phase 16 execution started
 progress:
   total_phases: 19
   completed_phases: 6
   total_plans: 23
-  completed_plans: 19
+  completed_plans: 20
   percent: 32
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-06-10)
 ## Current Position
 
 Phase: 16 (ci-dependency-audit-and-security-checks) — EXECUTING
-Plan: 3 of 6
+Plan: 4 of 6
 Status: Ready to execute
 Last activity: 2026-06-13 -- Phase 16 execution started
 
@@ -105,6 +105,7 @@ _Updated after each plan completion_
 | Phase 09-faster-write-back P01 | 341 | 3 tasks | 3 files |
 | Phase 16 P01 | 188 | 3 tasks | 4 files |
 | Phase 16-ci-dependency-audit-and-security-checks P02 | 25 | 3 tasks | 5 files |
+| Phase 16-ci-dependency-audit-and-security-checks P03 | 2 | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -168,6 +169,8 @@ Recent decisions affecting current work:
 - [Phase ?]: D-13-08: Prettier reformat committed as isolated mechanical diff; CI Format check step added to fast-checks job
 - [Phase ?]: D-07 (16-01): ENV NODE_ENV=production baked into production Dockerfile stage — engages devBypass.ts hard guard so DEV_AUTH_BYPASS never injects in production
 - [Phase ?]: D-08 (16-01): assertNotDevBypassInProduction() boot guard — first statement in isMainModule(), exits non-zero when NODE_ENV=production AND DEV_AUTH_BYPASS=true; unit-tested
+- [Phase ?]: D-03-SEC-VERSION: Pinned eslint-plugin-security@3.0.1 over 4.0.1 — stable, flat-config compatible with ESLint 9.39.4, more bake time
+- [Phase ?]: D-03-OBJ-INJECT: detect-object-injection disabled globally in eslint-plugin-security block — all hits were numeric loop indices / schema-derived keys; zod guards real API input; 14 of 15 rules remain at error
 
 ### Roadmap Evolution
 
@@ -232,8 +235,8 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-13T09:20:23.627Z
-Stopped at: Completed 16-01-PLAN.md
+Last session: 2026-06-13T09:26:02.314Z
+Stopped at: Completed 16-03-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
