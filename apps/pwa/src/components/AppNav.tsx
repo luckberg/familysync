@@ -12,7 +12,7 @@
  */
 
 import { NavLink } from 'react-router';
-import { CalendarDays, List } from 'lucide-react';
+import { CalendarDays, List, ShieldCheck } from 'lucide-react';
 import { ColorLegend, type LegendMember } from './ColorLegend.js';
 
 interface AppNavProps {
@@ -21,6 +21,8 @@ interface AppNavProps {
   currentUserName?: string;
   /** Called when the user avatar is tapped — opens the Settings sheet. */
   onOpenSettings?: () => void;
+  /** When true, renders the Admin nav entry (ShieldCheck). UX gating only (D-03). */
+  isAdmin?: boolean;
 }
 
 export function AppNav({
@@ -28,6 +30,7 @@ export function AppNav({
   currentUserColor,
   currentUserName,
   onOpenSettings,
+  isAdmin = false,
 }: AppNavProps) {
   const isMobile = typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
 
@@ -47,6 +50,7 @@ export function AppNav({
       currentUserColor={currentUserColor}
       currentUserName={currentUserName}
       onOpenSettings={onOpenSettings}
+      isAdmin={isAdmin}
     />
   );
 }
@@ -129,11 +133,13 @@ function DesktopNav({
   currentUserColor,
   currentUserName,
   onOpenSettings,
+  isAdmin = false,
 }: {
   members: LegendMember[];
   currentUserColor?: string;
   currentUserName?: string;
   onOpenSettings?: () => void;
+  isAdmin?: boolean;
 }) {
   const navLinkStyle = ({ isActive }: { isActive: boolean }): React.CSSProperties => ({
     display: 'flex',
@@ -198,6 +204,13 @@ function DesktopNav({
           <List size={18} aria-hidden="true" />
           Lists
         </NavLink>
+        {/* Admin entry — only when isAdmin=true (UX gating, D-03) */}
+        {isAdmin && (
+          <NavLink to="/admin" style={navLinkStyle} aria-label="Admin settings">
+            <ShieldCheck size={18} aria-hidden="true" />
+            Admin
+          </NavLink>
+        )}
       </div>
 
       {/* Color legend */}
