@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Operability & Polish
 status: executing
-stopped_at: Completed 16-03-PLAN.md
-last_updated: "2026-06-13T12:16:33.687Z"
+stopped_at: Completed 16-05-PLAN.md
+last_updated: "2026-06-13T12:24:49.646Z"
 last_activity: 2026-06-13 -- Phase 16 execution started
 progress:
   total_phases: 19
   completed_phases: 6
   total_plans: 23
-  completed_plans: 21
+  completed_plans: 22
   percent: 32
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-06-10)
 ## Current Position
 
 Phase: 16 (ci-dependency-audit-and-security-checks) — EXECUTING
-Plan: 5 of 6
+Plan: 6 of 6
 Status: Ready to execute
 Last activity: 2026-06-13 -- Phase 16 execution started
 
@@ -107,6 +107,7 @@ _Updated after each plan completion_
 | Phase 16-ci-dependency-audit-and-security-checks P02 | 25 | 3 tasks | 5 files |
 | Phase 16-ci-dependency-audit-and-security-checks P03 | 2 | 2 tasks | 5 files |
 | Phase 16 P04 | 45 | 4 tasks | 3 files |
+| Phase 16 P05 | 7 | 2 tasks | 1 files |
 
 ## Accumulated Context
 
@@ -174,6 +175,8 @@ Recent decisions affecting current work:
 - [Phase ?]: D-03-OBJ-INJECT: detect-object-injection disabled globally in eslint-plugin-security block — all hits were numeric loop indices / schema-derived keys; zod guards real API input; 14 of 15 rules remain at error
 - [Phase ?]: D-04-ALLOWLIST: crypto.test.ts TEST_KEY allowlisted by path — human-verified Vitest beforeAll synthetic AES-256-GCM fixture; 4th [[allowlists]] block in .gitleaks.toml
 - [Phase ?]: D-04-BASELINE: gitleaks full-history baseline is empty [] after allowlisting — 613 commits / 23 MB scanned clean; PR-diff scans in 16-05 start from provably clean state
+- [Phase ?]: D-12-security-job: gitleaks runs unconditionally, pnpm audit/outdated code-gated at step level
+- [Phase ?]: D-14-gate-security: security wired into gate with individual needs.security.result==success check (not success-or-skipped, Gitea #31007)
 
 ### Roadmap Evolution
 
@@ -238,8 +241,8 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-13T12:16:33.678Z
-Stopped at: Completed 16-03-PLAN.md
+Last session: 2026-06-13T12:24:49.635Z
+Stopped at: Completed 16-05-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
