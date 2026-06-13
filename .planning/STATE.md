@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Operability & Polish
-status: executing
-stopped_at: "Completed Phase 10 Plan 03 (admin API surface: requireAdmin-gated adminRouter, shared validateEncryptAndStoreCredential, self-service /api/me/credential)"
-last_updated: "2026-06-13T18:57:06.660Z"
+status: verifying
+stopped_at: "Completed Phase 10 Plan 02 (admin role primitives: requireAdmin, upsertUser is_admin, /api/me isAdmin+needsProviderSetup)"
+last_updated: "2026-06-13T19:27:40.449Z"
 last_activity: 2026-06-13
 progress:
   total_phases: 20
-  completed_phases: 7
+  completed_phases: 8
   total_plans: 27
-  completed_plans: 26
-  percent: 35
+  completed_plans: 27
+  percent: 40
 ---
 
 # Project State
@@ -27,7 +27,7 @@ See: .planning/PROJECT.md (updated 2026-06-10)
 
 Phase: 10 (admin-role-settings) — EXECUTING
 Plan: 4 of 4
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-06-13
 
 ### ✅ Resolved Checkpoint — Phase 15 Plan 15-03 Task 2 (human-action)
@@ -103,6 +103,7 @@ _Updated after each plan completion_
 | Phase 10-admin-role-settings P01 | 265 | - tasks | - files |
 | Phase 10-admin-role-settings P02 | 700 | 3 tasks | 6 files |
 | Phase 10-admin-role-settings P03 | 720 | 3 tasks | 6 files |
+| Phase 10-admin-role-settings P04 | 1315 | 3 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -174,6 +175,9 @@ Recent decisions affecting current work:
 - [Phase ?]: D-14-gate-security: security wired into gate with individual needs.security.result==success check (not success-or-skipped, Gitea #31007)
 - [Phase ?]: D-MIGRATION-10-01: v1.1 DB migration applied via direct mysql2 DDL (drizzle-kit migrate silently failed due to journal hash mismatch with legacy tracking; hash recorded in __drizzle_migrations for forward compatibility)
 - [Phase ?]: D-10-02-aggregate-limit1: Drizzle COUNT aggregate uses .limit(1) for mock-chain compatibility
+- [Phase ?]: isAdmin drives nav visibility; real boundary is server-side
+- [Phase ?]: Single bottom sheet component handles all credential entry flows
+- [Phase ?]: No X button on SetupBanner; cleared by needsProviderSetup=false from /api/me refetch
 
 ### Roadmap Evolution
 
@@ -240,7 +244,7 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-13T18:57:06.634Z
+Last session: 2026-06-13T19:27:40.437Z
 Stopped at: Completed Phase 10 Plan 02 (admin role primitives: requireAdmin, upsertUser is_admin, /api/me isAdmin+needsProviderSetup)
 Resume file: None
 
