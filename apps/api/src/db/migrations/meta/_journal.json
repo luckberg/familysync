@@ -8,6 +8,13 @@
       "when": 1781202409890,
       "tag": "0000_baseline",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1781374816375,
+      "tag": "0001_famous_mad_thinker",
+      "breakpoints": true
     }
   ]
 }
