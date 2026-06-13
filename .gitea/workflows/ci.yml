@@ -29,6 +29,7 @@ jobs:
               - 'pnpm-lock.yaml'
               - 'Dockerfile'
               - 'docker-compose*.yml'
+              - '!.gitea/**'
 
   fast-checks:
     runs-on: ubuntu-latest
