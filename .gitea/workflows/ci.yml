@@ -352,7 +352,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0  # Required: base.sha must be locally available for git log range (Pitfall 3)
+          fetch-depth: 0 # Required: base.sha must be locally available for git log range (Pitfall 3)
 
       # ── Probe PR base/head SHA with merge-base fallback (A2 / OQ-1) ──────────
       # github.event.pull_request.base.sha may be empty on some Gitea versions.
