@@ -420,7 +420,7 @@ jobs:
 
   gate:
     runs-on: ubuntu-latest
-    needs: [fast-checks, changes, api, harness]
+    needs: [fast-checks, changes, api, harness, security]
     if: always()
     steps:
       - name: Check all required jobs passed or were skipped
@@ -428,6 +428,13 @@ jobs:
           # fast-checks always runs — must be success
           if [ "${{ needs.fast-checks.result }}" != "success" ]; then
             echo "fast-checks: ${{ needs.fast-checks.result }}"
+            exit 1
+          fi
+          # security always runs (gitleaks fires on every PR, D-12) — must be success.
+          # NOT folded into the success-or-skipped loop below — security can never be skipped.
+          # NOTE: individual needs.X.result check (not wildcard) due to Gitea #31007.
+          if [ "${{ needs.security.result }}" != "success" ]; then
+            echo "security: ${{ needs.security.result }}"
             exit 1
           fi
           # api and harness are conditionally skipped — success OR skipped are both acceptable
