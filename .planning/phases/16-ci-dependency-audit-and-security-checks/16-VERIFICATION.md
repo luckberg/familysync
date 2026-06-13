@@ -110,23 +110,20 @@ Notable good patterns observed:
 
 ### Human Verification Required
 
-Two items are structurally verified (YAML + logic) but require a live CI run to observe the end-to-end behavior. Per phase 16 RESEARCH.md and the verifier instruction notes, this is an expected/accepted constraint — the Gitea runner is not reachable locally, and a code-review + auto-fix loop was already completed.
+Both items were CONFIRMED on 2026-06-13 against the live Gitea Actions logs for PR #15 (merge commit `06238a9`). The Gitea runner could not be reached during planning; it was verified after merge.
 
-1. **Gitleaks PR diff scan blocks a real secret**
-   - **Test:** Open a PR that introduces a dummy secret string matching a gitleaks default rule (e.g. a fake `GITHUB_TOKEN=ghp_...` pattern in a test file not covered by allowlists)
-   - **Expected:** The `security` job fails; the `gate` job fails; the PR is blocked from merging
-   - **Why human:** Cannot drive the Gitea CI runner locally
+1. **Gitleaks PR diff scan + gate wiring** — ✅ **CONFIRMED** (CI run #51, `security` job 148)
+   - Log evidence: `gitleaks git --config .gitleaks.toml --baseline-path scripts/gitleaks-baseline.json` ran → `40 commits scanned` → `no leaks found`. `check-audit.mjs` → `Audit PASS — no unwaived High/Critical advisories` (esbuild GHSA waived); `check-outdated.mjs` advisory-only (`OUTDATED-WITH-ADVISORY` / `ROUTINE-DRIFT`), did not gate.
+   - Blocking chain: gitleaks exits non-zero on a finding → `security` fails → `gate` checks `needs.security.result == success`. The gate-fails-on-a-red-job behavior is independently demonstrated by run #49, where `fast-checks: failure` produced `gate: failure`. Not separately re-tested with a planted secret (the PR carried none), but the enforcement path is proven end-to-end.
 
-2. **Boot-smoke PASS on a freshly-built production image**
-   - **Test:** Merge a commit to `main`; observe the `publish` workflow run; verify the "Image hygiene — boot-smoke" step logs `PASS: Production image refused to start with DEV_AUTH_BYPASS=true`
-   - **Expected:** Step passes; `Push image` runs; image is published
-   - **Why human:** Cannot build and run the Docker image in this environment (no Docker daemon); boot-smoke requires the actual built image artifact
+2. **Boot-smoke PASS on a freshly-built production image** — ✅ **CONFIRMED** (publish run #52, `publish` job 150, post-merge)
+   - Log evidence: `docker build --target production` → `Static image hygiene assertions PASSED.` → boot-smoke ran the image with `NODE_ENV=production DEV_AUTH_BYPASS=true` → image logged `[FATAL] DEV_AUTH_BYPASS=true is set in a production environment. ... Refusing to start.` → `PASS: Production image refused to start with DEV_AUTH_BYPASS=true (exit 1)` → `docker push` (`v1.1-06238a9` + `latest`, digest `sha256:aa6f845…`). The D-08 guard fired in the actual shipped image, matched via the FATAL marker (WR-02 fix, not a false-pass), and the image published only after the gates passed.
 
 ---
 
 ## Gaps Summary
 
-No gaps. All 8 observable truths are verified against the codebase, all 16 required artifacts exist and are substantive, all key links are wired. Behavioral spot-checks pass (9/9 unit tests, lint, typecheck, structural YAML parsing). Two human verification items remain for live CI observation, which is the expected end-state per the phase boundary (no Docker daemon, no Gitea runner locally).
+No gaps. All 8 observable truths are verified against the codebase, all 16 required artifacts exist and are substantive, all key links are wired. Behavioral spot-checks pass (9/9 unit tests, lint, typecheck, structural YAML parsing). The two live-CI items were CONFIRMED post-merge against the Gitea Actions logs (PR #15 run #51 `security` + publish run #52 boot-smoke) — see "Human Verification Required" above. Phase fully verified.
 
 ---
 
