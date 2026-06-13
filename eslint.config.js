@@ -8,6 +8,7 @@ import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import reactPlugin from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
+import pluginSecurity from 'eslint-plugin-security';
 import prettierConfig from 'eslint-config-prettier/flat';
 
 export default tseslint.config(
@@ -104,7 +105,23 @@ export default tseslint.config(
     extends: [tseslint.configs.disableTypeChecked],
   },
 
-  // ── 5. eslint-config-prettier: MUST BE LAST ──────────────────────────────
+  // ── 5. eslint-plugin-security: blocking errors per D-03 ──────────────────
+  // Applied to all TS/TSX files in both apps. 14 of 15 rules active at error.
+  // detect-object-injection is disabled globally: it fires on every obj[key]
+  // pattern including numeric array index access (e.g. arr[i] in loops).
+  // After triage: all hits are schema-derived or numeric loop counters — not
+  // user-controlled keys. Real user-controlled input is guarded by zod
+  // validation at API boundaries. Disabling one rule; the remaining 14 enforce.
+  {
+    files: ['apps/**/*.{ts,tsx}'],
+    ...pluginSecurity.configs.recommended,
+    rules: {
+      ...pluginSecurity.configs.recommended.rules,
+      'security/detect-object-injection': 'off', // High FP: all hits are numeric loop indices or schema-derived keys, not user input
+    },
+  },
+
+  // ── 6. eslint-config-prettier: MUST BE LAST ──────────────────────────────
   // Disables all ESLint formatting rules that conflict with Prettier (D-13-07).
   // Use the /flat import path for ESM flat config (Pitfall 7).
   // Source: github.com/prettier/eslint-config-prettier

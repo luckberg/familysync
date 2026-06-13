@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Operability & Polish
-status: executing
-stopped_at: Phase 10 context gathered
-last_updated: "2026-06-13T01:37:32.641Z"
-last_activity: 2026-06-12
+status: verifying
+stopped_at: Completed 16-05-PLAN.md
+last_updated: "2026-06-13T12:59:54.942Z"
+last_activity: 2026-06-13
 progress:
-  total_phases: 18
-  completed_phases: 6
-  total_plans: 17
-  completed_plans: 17
-  percent: 33
+  total_phases: 19
+  completed_phases: 7
+  total_plans: 23
+  completed_plans: 23
+  percent: 37
 ---
 
 # Project State
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-10)
 
 **Core value:** One color-coded family calendar (shared + personal) and shared lists from a single low-friction PWA — cross-ecosystem, no app store
-**Current focus:** Phase 09 — faster-write-back
+**Current focus:** Phase 16 — ci-dependency-audit-and-security-checks
 
 ## Current Position
 
-Phase: 13
+Phase: 999.1
 Plan: Not started
-Status: Ready to execute
-Last activity: 2026-06-12
+Status: Phase complete — ready for verification
+Last activity: 2026-06-13 - Completed quick task 260613-dmw: exclude .gitea/** from CI heavy-job paths-filter
 
 ### Deferred Checkpoint — Phase 15 Plan 15-03 Task 2 (human-action)
 
@@ -47,7 +47,7 @@ Resume: after the operator completes the change, re-run `/gsd-execute-phase 15` 
 
 **Velocity:**
 
-- Total plans completed: 33
+- Total plans completed: 39
 - Average duration: -
 - Total execution time: 0 hours
 
@@ -62,6 +62,7 @@ Resume: after the operator completes the change, re-run `/gsd-execute-phase 15` 
 | 14 | 1 | - | - |
 | 15 | 3 | - | - |
 | 09 | 2 | - | - |
+| 16 | 6 | - | - |
 
 **Recent Trend:**
 
@@ -103,6 +104,11 @@ _Updated after each plan completion_
 | Phase 13-real-lint-gate-eslint P02 | 90 | 2 tasks | 31 files |
 | Phase 13-real-lint-gate-eslint P03 | 10 | 3 tasks | 399 files |
 | Phase 09-faster-write-back P01 | 341 | 3 tasks | 3 files |
+| Phase 16 P01 | 188 | 3 tasks | 4 files |
+| Phase 16-ci-dependency-audit-and-security-checks P02 | 25 | 3 tasks | 5 files |
+| Phase 16-ci-dependency-audit-and-security-checks P03 | 2 | 2 tasks | 5 files |
+| Phase 16 P04 | 45 | 4 tasks | 3 files |
+| Phase 16 P05 | 7 | 2 tasks | 1 files |
 
 ## Accumulated Context
 
@@ -164,6 +170,14 @@ Recent decisions affecting current work:
 - [Phase ?]: D-04-SCHEDULE-X-LOCATOR: Used .sx-react-calendar-wrapper CSS class to assert Schedule-X grid — no semantic role on outer wrapper div
 - [Phase ?]: D-04-EMPTY-NETWORK-SIM: Lists empty state simulated via page.route to 200 empty array — preserves seeded DB for parallel workers (D-06 / T-07-11)
 - [Phase ?]: D-13-08: Prettier reformat committed as isolated mechanical diff; CI Format check step added to fast-checks job
+- [Phase ?]: D-07 (16-01): ENV NODE_ENV=production baked into production Dockerfile stage — engages devBypass.ts hard guard so DEV_AUTH_BYPASS never injects in production
+- [Phase ?]: D-08 (16-01): assertNotDevBypassInProduction() boot guard — first statement in isMainModule(), exits non-zero when NODE_ENV=production AND DEV_AUTH_BYPASS=true; unit-tested
+- [Phase ?]: D-03-SEC-VERSION: Pinned eslint-plugin-security@3.0.1 over 4.0.1 — stable, flat-config compatible with ESLint 9.39.4, more bake time
+- [Phase ?]: D-03-OBJ-INJECT: detect-object-injection disabled globally in eslint-plugin-security block — all hits were numeric loop indices / schema-derived keys; zod guards real API input; 14 of 15 rules remain at error
+- [Phase ?]: D-04-ALLOWLIST: crypto.test.ts TEST_KEY allowlisted by path — human-verified Vitest beforeAll synthetic AES-256-GCM fixture; 4th [[allowlists]] block in .gitleaks.toml
+- [Phase ?]: D-04-BASELINE: gitleaks full-history baseline is empty [] after allowlisting — 613 commits / 23 MB scanned clean; PR-diff scans in 16-05 start from provably clean state
+- [Phase ?]: D-12-security-job: gitleaks runs unconditionally, pnpm audit/outdated code-gated at step level
+- [Phase ?]: D-14-gate-security: security wired into gate with individual needs.security.result==success check (not success-or-skipped, Gitea #31007)
 
 ### Roadmap Evolution
 
@@ -209,6 +223,7 @@ Recent decisions affecting current work:
 | 260610-ka9 | Fix silent Android push (Phase 5 UAT Test 4) — SW showNotification had only {body,tag,data} → Android Chromium/Edge showed them silently. Added icon/badge/renotify:true/vibrate; generalized re-enable instructions to Chrome-or-Edge. iOS unaffected. Build emits sw.js with renotify; 187 pwa tests pass                                                                                                                                                                                                          | 2026-06-10 | c864fc4 | Verified | [260610-ka9-fix-silent-android-push-notifications-en](./quick/260610-ka9-fix-silent-android-push-notifications-en/) |
 | 260611-ozt | Split publish job into standalone .gitea/workflows/publish.yml (on: push→main only, no redundant event-guard if:; MILESTONE env moved with it) and strip it + the push trigger from ci.yml — kills the orphaned `CI / publish (pull_request)` pending status (phase-8 code-review WR-01). name:CI + fast-checks/api/harness job ids held stable so the required branch-protection contexts stay valid. Documented the release model in README "Publishing / Releases" + publish.yml header. Both YAML validated (yq) | 2026-06-11 | 92353e1 |          | [260611-ozt-split-publish-job-into-standalone-gitea-](./quick/260611-ozt-split-publish-job-into-standalone-gitea-/) |
 | 260611-tfc | Fix WR-01 (13-REVIEW): apps/pwa/src/sw.ts notificationclick openWindow fallback was unreachable when client.focus() rejects (window closed between matchAll/focus) or client.navigate() resolves null — chained a navigate-result check + a .catch, both falling through to self.clients.openWindow(url). lint/format:check/typecheck green, build emits sw.js, 191/191 pwa tests | 2026-06-12 | af78ccc | Verified | [260611-tfc-fix-wr-01-sw-ts-notificationclick-openwi](./quick/260611-tfc-fix-wr-01-sw-ts-notificationclick-openwi/) |
+| 260613-dmw | Exclude `.gitea/**` from the CI `changes` `code` paths-filter so workflow-only PRs skip the heavy api/harness jobs (treated like docs) while fast-checks + gate still run. Single `- '!.gitea/**'` negation appended after the yml/yaml globs (index 11 vs 5). Rides along on the Phase 16 branch / PR #15. | 2026-06-13 | 2d329a9 |  | [260613-dmw-exclude-gitea-workflow-config-changes-fr](./quick/260613-dmw-exclude-gitea-workflow-config-changes-fr/) |
 
 ## Deferred Items
 
@@ -228,9 +243,9 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-13T01:37:32.627Z
-Stopped at: Phase 10 context gathered
-Resume file: .planning/phases/10-admin-role-settings/10-CONTEXT.md
+Last session: 2026-06-13T12:28:17.736Z
+Stopped at: Completed 16-05-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 

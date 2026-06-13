@@ -29,6 +29,7 @@ jobs:
               - 'pnpm-lock.yaml'
               - 'Dockerfile'
               - 'docker-compose*.yml'
+              - '!.gitea/**'
 
   fast-checks:
     runs-on: ubuntu-latest
@@ -342,9 +343,101 @@ jobs:
             apps/pwa/playwright-report/
           retention-days: 14
 
+  security:
+    runs-on: ubuntu-latest
+    needs: [changes]
+    if: github.event_name == 'pull_request'
+    # Runs in PARALLEL with fast-checks (D-15). gitleaks always runs (D-12 — secrets
+    # can appear in doc-only commits). pnpm audit + pnpm outdated run only on
+    # code/lockfile-changing PRs (step-level if: keeps the job always-running).
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Required: base.sha must be locally available for git log range (Pitfall 3)
+
+      # ── Probe PR base/head SHA with merge-base fallback (A2 / OQ-1) ──────────
+      # github.event.pull_request.base.sha may be empty on some Gitea versions.
+      # If so, fall back to git merge-base to compute the real branch-point SHA.
+      - name: Probe PR base/head SHA
+        # WR-01: bind context values through env: so they are never substituted
+        # into the rendered shell body (script-injection vector — github.base_ref
+        # is an attacker-influenceable branch name). Reference them as already-
+        # quoted shell variables only.
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          echo "Event base.sha: $PR_BASE_SHA"
+          echo "Event head.sha: $PR_HEAD_SHA"
+          BASE_SHA="$PR_BASE_SHA"
+          HEAD_SHA="$PR_HEAD_SHA"
+          if [ -z "$BASE_SHA" ]; then
+            echo "base.sha empty — computing merge-base fallback"
+            BASE_SHA=$(git merge-base "$(git rev-parse "origin/$PR_BASE_REF")" HEAD)
+            echo "Computed BASE_SHA via merge-base: $BASE_SHA"
+          fi
+          # WR-03: mirror the base fallback for head so the scan range is never
+          # silently left half-empty (A.. only happens to default to A..HEAD).
+          if [ -z "$HEAD_SHA" ]; then
+            echo "head.sha empty — falling back to git rev-parse HEAD"
+            HEAD_SHA=$(git rev-parse HEAD)
+            echo "Computed HEAD_SHA via rev-parse: $HEAD_SHA"
+          fi
+          echo "Secret-scan range: ${BASE_SHA}..${HEAD_SHA}"
+          echo "BASE_SHA=$BASE_SHA" >> "$GITHUB_ENV"
+          echo "HEAD_SHA=$HEAD_SHA" >> "$GITHUB_ENV"
+
+      # ── Gitleaks (always runs, D-12) ─────────────────────────────────────────
+      - name: Install gitleaks
+        run: |
+          set -euo pipefail
+          VERSION=8.30.1
+          curl -sL \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}/gitleaks_${VERSION}_linux_x64.tar.gz" \
+            | tar -xz gitleaks
+          chmod +x gitleaks
+          mv gitleaks /usr/local/bin/gitleaks
+
+      - name: Secret scan (PR diff, blocking)
+        run: |
+          set -euo pipefail
+          gitleaks git \
+            --log-opts="--no-merges ${BASE_SHA}..${HEAD_SHA}" \
+            --config .gitleaks.toml \
+            --baseline-path scripts/gitleaks-baseline.json \
+            --report-path /tmp/gitleaks-pr-report.json \
+            --exit-code 1
+
+      # ── pnpm audit + outdated (code-change PRs only, D-12) ───────────────────
+      # actions/cache@v4 intentionally omitted — same reasoning as fast-checks job (D-PROBE-04).
+
+      - uses: actions/setup-node@v4
+        if: needs.changes.outputs.code == 'true'
+        with:
+          node-version: '22'
+
+      - name: Enable pnpm
+        if: needs.changes.outputs.code == 'true'
+        run: corepack enable pnpm
+
+      - name: Install dependencies
+        if: needs.changes.outputs.code == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - name: Dependency audit (blocking on High+Critical)
+        if: needs.changes.outputs.code == 'true'
+        run: node scripts/check-audit.mjs
+
+      - name: Dependency outdated report (advisory only)
+        if: needs.changes.outputs.code == 'true'
+        run: node scripts/check-outdated.mjs
+        # Always exits 0 — log output only, never gates (D-06)
+
   gate:
     runs-on: ubuntu-latest
-    needs: [fast-checks, changes, api, harness]
+    needs: [fast-checks, changes, api, harness, security]
     if: always()
     steps:
       - name: Check all required jobs passed or were skipped
@@ -352,6 +445,13 @@ jobs:
           # fast-checks always runs — must be success
           if [ "${{ needs.fast-checks.result }}" != "success" ]; then
             echo "fast-checks: ${{ needs.fast-checks.result }}"
+            exit 1
+          fi
+          # security always runs (gitleaks fires on every PR, D-12) — must be success.
+          # NOT folded into the success-or-skipped loop below — security can never be skipped.
+          # NOTE: individual needs.X.result check (not wildcard) due to Gitea #31007.
+          if [ "${{ needs.security.result }}" != "success" ]; then
+            echo "security: ${{ needs.security.result }}"
             exit 1
           fi
           # api and harness are conditionally skipped — success OR skipped are both acceptable

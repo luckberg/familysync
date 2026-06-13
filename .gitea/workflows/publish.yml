@@ -76,7 +76,7 @@ jobs:
 
       # Build from REPO ROOT (T-08-10): the Dockerfile copies the pnpm workspace manifest +
       # lockfile from the root context; building from apps/api/ would fail to find them.
-      - name: Build and push
+      - name: Build production image
         run: |
           set -euo pipefail
           docker build --target production \
@@ -84,11 +84,80 @@ jobs:
             -t ${{ steps.tags.outputs.latest }} \
             -t ${{ steps.tags.outputs.sha_tag }} \
             .
-          # Push the IMMUTABLE :<milestone>-<sha> tag FIRST. set -euo pipefail stops on
-          # the first failed push, so :latest is only moved after the immutable,
-          # rollback-traceable tag has landed — a failed second push can never leave
-          # :latest advanced without a corresponding rollback tag (WR-04).
-          docker push ${{ steps.tags.outputs.sha_tag }}   # immutable first
+
+      # ── D-10 image hygiene assertions — run AFTER build, BEFORE push ───────────
+      # A failure here stops the job before any push, so a regressed image can
+      # never be published (T-16-18 / T-16-19 / T-16-20).
+      - name: Image hygiene — static assertions
+        run: |
+          set -euo pipefail
+          # Assert .dockerignore exists
+          if [ ! -f ".dockerignore" ]; then
+            echo "FAIL: .dockerignore does not exist"
+            exit 1
+          fi
+          # Assert every forbidden pattern is an ACTIVE ignore rule (WR-05).
+          # Strip comment lines first, then fixed-string match so a commented-out
+          # "# .env was here" can't satisfy the check and "$pattern" is never
+          # treated as a regex (e.g. ".env" matching "denv").
+          for pattern in ".env" "node_modules" "apps/api/scripts" ".git" \
+                         ".planning" "apps/api/tests" "apps/pwa/e2e"; do
+            if ! grep -v '^[[:space:]]*#' .dockerignore | grep -qF "$pattern"; then
+              echo "FAIL: .dockerignore missing active rule: $pattern"
+              exit 1
+            fi
+          done
+          # Assert this workflow still pins --target production (D-10 / T-16-19)
+          if ! grep -q "\-\-target production" .gitea/workflows/publish.yml; then
+            echo "FAIL: publish.yml does not build --target production"
+            exit 1
+          fi
+          echo "Static image hygiene assertions PASSED."
+
+      # Boot-smoke: run the freshly-built production image with the forbidden
+      # NODE_ENV=production + DEV_AUTH_BYPASS=true combo and assert it refuses to
+      # boot — proving the D-08 guard (assertNotDevBypassInProduction) fires in
+      # the ACTUAL shipped image (T-16-18 / T-16-21).
+      # EXIT==0  → image started  → guard NOT working  → FAIL
+      # EXIT==124 → timeout (15s) → guard not firing   → FAIL
+      # Any other non-zero exit   → image refused boot → PASS
+      - name: Image hygiene — boot-smoke (must refuse dev-bypass in production)
+        run: |
+          set -euo pipefail
+          IMAGE="${{ steps.tags.outputs.sha_tag }}"
+          # WR-02: capture docker's exit code DIRECTLY, not a pipeline exit. Piping
+          # through `head -20` would let a chatty-but-booting regressed image emit
+          # 20 lines, SIGPIPE docker (exit 141), and false-PASS. Capture all output
+          # to a variable, then print a bounded slice for the log.
+          set +e
+          OUT=$(timeout 15 docker run --rm \
+            --env NODE_ENV=production \
+            --env DEV_AUTH_BYPASS=true \
+            "$IMAGE" 2>&1)
+          EXIT=$?
+          set -e
+          echo "$OUT" | head -20
+          # 0 (clean start) and 124 (timeout) both mean the guard did NOT refuse boot.
+          if [ "$EXIT" -eq 0 ] || [ "$EXIT" -eq 124 ]; then
+            echo "FAIL: Production image did not refuse DEV_AUTH_BYPASS=true (exit $EXIT)"
+            exit 1
+          fi
+          # Belt-and-suspenders: require the FATAL guard marker, so a refusal for
+          # some UNRELATED reason cannot masquerade as the guard working.
+          if ! echo "$OUT" | grep -q "DEV_AUTH_BYPASS=true is set in a production environment"; then
+            echo "FAIL: image refused boot (exit $EXIT) but NOT via the expected D-08 guard"
+            exit 1
+          fi
+          echo "PASS: Production image refused to start with DEV_AUTH_BYPASS=true (exit $EXIT)"
+
+      # Push the IMMUTABLE :<milestone>-<sha> tag FIRST. set -euo pipefail stops on
+      # the first failed push, so :latest is only moved after the immutable,
+      # rollback-traceable tag has landed — a failed second push can never leave
+      # :latest advanced without a corresponding rollback tag (WR-04).
+      - name: Push image
+        run: |
+          set -euo pipefail
+          docker push ${{ steps.tags.outputs.sha_tag }}   # immutable first (WR-04)
           docker push ${{ steps.tags.outputs.latest }}    # move pointer only after immutable lands
 
       # Always drop the stored credential from the runner after push (defence in depth).
