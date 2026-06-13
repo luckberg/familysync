@@ -80,23 +80,33 @@ export default async function setup(): Promise<void> {
   }
 
   // ── Step 4: Apply committed migrations to familysync_test ──────────────────
-  const appConn = await mysql.createConnection({
+  // Use a Pool (not a Connection) — drizzle-orm/mysql2 session.all() calls
+  // client.execute() and transaction() calls client.getConnection(), both of
+  // which are pool methods. createPool with connectionLimit:1 is the minimal form.
+  const appPool = mysql.createPool({
     host,
     port,
     user: appUser,
     password: appPassword,
     database: TEST_DB,
+    connectionLimit: 1,
     multipleStatements: true, // required by drizzle migrator for multi-statement SQL files
   });
 
   try {
-    const db = drizzle({ client: appConn, mode: 'default' });
+    // Pass pool as the first arg + config as the second. Do NOT use the
+    // { client: pool, mode } combined-config form — drizzle-orm@0.45.2 has a
+    // bug in isConfig() where the `mode` branch always returns false (its OR
+    // condition is a tautology), so the combined form falls through to
+    // construct({ client, mode }, undefined) and the session client becomes
+    // the plain config object (no .query()). The two-arg form is safe.
+    const db = drizzle(appPool, { mode: 'default' });
     const migrationsFolder = fileURLToPath(
       new URL('../src/db/migrations', import.meta.url),
     );
     await migrate(db, { migrationsFolder });
   } finally {
-    await appConn.end();
+    await appPool.end();
   }
 
   console.log('[global-setup] provisioned + migrated familysync_test');
