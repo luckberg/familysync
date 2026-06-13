@@ -842,10 +842,7 @@ describe('scheduleOutboxDrain — trigger wiring (D-09)', () => {
       const { createCalendarEvent } = await import('../../src/broker/write.js');
       // Slow create so the second scheduleOutboxDrain starts while first is still running
       vi.mocked(createCalendarEvent).mockImplementation(
-        () =>
-          new Promise((resolve) =>
-            setTimeout(() => resolve(makeResponse(201)), 20),
-          ),
+        () => new Promise((resolve) => setTimeout(() => resolve(makeResponse(201)), 20)),
       );
       const row = makeRow({ id: 1 });
       // First pending-rows query returns the row; subsequent queries return empty
