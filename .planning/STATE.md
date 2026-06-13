@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Operability & Polish
 status: executing
-stopped_at: Phase 10 UI-SPEC approved
-last_updated: "2026-06-13T18:10:25.965Z"
-last_activity: "2026-06-13 - Completed quick task 260613-fp9: .gitea/.planning-only pushes skip the Docker publish"
+stopped_at: Completed Phase 10 Plan 01 (v1.1 DB foundation)
+last_updated: "2026-06-13T18:25:15.171Z"
+last_activity: 2026-06-13 -- Phase 10 execution started
 progress:
-  total_phases: 19
+  total_phases: 20
   completed_phases: 7
-  total_plans: 23
-  completed_plans: 23
-  percent: 37
+  total_plans: 27
+  completed_plans: 24
+  percent: 35
 ---
 
 # Project State
@@ -25,10 +25,10 @@ See: .planning/PROJECT.md (updated 2026-06-10)
 
 ## Current Position
 
-Phase: 10 — admin-role-settings
-Plan: Not started (4 plans, 4 waves planned)
+Phase: 10 (admin-role-settings) — EXECUTING
+Plan: 2 of 4
 Status: Ready to execute
-Last activity: 2026-06-13 - Planned Phase 10 (4 plans, 4 waves); plans verified, research + validation + patterns committed
+Last activity: 2026-06-13 -- Phase 10 execution started
 
 ### ✅ Resolved Checkpoint — Phase 15 Plan 15-03 Task 2 (human-action)
 
@@ -100,6 +100,7 @@ _Updated after each plan completion_
 | Phase 16-ci-dependency-audit-and-security-checks P03 | 2 | 2 tasks | 5 files |
 | Phase 16 P04 | 45 | 4 tasks | 3 files |
 | Phase 16 P05 | 7 | 2 tasks | 1 files |
+| Phase 10-admin-role-settings P01 | 265 | - tasks | - files |
 
 ## Accumulated Context
 
@@ -169,6 +170,7 @@ Recent decisions affecting current work:
 - [Phase ?]: D-04-BASELINE: gitleaks full-history baseline is empty [] after allowlisting — 613 commits / 23 MB scanned clean; PR-diff scans in 16-05 start from provably clean state
 - [Phase ?]: D-12-security-job: gitleaks runs unconditionally, pnpm audit/outdated code-gated at step level
 - [Phase ?]: D-14-gate-security: security wired into gate with individual needs.security.result==success check (not success-or-skipped, Gitea #31007)
+- [Phase ?]: D-MIGRATION-10-01: v1.1 DB migration applied via direct mysql2 DDL (drizzle-kit migrate silently failed due to journal hash mismatch with legacy tracking; hash recorded in __drizzle_migrations for forward compatibility)
 
 ### Roadmap Evolution
 
@@ -235,9 +237,9 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-13T17:21:38.274Z
-Stopped at: Phase 10 UI-SPEC approved
-Resume file: .planning/phases/10-admin-role-settings/10-UI-SPEC.md
+Last session: 2026-06-13T18:25:15.155Z
+Stopped at: Completed Phase 10 Plan 01 (v1.1 DB foundation)
+Resume file: None
 
 ## Operator Next Steps
 
