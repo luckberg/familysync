@@ -75,12 +75,22 @@ function humanizeReminderLead(minutes: number): string {
 }
 
 /**
- * Derive the initial reminder picker value from an occurrence's reminderLeadMinutes.
- * Returns '__none__' for null, the matching preset string for a preset, or the numeric
- * string for an off-list value (synthetic option will be rendered for this case).
- * There is no '__custom__' path here — the occurrence only carries number|null.
+ * Derive the initial reminder picker value from an occurrence's reminder fields.
+ *
+ * CR-01 (Plan 11-05): When reminderIsCustom is true, the event carries an absolute
+ * DATE-TIME trigger or multiple VALARMs that cannot be reduced to a single lead.
+ * Returning '__custom__' makes the existing preserve branch live: the form emits an
+ * absent reminderLeadMinutes field, and the outboxWorker's D-08 preserve path keeps
+ * the original VALARM intact (no silent data loss on edit).
+ *
+ * Precedence: custom → '__custom__'; null → '__none__'; else preset/off-list string.
  */
-function deriveReminderValue(leadMinutes: number | null, isAllDay: boolean): string {
+function deriveReminderValue(
+  leadMinutes: number | null,
+  isAllDay: boolean,
+  isCustom = false,
+): string {
+  if (isCustom) return '__custom__';
   if (leadMinutes === null) return '__none__';
   const presets = isAllDay ? ALLDAY_REMINDER_PRESETS : TIMED_REMINDER_PRESETS;
   if (presets.has(leadMinutes)) return String(leadMinutes);
@@ -317,8 +327,13 @@ export function EventForm() {
       setLocation(occurrence?.location ?? '');
       setDescription(occurrence?.description ?? '');
       // Phase 11: derive reminder picker value from occurrence (edit-mode pre-population, D-01/D-07)
+      // CR-01 (Plan 11-05): pass reminderIsCustom so custom alarms initialize to '__custom__'
+      // instead of '__none__', making the D-08 preserve path reachable on edit.
       const occAllDay = occurrence?.allDay ?? false;
-      setReminderValue(deriveReminderValue(occurrence?.reminderLeadMinutes ?? null, occAllDay));
+      const occIsCustom = occurrence?.reminderIsCustom ?? false;
+      setReminderValue(
+        deriveReminderValue(occurrence?.reminderLeadMinutes ?? null, occAllDay, occIsCustom),
+      );
     }
   }, [eventFormOpen, eventFormMode, eventFormUid, occurrence?.uid]); // eslint-disable-line react-hooks/exhaustive-deps
 

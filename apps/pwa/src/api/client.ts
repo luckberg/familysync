@@ -139,6 +139,14 @@ export interface CalendarOccurrence {
    * (atomic mirror, Plan 11-03).
    */
   reminderLeadMinutes: number | null;
+  /**
+   * True when the event's alarm is custom/absolute/multi-VALARM (not reducible to a
+   * single before-event lead). When true, reminderLeadMinutes is always null and the
+   * form must initialize to '__custom__' to preserve the VALARM on edit (CR-01, Plan 11-05).
+   * Mirrors CalendarOccurrence.reminderIsCustom in apps/api/src/broker/expand.ts
+   * (atomic mirror, Plan 11-05).
+   */
+  reminderIsCustom: boolean;
 }
 
 export interface OccurrencesResponse {
