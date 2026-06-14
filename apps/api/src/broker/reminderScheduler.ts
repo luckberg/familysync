@@ -183,8 +183,8 @@ export async function runReminderCheck(now = new Date()): Promise<void> {
     {
       uid: string;
       title: string | null;
-      dtstartMs: number;  // key component — used for compound dedup key
-      pruneMs: number;    // when to prune: dtstartUtc for timed; end-of-event-date for all-day
+      dtstartMs: number; // key component — used for compound dedup key
+      pruneMs: number; // when to prune: dtstartUtc for timed; end-of-event-date for all-day
       reminderLeadMinutes: number;
       dateStr: string;
       subs: SubRow[];
@@ -233,7 +233,7 @@ export async function runReminderCheck(now = new Date()): Promise<void> {
   const serverTz = process.env.TZ ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
   for (const row of allDayRows) {
     // Drizzle's date() column type is Date|null in TS but mysql2 returns ISO string at runtime
-    const dtstartDate = (row.dtstartDate as unknown) as string; // 'YYYY-MM-DD'
+    const dtstartDate = row.dtstartDate as unknown as string; // 'YYYY-MM-DD'
     const lead = row.reminderLeadMinutes as number;
     // D-06: all-day 0 is valid (same-day 9 AM) — do NOT skip
 

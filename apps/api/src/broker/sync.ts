@@ -136,9 +136,7 @@ export async function syncCalendar(
     // none → null (no VALARM present).
     const alarmClass = classifyValarms(obj.data as string);
     const reminderLeadMinutesValue: number | null =
-      alarmClass.kind === 'preset' || alarmClass.kind === 'offlist'
-        ? alarmClass.leadMinutes
-        : null;
+      alarmClass.kind === 'preset' || alarmClass.kind === 'offlist' ? alarmClass.leadMinutes : null;
 
     // NOTIF-03: look up the existing row so we can classify add vs update.
     // One indexed lookup on (calendarId, uid) — cheap, covered by uniq_calendar_uid.

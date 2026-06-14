@@ -477,9 +477,11 @@ describe('syncCalendar — reminderLeadMinutes from VALARM (Phase 11 Plan 03 Tas
     ].join('\r\n');
 
     const mockClient = {
-      fetchCalendarObjects: vi.fn().mockResolvedValue([
-        { data: rawVeventWithValarm, etag: '"etag-valarm"', url: '/cal/valarm.ics' },
-      ]),
+      fetchCalendarObjects: vi
+        .fn()
+        .mockResolvedValue([
+          { data: rawVeventWithValarm, etag: '"etag-valarm"', url: '/cal/valarm.ics' },
+        ]),
     };
 
     await syncCalendar(mockClient as never, MOCK_DAV_CAL as never, 1);
@@ -505,9 +507,11 @@ describe('syncCalendar — reminderLeadMinutes from VALARM (Phase 11 Plan 03 Tas
     ].join('\r\n');
 
     const mockClient = {
-      fetchCalendarObjects: vi.fn().mockResolvedValue([
-        { data: rawVeventNoValarm, etag: '"etag-no-valarm"', url: '/cal/no-valarm.ics' },
-      ]),
+      fetchCalendarObjects: vi
+        .fn()
+        .mockResolvedValue([
+          { data: rawVeventNoValarm, etag: '"etag-no-valarm"', url: '/cal/no-valarm.ics' },
+        ]),
     };
 
     await syncCalendar(mockClient as never, MOCK_DAV_CAL as never, 1);
@@ -619,9 +623,11 @@ describe('syncCalendar — reminderLeadMinutes from VALARM (Phase 11 Plan 03 Tas
     ].join('\r\n');
 
     const mockClient = {
-      fetchCalendarObjects: vi.fn().mockResolvedValue([
-        { data: rawVeventWithValarm, etag: '"etag-upsert"', url: '/cal/upsert.ics' },
-      ]),
+      fetchCalendarObjects: vi
+        .fn()
+        .mockResolvedValue([
+          { data: rawVeventWithValarm, etag: '"etag-upsert"', url: '/cal/upsert.ics' },
+        ]),
     };
 
     await syncCalendar(mockClient as never, MOCK_DAV_CAL as never, 1);

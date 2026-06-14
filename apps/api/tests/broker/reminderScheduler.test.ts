@@ -97,7 +97,8 @@ function makeEventRow(overrides: {
     dtstartDate: overrides.dtstartDate !== undefined ? overrides.dtstartDate : null,
     allDay: overrides.allDay ?? false,
     isShared: overrides.isShared ?? true,
-    reminderLeadMinutes: overrides.reminderLeadMinutes !== undefined ? overrides.reminderLeadMinutes : 15,
+    reminderLeadMinutes:
+      overrides.reminderLeadMinutes !== undefined ? overrides.reminderLeadMinutes : 15,
     subId: overrides.subId ?? 1,
     subUserId: overrides.subUserId ?? 1,
     subEndpoint: overrides.subEndpoint ?? 'https://push.example.com/1',

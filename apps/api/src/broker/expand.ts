@@ -243,9 +243,7 @@ export function expandOccurrences(
   // classifyValarms wraps ICAL.parse in try/catch (T-11-07 safe); safe on parse failure → null.
   const alarmClass = classifyValarms(rawVevent);
   const reminderLeadMinutes: number | null =
-    alarmClass.kind === 'preset' || alarmClass.kind === 'offlist'
-      ? alarmClass.leadMinutes
-      : null;
+    alarmClass.kind === 'preset' || alarmClass.kind === 'offlist' ? alarmClass.leadMinutes : null;
 
   // --- 4. Non-recurring event: single occurrence check ---
   if (!isRecurring) {
