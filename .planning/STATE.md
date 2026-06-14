@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Operability & Polish
 status: executing
-stopped_at: Phase 11 UI-SPEC approved
-last_updated: "2026-06-14T01:55:34.129Z"
+stopped_at: Completed 11-04-PLAN.md
+last_updated: "2026-06-14T10:57:47.937Z"
 last_activity: 2026-06-14 -- Phase 11 execution started
 progress:
   total_phases: 22
-  completed_phases: 8
+  completed_phases: 9
   total_plans: 31
-  completed_plans: 27
-  percent: 36
+  completed_plans: 31
+  percent: 41
 ---
 
 # Project State
@@ -26,8 +26,8 @@ See: .planning/PROJECT.md (updated 2026-06-10)
 ## Current Position
 
 Phase: 11 (per-event-reminders) — EXECUTING
-Plan: 1 of 4
-Status: Executing Phase 11
+Plan: 2 of 4
+Status: Ready to execute
 Last activity: 2026-06-14 -- Phase 11 execution started
 
 ### ✅ Resolved Checkpoint — Phase 15 Plan 15-03 Task 2 (human-action)
@@ -105,6 +105,7 @@ _Updated after each plan completion_
 | Phase 10-admin-role-settings P02 | 700 | 3 tasks | 6 files |
 | Phase 10-admin-role-settings P03 | 720 | 3 tasks | 6 files |
 | Phase 10-admin-role-settings P04 | 1315 | 3 tasks | 8 files |
+| Phase 11-per-event-reminders P11-04 | 60 | 3 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -179,6 +180,9 @@ Recent decisions affecting current work:
 - [Phase ?]: isAdmin drives nav visibility; real boundary is server-side
 - [Phase ?]: Single bottom sheet component handles all credential entry flows
 - [Phase ?]: No X button on SetupBanner; cleared by needsProviderSetup=false from /api/me refetch
+- [Phase ?]: D-CLIENT-TYPES: reminderLeadMinutes required on CalendarOccurrence, optional on CreateEventPayload (absent=no-change D-08)
+- [Phase ?]: D-PAYLOAD-ABSENT: __custom__ unchanged → field omitted from payload; server hasOwnProperty check preserves original VALARM (D-08)
+- [Phase ?]: D-NULL-FALLBACK: occurrence.reminderLeadMinutes===null mapped to None; occurrence cannot distinguish absolute/multi-VALARM from no-reminder; rely on server-side preserve (absent payload)
 
 ### Roadmap Evolution
 
@@ -247,9 +251,9 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-14T00:53:26.422Z
-Stopped at: Phase 11 UI-SPEC approved
-Resume file: .planning/phases/11-per-event-reminders/11-UI-SPEC.md
+Last session: 2026-06-14T10:57:47.923Z
+Stopped at: Completed 11-04-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 
