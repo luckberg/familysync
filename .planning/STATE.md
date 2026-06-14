@@ -4,14 +4,14 @@ milestone: v1.1
 milestone_name: Operability & Polish
 status: executing
 stopped_at: Phase 11 UI-SPEC approved
-last_updated: "2026-06-14T01:26:07.775Z"
-last_activity: "2026-06-13 - Completed quick task 260613-ndv: isolated local apps/api tests to familysync_test (dev DB no longer polluted)"
+last_updated: "2026-06-14T01:55:34.129Z"
+last_activity: 2026-06-14 -- Phase 11 execution started
 progress:
-  total_phases: 21
+  total_phases: 22
   completed_phases: 8
-  total_plans: 27
+  total_plans: 31
   completed_plans: 27
-  percent: 38
+  percent: 36
 ---
 
 # Project State
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-10)
 
 **Core value:** One color-coded family calendar (shared + personal) and shared lists from a single low-friction PWA — cross-ecosystem, no app store
-**Current focus:** Phase 10 — admin-role-settings
+**Current focus:** Phase 11 — per-event-reminders
 
 ## Current Position
 
-Phase: 13
-Plan: Not started
-Status: Ready to execute
-Last activity: 2026-06-13 - Completed quick task 260613-ndv: isolated local apps/api tests to familysync_test (dev DB no longer polluted)
+Phase: 11 (per-event-reminders) — EXECUTING
+Plan: 1 of 4
+Status: Executing Phase 11
+Last activity: 2026-06-14 -- Phase 11 execution started
 
 ### ✅ Resolved Checkpoint — Phase 15 Plan 15-03 Task 2 (human-action)
 
