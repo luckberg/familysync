@@ -426,7 +426,9 @@ describe('extractValarms', () => {
     // Should be usable as a component — attach it to a new vevent
     const vevent = new ICAL.Component('vevent');
     expect(() => vevent.addSubcomponent(alarm)).not.toThrow();
-    expect(vevent.toString()).toContain('TRIGGER:-PT1H');
+    // ical.js may normalize -PT60M to -PT1H or keep -PT60M — both are RFC-valid
+    const serialized = vevent.toString();
+    expect(serialized).toMatch(/TRIGGER:-P(?:T60M|T1H)/);
   });
 });
 
