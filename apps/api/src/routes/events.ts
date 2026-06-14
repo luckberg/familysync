@@ -122,7 +122,7 @@ const eventFieldsSchema = z.object({
   //   null          — explicit "None" → clear the VALARM on write-back
   //   0             — same-day all-day reminder (9 AM on event date); timed 0 = None (D-06)
   //   positive int  — N minutes before event start (timed) or N/1440 days before (all-day)
-  reminderLeadMinutes: z.number().int().min(0).nullable().optional(),
+  reminderLeadMinutes: z.number().int().min(0).max(10080).nullable().optional(),
 });
 
 /** sync-status query params. */
