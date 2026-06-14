@@ -18,9 +18,9 @@ Each requirement maps to exactly one roadmap phase (see Traceability).
 
 ### Notifications — Variable-lead reminder scheduling
 
-- [ ] **NOTIF-04**: An event reminder push fires at the event's **chosen lead time**, not a hardcoded 15-minute lead.
-- [ ] **NOTIF-05**: An event with **no reminder set produces no reminder push** (no default 15-min fire).
-- [ ] **NOTIF-06**: An all-day event's reminder fires at a sensible local time (9 AM on the alert day), not at midnight, and reminder delivery remains exactly-once across catch-up scans and rescheduled events.
+- [x] **NOTIF-04**: An event reminder push fires at the event's **chosen lead time**, not a hardcoded 15-minute lead.
+- [x] **NOTIF-05**: An event with **no reminder set produces no reminder push** (no default 15-min fire).
+- [x] **NOTIF-06**: An all-day event's reminder fires at a sensible local time (9 AM on the alert day), not at midnight, and reminder delivery remains exactly-once across catch-up scans and rescheduled events.
 
 ### Administration — Settings section (role-gated)
 
@@ -81,9 +81,9 @@ Maps each REQ-ID to its phase. v1.1 phases continue v1.0 numbering (v1.0 ended a
 | ADMIN-03 | Phase 10 (Admin Role & Settings) | Complete |
 | CAL-13   | Phase 11 (Per-Event Reminders)   | Complete |
 | CAL-14   | Phase 11 (Per-Event Reminders)   | Complete |
-| NOTIF-04 | Phase 11 (Per-Event Reminders)   | Pending  |
-| NOTIF-05 | Phase 11 (Per-Event Reminders)   | Pending  |
-| NOTIF-06 | Phase 11 (Per-Event Reminders)   | Pending  |
+| NOTIF-04 | Phase 11 (Per-Event Reminders)   | Complete |
+| NOTIF-05 | Phase 11 (Per-Event Reminders)   | Complete |
+| NOTIF-06 | Phase 11 (Per-Event Reminders)   | Complete |
 | SETUP-01 | Phase 12 (Initial Setup Wizard)  | Pending  |
 | SETUP-02 | Phase 12 (Initial Setup Wizard)  | Pending  |
 | SETUP-03 | Phase 12 (Initial Setup Wizard)  | Pending  |
