@@ -124,6 +124,7 @@ const EDIT_OCCURRENCE: CalendarOccurrence = {
   location: 'Office',
   description: 'Weekly sync',
   hasRrule: false,
+  reminderLeadMinutes: null,
 };
 
 // ── Import component (after mocks) ────────────────────────────────────────────
@@ -506,6 +507,7 @@ const RECURRING_OCCURRENCE: CalendarOccurrence = {
   location: null,
   description: null,
   hasRrule: true,
+  reminderLeadMinutes: null,
   // @ts-expect-error — recurrence is not on CalendarOccurrence type yet; the reset
   // effect reads it if present and defaults to 'none' when absent (WR-03, v1 comment)
   recurrence: 'weekly',
@@ -532,6 +534,7 @@ const LATE_OCCURRENCE: CalendarOccurrence = {
   location: null,
   description: null,
   hasRrule: false,
+  reminderLeadMinutes: null,
 };
 
 describe('EventForm — Plan 03-12 gap closures', () => {
@@ -779,6 +782,7 @@ const ALL_DAY_OCCURRENCE: CalendarOccurrence = {
   location: null,
   description: null,
   hasRrule: false,
+  reminderLeadMinutes: null,
 };
 
 describe('EventForm — Plan 06-06 end-tracking + recurrence-bound', () => {

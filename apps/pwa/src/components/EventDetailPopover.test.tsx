@@ -59,6 +59,7 @@ const TIMED_OCCURRENCE: CalendarOccurrence = {
   location: 'Conference Room B',
   description: 'Daily team sync meeting',
   hasRrule: false,
+  reminderLeadMinutes: null,
 };
 
 const OCCURRENCE_WITH_HTML: CalendarOccurrence = {
@@ -86,6 +87,7 @@ const ALLDAY_OCCURRENCE: CalendarOccurrence = {
   location: null,
   description: null,
   hasRrule: false,
+  reminderLeadMinutes: null,
 };
 
 // ── Import component (after mocks are declared) ───────────────────────────────
