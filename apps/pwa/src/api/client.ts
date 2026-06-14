@@ -131,6 +131,22 @@ export interface CalendarOccurrence {
    * stay in sync with the server type (Pitfall 4 — atomic mirror, Plan 06-05).
    */
   hasRrule: boolean;
+  /**
+   * Per-event reminder lead in minutes. NULL = no reminder. 0 = same-day all-day
+   * (fire 9 AM on event date). Positive integer = N minutes before event start.
+   * D-06: NULL and 0 are semantically distinct.
+   * Mirrors CalendarOccurrence.reminderLeadMinutes in apps/api/src/broker/expand.ts
+   * (atomic mirror, Plan 11-03).
+   */
+  reminderLeadMinutes: number | null;
+  /**
+   * True when the event's alarm is custom/absolute/multi-VALARM (not reducible to a
+   * single before-event lead). When true, reminderLeadMinutes is always null and the
+   * form must initialize to '__custom__' to preserve the VALARM on edit (CR-01, Plan 11-05).
+   * Mirrors CalendarOccurrence.reminderIsCustom in apps/api/src/broker/expand.ts
+   * (atomic mirror, Plan 11-05).
+   */
+  reminderIsCustom: boolean;
 }
 
 export interface OccurrencesResponse {
@@ -194,6 +210,14 @@ export interface CreateEventPayload {
   recurrenceCount?: number;
   location?: string;
   description?: string;
+  /**
+   * Per-event reminder lead in minutes.
+   * absent/undefined = no-change (edit omits field so server preserves existing VALARM, D-08)
+   * null             = explicit "None" (clear any VALARM)
+   * 0                = same-day all-day (fire 9 AM on event date, D-05)
+   * positive integer = N minutes before event start
+   */
+  reminderLeadMinutes?: number | null;
   calendarUrl?: string; // omit to use the member's default writable calendar (D-01)
 }
 

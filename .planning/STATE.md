@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Operability & Polish
 status: executing
-stopped_at: Phase 11 UI-SPEC approved
-last_updated: "2026-06-14T01:26:07.775Z"
-last_activity: "2026-06-13 - Completed quick task 260613-ndv: isolated local apps/api tests to familysync_test (dev DB no longer polluted)"
+stopped_at: Completed 11-04-PLAN.md
+last_updated: "2026-06-14T12:31:06.011Z"
+last_activity: 2026-06-14
 progress:
-  total_phases: 21
-  completed_phases: 8
-  total_plans: 27
-  completed_plans: 27
-  percent: 38
+  total_phases: 23
+  completed_phases: 9
+  total_plans: 32
+  completed_plans: 32
+  percent: 39
 ---
 
 # Project State
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-10)
 
 **Core value:** One color-coded family calendar (shared + personal) and shared lists from a single low-friction PWA — cross-ecosystem, no app store
-**Current focus:** Phase 10 — admin-role-settings
+**Current focus:** Phase 11 — per-event-reminders
 
 ## Current Position
 
 Phase: 13
 Plan: Not started
 Status: Ready to execute
-Last activity: 2026-06-13 - Completed quick task 260613-ndv: isolated local apps/api tests to familysync_test (dev DB no longer polluted)
+Last activity: 2026-06-14
 
 ### ✅ Resolved Checkpoint — Phase 15 Plan 15-03 Task 2 (human-action)
 
@@ -38,7 +38,7 @@ Done 2026-06-12. Gitea branch protection on `main` now requires EXACTLY `CI / fa
 
 **Velocity:**
 
-- Total plans completed: 43
+- Total plans completed: 48
 - Average duration: -
 - Total execution time: 0 hours
 
@@ -55,6 +55,7 @@ Done 2026-06-12. Gitea branch protection on `main` now requires EXACTLY `CI / fa
 | 09 | 2 | - | - |
 | 16 | 6 | - | - |
 | 10 | 4 | - | - |
+| 11 | 5 | - | - |
 
 **Recent Trend:**
 
@@ -105,6 +106,7 @@ _Updated after each plan completion_
 | Phase 10-admin-role-settings P02 | 700 | 3 tasks | 6 files |
 | Phase 10-admin-role-settings P03 | 720 | 3 tasks | 6 files |
 | Phase 10-admin-role-settings P04 | 1315 | 3 tasks | 8 files |
+| Phase 11-per-event-reminders P11-04 | 60 | 3 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -179,6 +181,9 @@ Recent decisions affecting current work:
 - [Phase ?]: isAdmin drives nav visibility; real boundary is server-side
 - [Phase ?]: Single bottom sheet component handles all credential entry flows
 - [Phase ?]: No X button on SetupBanner; cleared by needsProviderSetup=false from /api/me refetch
+- [Phase ?]: D-CLIENT-TYPES: reminderLeadMinutes required on CalendarOccurrence, optional on CreateEventPayload (absent=no-change D-08)
+- [Phase ?]: D-PAYLOAD-ABSENT: __custom__ unchanged → field omitted from payload; server hasOwnProperty check preserves original VALARM (D-08)
+- [Phase ?]: D-NULL-FALLBACK: occurrence.reminderLeadMinutes===null mapped to None; occurrence cannot distinguish absolute/multi-VALARM from no-reminder; rely on server-side preserve (absent payload)
 
 ### Roadmap Evolution
 
@@ -247,9 +252,9 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-14T00:53:26.422Z
-Stopped at: Phase 11 UI-SPEC approved
-Resume file: .planning/phases/11-per-event-reminders/11-UI-SPEC.md
+Last session: 2026-06-14T10:57:47.923Z
+Stopped at: Completed 11-04-PLAN.md
+Resume file: None
 
 ## Operator Next Steps
 

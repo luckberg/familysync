@@ -124,6 +124,8 @@ const EDIT_OCCURRENCE: CalendarOccurrence = {
   location: 'Office',
   description: 'Weekly sync',
   hasRrule: false,
+  reminderLeadMinutes: null,
+  reminderIsCustom: false,
 };
 
 // ── Import component (after mocks) ────────────────────────────────────────────
@@ -238,7 +240,10 @@ describe('EventForm', () => {
 
   it('renders recurrence options: None, Daily, Weekly, Monthly, Yearly', () => {
     renderForm();
-    expect(screen.getByText('None')).toBeDefined();
+    // Use getAllByText since "None" now appears in both the recurrence picker and the
+    // reminder picker (Phase 11 — two <select> elements both have a "None" option).
+    const noneOptions = screen.getAllByText('None');
+    expect(noneOptions.length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('Daily')).toBeDefined();
     expect(screen.getByText('Weekly')).toBeDefined();
     expect(screen.getByText('Monthly')).toBeDefined();
@@ -506,6 +511,8 @@ const RECURRING_OCCURRENCE: CalendarOccurrence = {
   location: null,
   description: null,
   hasRrule: true,
+  reminderLeadMinutes: null,
+  reminderIsCustom: false,
   // @ts-expect-error — recurrence is not on CalendarOccurrence type yet; the reset
   // effect reads it if present and defaults to 'none' when absent (WR-03, v1 comment)
   recurrence: 'weekly',
@@ -532,6 +539,8 @@ const LATE_OCCURRENCE: CalendarOccurrence = {
   location: null,
   description: null,
   hasRrule: false,
+  reminderLeadMinutes: null,
+  reminderIsCustom: false,
 };
 
 describe('EventForm — Plan 03-12 gap closures', () => {
@@ -779,6 +788,8 @@ const ALL_DAY_OCCURRENCE: CalendarOccurrence = {
   location: null,
   description: null,
   hasRrule: false,
+  reminderLeadMinutes: null,
+  reminderIsCustom: false,
 };
 
 describe('EventForm — Plan 06-06 end-tracking + recurrence-bound', () => {
@@ -980,5 +991,408 @@ describe('EventForm — Plan 06-06 end-tracking + recurrence-bound', () => {
         expect.not.objectContaining({ recurrenceCount: expect.anything() }),
       );
     });
+  });
+});
+
+// ── Phase 11 Plan 04: Reminder picker tests ───────────────────────────────────
+
+/**
+ * Fixture: edit occurrence with timed reminder (30 minutes before).
+ */
+const TIMED_REMINDER_OCCURRENCE: CalendarOccurrence = {
+  id: 'reminder-uid-001::2026-06-15T10:00:00',
+  uid: 'reminder-uid-001',
+  calendarId: 1,
+  calendarName: 'My Calendar',
+  ownerUserId: 1,
+  ownerName: 'Alice',
+  color: '#4A90D9',
+  isShared: false,
+  title: 'Meeting with reminder',
+  start: '2026-06-15T10:00:00-04:00',
+  end: '2026-06-15T11:00:00-04:00',
+  reminderIsCustom: false,
+  allDay: false,
+  location: null,
+  description: null,
+  hasRrule: false,
+  reminderLeadMinutes: 30,
+};
+
+/**
+ * Fixture: edit occurrence with all-day reminder (1440 min = 1 day before).
+ */
+const ALLDAY_REMINDER_OCCURRENCE: CalendarOccurrence = {
+  id: 'reminder-uid-002::2026-06-15',
+  uid: 'reminder-uid-002',
+  calendarId: 1,
+  calendarName: 'My Calendar',
+  ownerUserId: 1,
+  ownerName: 'Alice',
+  color: '#4A90D9',
+  isShared: false,
+  title: 'All-day event with reminder',
+  start: '2026-06-15',
+  end: '2026-06-16',
+  allDay: true,
+  location: null,
+  description: null,
+  hasRrule: false,
+  reminderLeadMinutes: 1440,
+  reminderIsCustom: false,
+};
+
+/**
+ * Fixture: edit occurrence with off-list timed reminder (45 min).
+ */
+const OFFLIST_REMINDER_OCCURRENCE: CalendarOccurrence = {
+  id: 'reminder-uid-003::2026-06-15T10:00:00',
+  uid: 'reminder-uid-003',
+  calendarId: 1,
+  calendarName: 'My Calendar',
+  ownerUserId: 1,
+  ownerName: 'Alice',
+  color: '#4A90D9',
+  isShared: false,
+  title: 'Meeting with off-list reminder',
+  start: '2026-06-15T10:00:00-04:00',
+  end: '2026-06-15T11:00:00-04:00',
+  allDay: false,
+  location: null,
+  description: null,
+  hasRrule: false,
+  reminderLeadMinutes: 45,
+  reminderIsCustom: false,
+};
+
+describe('EventForm — Phase 11 reminder picker (Plan 04)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockEventFormOpen = true;
+    mockEventFormMode = 'create';
+    mockEventFormUid = null;
+  });
+
+  // ── D-01: default None in create mode ─────────────────────────────────────
+
+  it('D-01: reminder picker present with id=event-reminder and defaults to None in create mode', () => {
+    renderForm({ mode: 'create' });
+    const reminderSelect = document.querySelector('#event-reminder') as HTMLSelectElement;
+    expect(reminderSelect).not.toBeNull();
+    expect(reminderSelect.value).toBe('__none__');
+  });
+
+  it('D-01: timed preset labels visible in create mode (allDay=false)', () => {
+    renderForm({ mode: 'create' });
+    // Timed preset labels should be present
+    expect(screen.getByText('30 minutes before')).toBeDefined();
+    expect(screen.getByText('1 hour before')).toBeDefined();
+    expect(screen.getByText('1 day before')).toBeDefined();
+  });
+
+  // ── D-02/D-03: allDay toggle swaps preset set and resets to None ──────────
+
+  it('D-02/D-03: toggling All-day swaps picker to day-granularity labels', () => {
+    renderForm({ mode: 'create' });
+
+    // Before toggle: timed preset
+    expect(screen.getByText('30 minutes before')).toBeDefined();
+
+    // Toggle all-day ON
+    const allDaySwitch = screen.getByRole('switch');
+    fireEvent.click(allDaySwitch);
+
+    // After toggle: all-day presets present
+    expect(screen.getByText('Same day (9 AM)')).toBeDefined();
+    expect(screen.getByText('1 day before (9 AM)')).toBeDefined();
+    expect(screen.getByText('1 week before (9 AM)')).toBeDefined();
+  });
+
+  it('D-03: toggling All-day resets picker selection to None (no carry-over)', () => {
+    renderForm({ mode: 'create' });
+
+    // Select a timed preset
+    const reminderSelect = document.querySelector('#event-reminder') as HTMLSelectElement;
+    fireEvent.change(reminderSelect, { target: { value: '30' } });
+    expect(reminderSelect.value).toBe('30');
+
+    // Toggle all-day ON — picker must reset to None
+    const allDaySwitch = screen.getByRole('switch');
+    fireEvent.click(allDaySwitch);
+
+    const reminderSelectAfter = document.querySelector('#event-reminder') as HTMLSelectElement;
+    expect(reminderSelectAfter.value).toBe('__none__');
+  });
+
+  // ── Edit-mode pre-population ───────────────────────────────────────────────
+
+  it('edit mode: reminderLeadMinutes=30 (timed) pre-selects "30 minutes before"', () => {
+    renderForm({
+      mode: 'edit',
+      uid: 'reminder-uid-001',
+      eventOccurrence: TIMED_REMINDER_OCCURRENCE,
+    });
+    const reminderSelect = document.querySelector('#event-reminder') as HTMLSelectElement;
+    expect(reminderSelect).not.toBeNull();
+    expect(reminderSelect.value).toBe('30');
+    // Option label should be "30 minutes before"
+    const selectedOption = reminderSelect.options[reminderSelect.selectedIndex];
+    expect(selectedOption.text).toBe('30 minutes before');
+  });
+
+  it('edit mode: reminderLeadMinutes=1440 all-day pre-selects "1 day before (9 AM)"', () => {
+    renderForm({
+      mode: 'edit',
+      uid: 'reminder-uid-002',
+      eventOccurrence: ALLDAY_REMINDER_OCCURRENCE,
+    });
+    const reminderSelect = document.querySelector('#event-reminder') as HTMLSelectElement;
+    expect(reminderSelect).not.toBeNull();
+    expect(reminderSelect.value).toBe('1440');
+    const selectedOption = reminderSelect.options[reminderSelect.selectedIndex];
+    expect(selectedOption.text).toBe('1 day before (9 AM)');
+  });
+
+  it('edit mode: reminderLeadMinutes=45 (off-list) shows synthetic "45 min before" option', () => {
+    renderForm({
+      mode: 'edit',
+      uid: 'reminder-uid-003',
+      eventOccurrence: OFFLIST_REMINDER_OCCURRENCE,
+    });
+    const reminderSelect = document.querySelector('#event-reminder') as HTMLSelectElement;
+    expect(reminderSelect).not.toBeNull();
+    expect(reminderSelect.value).toBe('45');
+    const selectedOption = reminderSelect.options[reminderSelect.selectedIndex];
+    expect(selectedOption.text).toBe('45 min before');
+  });
+
+  // ── Payload mapping ────────────────────────────────────────────────────────
+
+  it('payload mapping: None selection → reminderLeadMinutes: null', async () => {
+    renderForm({ mode: 'create' });
+    fireEvent.change(screen.getByPlaceholderText('Event title'), {
+      target: { value: 'Test Event' },
+    });
+    // Picker already at None (default)
+    const reminderSelect = document.querySelector('#event-reminder') as HTMLSelectElement;
+    expect(reminderSelect.value).toBe('__none__');
+
+    fireEvent.click(screen.getByText('Create Event'));
+
+    await waitFor(() => {
+      expect(mockCreateEvent).toHaveBeenCalledWith(
+        expect.objectContaining({ reminderLeadMinutes: null }),
+      );
+    });
+  });
+
+  it('payload mapping: preset selection (30) → reminderLeadMinutes: 30', async () => {
+    renderForm({ mode: 'create' });
+    fireEvent.change(screen.getByPlaceholderText('Event title'), {
+      target: { value: 'Test Event' },
+    });
+
+    const reminderSelect = document.querySelector('#event-reminder') as HTMLSelectElement;
+    fireEvent.change(reminderSelect, { target: { value: '30' } });
+
+    fireEvent.click(screen.getByText('Create Event'));
+
+    await waitFor(() => {
+      expect(mockCreateEvent).toHaveBeenCalledWith(
+        expect.objectContaining({ reminderLeadMinutes: 30 }),
+      );
+    });
+  });
+
+  it('payload mapping: Custom (kept) selection → reminderLeadMinutes field omitted (D-08)', async () => {
+    // We cannot reach __custom__ via occurrence (occurrence only has number|null),
+    // but we can set it directly via the state simulation — programmatically
+    // select __custom__ via a forced renderForm with custom occurrence scenario.
+    // The plan notes: with only number|null, __custom__ is unreachable from occurrence;
+    // we test the omit-behavior by directly firing a change to __custom__ value.
+    renderForm({
+      mode: 'edit',
+      uid: 'reminder-uid-001',
+      eventOccurrence: TIMED_REMINDER_OCCURRENCE,
+    });
+    fireEvent.change(screen.getByPlaceholderText('Event title'), {
+      target: { value: 'Meeting with reminder' },
+    });
+
+    // Force the select to __custom__ sentinel (simulates a custom alarm preserved state)
+    const reminderSelect = document.querySelector('#event-reminder') as HTMLSelectElement;
+    // We need to inject the __custom__ option and select it
+    const customOption = document.createElement('option');
+    customOption.value = '__custom__';
+    customOption.text = 'Custom (kept)';
+    reminderSelect.appendChild(customOption);
+    fireEvent.change(reminderSelect, { target: { value: '__custom__' } });
+
+    fireEvent.click(screen.getByText('Save Changes'));
+
+    await waitFor(() => {
+      expect(mockUpdateEvent).toHaveBeenCalled();
+      const callPayload = mockUpdateEvent.mock.calls[0][1] as Record<string, unknown>;
+      // D-08: field must be absent (not null, not 0 — truly missing)
+      expect(Object.prototype.hasOwnProperty.call(callPayload, 'reminderLeadMinutes')).toBe(false);
+    });
+  });
+});
+
+// ── Phase 11 Plan 05: CR-01 custom alarm round-trip (TDD RED) ─────────────────
+
+/**
+ * Fixture: edit occurrence with reminderIsCustom:true (absolute DATE-TIME or multi-VALARM).
+ * This field is added by Plan 05 — before the fix, CalendarOccurrence does not carry it,
+ * so the form cannot distinguish custom from no-reminder.
+ */
+const CUSTOM_ALARM_OCCURRENCE: CalendarOccurrence = {
+  id: 'custom-alarm-uid::2026-12-15',
+  uid: 'custom-alarm-uid',
+  calendarId: 1,
+  calendarName: 'My Calendar',
+  ownerUserId: 1,
+  ownerName: 'Alice',
+  color: '#4A90D9',
+  isShared: false,
+  title: 'Holiday Party',
+  start: '2026-12-15',
+  end: '2026-12-16',
+  allDay: true,
+  location: null,
+  description: null,
+  hasRrule: false,
+  reminderLeadMinutes: null, // custom alarms cannot be reduced to a lead
+  reminderIsCustom: true, // CR-01 new field: signals absolute/multi alarm
+};
+
+describe('EventForm — Phase 11 Plan 05 CR-01: custom alarm round-trip', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockEventFormOpen = true;
+    mockEventFormMode = 'create';
+    mockEventFormUid = null;
+  });
+
+  it('CR-01: edit with reminderIsCustom=true initializes picker to __custom__ (not __none__)', () => {
+    // Before the fix: occurrence.reminderIsCustom does not exist; deriveReminderValue(null, ...)
+    // returns '__none__'. This test MUST FAIL before the fix.
+    renderForm({
+      mode: 'edit',
+      uid: 'custom-alarm-uid',
+      eventOccurrence: CUSTOM_ALARM_OCCURRENCE,
+    });
+
+    const reminderSelect = document.querySelector('#event-reminder') as HTMLSelectElement;
+    expect(reminderSelect).not.toBeNull();
+    // Must be __custom__, NOT __none__ (the pre-fix incorrect value)
+    expect(reminderSelect.value).toBe('__custom__');
+  });
+
+  it('CR-01: Custom (kept) disabled option is visible when reminderIsCustom=true', () => {
+    renderForm({
+      mode: 'edit',
+      uid: 'custom-alarm-uid',
+      eventOccurrence: CUSTOM_ALARM_OCCURRENCE,
+    });
+
+    // The read-only "Custom (kept)" option must be visible
+    const customOption = screen.queryByText('Custom (kept)');
+    expect(customOption).not.toBeNull();
+  });
+
+  it('CR-01: submitting in __custom__ state omits reminderLeadMinutes from payload (D-08 preserve)', async () => {
+    // The critical data-loss test: edit a custom-alarm event, change the title, save.
+    // The payload must NOT include reminderLeadMinutes (field absent = preserve VALARM).
+    renderForm({
+      mode: 'edit',
+      uid: 'custom-alarm-uid',
+      eventOccurrence: CUSTOM_ALARM_OCCURRENCE,
+    });
+
+    // Change the title to simulate a real edit
+    fireEvent.change(screen.getByPlaceholderText('Event title'), {
+      target: { value: 'Holiday Party (Updated)' },
+    });
+
+    fireEvent.click(screen.getByText('Save Changes'));
+
+    await waitFor(() => {
+      expect(mockUpdateEvent).toHaveBeenCalled();
+      const callPayload = mockUpdateEvent.mock.calls[0][1] as Record<string, unknown>;
+      // MUST be absent: the presence of reminderLeadMinutes:null would cause the outbox
+      // worker to clear the VALARM — the CR-01 data-loss bug.
+      // D-08: field must be absent — presence of reminderLeadMinutes:null clears the VALARM (CR-01)
+      expect(Object.prototype.hasOwnProperty.call(callPayload, 'reminderLeadMinutes')).toBe(false);
+    });
+  });
+});
+
+// ─── Phase 11 Plan 05 WR-03: off-list option + helper text gate on active preset set ──────
+// A timed event with reminderLeadMinutes=10080 is off-list for timed events (10080 is
+// in ALLDAY_REMINDER_PRESETS but NOT TIMED_REMINDER_PRESETS). Before the fix the helper
+// text condition checked BOTH sets: `!TIMED && !ALLDAY` — so 10080 was treated as "in
+// presets" because it IS in ALLDAY, and helper text was suppressed.
+// The fix: gate on only the active set (`allDay ? ALLDAY_REMINDER_PRESETS : TIMED_REMINDER_PRESETS`).
+
+// WR-03 timed fixture: reminderLeadMinutes=10080, allDay=false
+const TIMED_OFFLIST_10080_OCCURRENCE: CalendarOccurrence = {
+  id: 'offlist-10080-uid::2026-12-15T10:00:00',
+  uid: 'offlist-10080-uid',
+  calendarId: 1,
+  calendarName: 'My Calendar',
+  ownerUserId: 1,
+  ownerName: 'Alice',
+  color: '#4A90D9',
+  isShared: false,
+  title: 'Long-lead timed meeting',
+  start: '2026-12-15T10:00:00-05:00',
+  end: '2026-12-15T11:00:00-05:00',
+  allDay: false, // timed — 10080 is off-list
+  location: null,
+  description: null,
+  hasRrule: false,
+  reminderLeadMinutes: 10080, // 1 week — in ALLDAY presets but NOT TIMED presets
+  reminderIsCustom: false,
+};
+
+describe('EventForm — Phase 11 Plan 05 WR-03: off-list option + helper text gate on active preset set', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockEventFormOpen = true;
+    mockEventFormMode = 'create';
+    mockEventFormUid = null;
+  });
+
+  it('WR-03: timed event with reminderLeadMinutes=10080 shows synthetic off-list option', () => {
+    // 10080 is off-list for timed events — synthetic option must appear
+    renderForm({
+      mode: 'edit',
+      uid: 'offlist-10080-uid',
+      eventOccurrence: TIMED_OFFLIST_10080_OCCURRENCE,
+    });
+
+    const reminderSelect = document.querySelector('#event-reminder') as HTMLSelectElement;
+    expect(reminderSelect).not.toBeNull();
+    expect(reminderSelect.value).toBe('10080');
+    // The synthetic option text comes from humanizeReminderLead(10080) = '7 days before'
+    // (not one of the standard timed preset labels)
+    const selectedOption = reminderSelect.options[reminderSelect.selectedIndex];
+    expect(selectedOption).not.toBeNull();
+    expect(selectedOption.value).toBe('10080');
+  });
+
+  it('WR-03: timed event with reminderLeadMinutes=10080 shows helper text (not suppressed by allday preset membership)', () => {
+    // Before the fix: helper text uses `!TIMED && !ALLDAY` — since 10080 IS in ALLDAY,
+    // the condition is false → helper text hidden. After fix: only active (timed) set used.
+    renderForm({
+      mode: 'edit',
+      uid: 'offlist-10080-uid',
+      eventOccurrence: TIMED_OFFLIST_10080_OCCURRENCE,
+    });
+
+    // Helper text must be visible for a timed off-list value in edit mode
+    const helperText = screen.queryByText(/Custom reminder kept/i);
+    expect(helperText).not.toBeNull();
   });
 });
