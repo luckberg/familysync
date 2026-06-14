@@ -1246,7 +1246,7 @@ describe('EventForm — Phase 11 reminder picker (Plan 04)', () => {
  * This field is added by Plan 05 — before the fix, CalendarOccurrence does not carry it,
  * so the form cannot distinguish custom from no-reminder.
  */
-const CUSTOM_ALARM_OCCURRENCE: CalendarOccurrence & { reminderIsCustom?: boolean } = {
+const CUSTOM_ALARM_OCCURRENCE: CalendarOccurrence = {
   id: 'custom-alarm-uid::2026-12-15',
   uid: 'custom-alarm-uid',
   calendarId: 1,
@@ -1280,7 +1280,7 @@ describe('EventForm — Phase 11 Plan 05 CR-01: custom alarm round-trip', () => 
     renderForm({
       mode: 'edit',
       uid: 'custom-alarm-uid',
-      eventOccurrence: CUSTOM_ALARM_OCCURRENCE as CalendarOccurrence,
+      eventOccurrence: CUSTOM_ALARM_OCCURRENCE,
     });
 
     const reminderSelect = document.querySelector('#event-reminder') as HTMLSelectElement;
@@ -1293,7 +1293,7 @@ describe('EventForm — Phase 11 Plan 05 CR-01: custom alarm round-trip', () => 
     renderForm({
       mode: 'edit',
       uid: 'custom-alarm-uid',
-      eventOccurrence: CUSTOM_ALARM_OCCURRENCE as CalendarOccurrence,
+      eventOccurrence: CUSTOM_ALARM_OCCURRENCE,
     });
 
     // The read-only "Custom (kept)" option must be visible
@@ -1307,7 +1307,7 @@ describe('EventForm — Phase 11 Plan 05 CR-01: custom alarm round-trip', () => 
     renderForm({
       mode: 'edit',
       uid: 'custom-alarm-uid',
-      eventOccurrence: CUSTOM_ALARM_OCCURRENCE as CalendarOccurrence,
+      eventOccurrence: CUSTOM_ALARM_OCCURRENCE,
     });
 
     // Change the title to simulate a real edit
