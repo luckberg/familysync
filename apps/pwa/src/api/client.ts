@@ -671,9 +671,9 @@ export async function postSetupCredential(payload: SetupCredentialPayload): Prom
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      providerType: 'caldav',
       fastmailEmail: payload.fastmailEmail,
       appPassword: payload.appPassword,
+      // providerType omitted — not in credentialSchema; server hard-codes 'caldav'
     }),
   });
 
