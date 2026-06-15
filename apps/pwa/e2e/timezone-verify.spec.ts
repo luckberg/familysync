@@ -4,8 +4,9 @@
  * Verifies the admin Timezone section with the real 18-02 API endpoints.
  * Runs on desktop profile only (admin UI is desktop-focused).
  *
- * NOTE: the IANA picker input is type="text" with list="iana-zones" which gives
- * it the ARIA combobox role (not textbox) in Chromium.
+ * NOTE: the IANA picker is a native <select> grouped by region, which has the
+ * ARIA combobox role. Selecting a zone uses selectOption (not fill), and the
+ * option's value is the full IANA id even though its visible label is shortened.
  */
 import { test, expect } from '@playwright/test';
 
@@ -22,12 +23,12 @@ test.describe('Admin Timezone section — 18-04 round-trip', () => {
     await expect(page.getByRole('region', { name: 'Timezone' })).toBeVisible();
   });
 
-  test('Timezone input (combobox) is visible and pre-filled', async ({ page }) => {
-    // ARIA role for <input type="text" list="iana-zones"> is combobox
+  test('Timezone picker (combobox) is visible and pre-filled', async ({ page }) => {
+    // Native <select> has the combobox role
     const input = page.getByRole('combobox', { name: 'Household timezone' });
     await expect(input).toBeVisible();
     const val = await input.inputValue();
-    expect(val.length, 'Input should have a non-empty timezone').toBeGreaterThan(0);
+    expect(val.length, 'Picker should have a non-empty timezone').toBeGreaterThan(0);
   });
 
   test('Save is enabled on first run when timezone is not yet explicit (WR-01)', async ({ page }) => {
@@ -45,10 +46,10 @@ test.describe('Admin Timezone section — 18-04 round-trip', () => {
     await expect(saveBtn).toBeEnabled();
   });
 
-  test('Changing the input enables Save', async ({ page }) => {
+  test('Changing the selection enables Save', async ({ page }) => {
     const tzSection = page.getByRole('region', { name: 'Timezone' });
     const input = page.getByRole('combobox', { name: 'Household timezone' });
-    await input.fill('America/Chicago');
+    await input.selectOption('America/Chicago');
     const saveBtn = tzSection.getByRole('button', { name: /Save/ });
     await expect(saveBtn).toBeEnabled();
   });
@@ -58,7 +59,7 @@ test.describe('Admin Timezone section — 18-04 round-trip', () => {
     const tzSection = page.getByRole('region', { name: 'Timezone' });
 
     // Set to a known value
-    await input.fill('America/Chicago');
+    await input.selectOption('America/Chicago');
     const saveBtn = tzSection.getByRole('button', { name: /^Save$/ });
     await expect(saveBtn).toBeEnabled();
     await saveBtn.click();
