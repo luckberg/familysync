@@ -27,9 +27,9 @@ import { Hono } from 'hono';
 import type { Context } from 'hono';
 import { zValidator } from '@hono/zod-validator';
 import { z } from 'zod';
-import { eq, sql } from 'drizzle-orm';
+import { eq, sql, and, isNull } from 'drizzle-orm';
 import { db } from '../db/client.js';
-import { users, appConfig } from '../db/schema.js';
+import { users, appConfig, memberCredentials } from '../db/schema.js';
 import { isSetupLocked } from '../lib/setupGuard.js';
 import { COLOR_PALETTE } from '../auth/user.js';
 import {
@@ -351,6 +351,21 @@ setupRouter.post('/credential', zValidator('json', credentialSchema, noEchoHook)
 setupRouter.post('/complete', async (c) => {
   const locked = await isSetupLocked();
   if (locked) return c.json({ error: 'Setup already complete' }, 423);
+
+  // IN-02: Guard against skipping the credential step — require an unclaimed user
+  // with an associated credential before locking setup. Without this check an operator
+  // could call /complete directly, producing a state where setup_complete=true but no
+  // admin user exists: first OIDC login creates a non-admin with no credential.
+  const [unclaimedWithCred] = await db
+    .select({ id: users.id })
+    .from(users)
+    .innerJoin(memberCredentials, eq(memberCredentials.userId, users.id))
+    .where(and(isNull(users.oidcIss), eq(users.claimed, false)))
+    .limit(1);
+
+  if (!unclaimedWithCred) {
+    return c.json({ error: 'Cannot lock setup: no credential configured' }, 422);
+  }
 
   await db
     .insert(appConfig)
