@@ -11,7 +11,11 @@ import { listsRouter, listItemsRouter } from './routes/lists.js';
 import { pushRouter } from './routes/push.js';
 import { adminRouter } from './routes/admin.js';
 import { setupRouter } from './routes/setup.js';
-import { oidcAuthMiddleware, processOAuthCallback } from './auth/middleware.js';
+import {
+  oidcAuthMiddleware,
+  processOAuthCallback,
+  oidcConfigFallbackMiddleware,
+} from './auth/middleware.js';
 import { devAuthBypass } from './auth/devBypass.js';
 import { persistSessionCookie } from './auth/persistSessionCookie.js';
 import { startBrokerPoller } from './broker/poller.js';
@@ -56,6 +60,13 @@ app.use('/api/*', devAuthBypass());
 // OIDC_AUTH_EXTERNAL_URL is MANDATORY behind Pangolin to construct the correct
 // redirect_uri (Pitfall 1). Set it to https://familysync.<domain>.
 if (!devBypassActive) {
+  // Phase 12 / D-02 / D-03: env-OR-app_config fallback for non-secret OIDC config.
+  // Reads OIDC_ISSUER, OIDC_CLIENT_ID, OIDC_AUTH_EXTERNAL_URL from app_config when
+  // absent from process.env — so a fresh unconfigured instance does not crash at boot
+  // and a wizard-configured instance reads the DB values before a container restart.
+  // A2 CONFIRMED: oidcAuthMiddleware() reads process.env per-request (call time), so
+  // injecting into process.env here is safe and effective (see auth/middleware.ts A2 note).
+  app.use('/api/*', oidcConfigFallbackMiddleware);
   app.use('/api/*', oidcAuthMiddleware());
   // Re-issues the session-scoped oidc-auth cookie as persistent so PWA sessions survive close (AUTH-02).
   app.use('/api/*', persistSessionCookie());
