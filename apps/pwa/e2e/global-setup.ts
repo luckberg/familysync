@@ -109,6 +109,13 @@ export default async function globalSetup(): Promise<void> {
     await conn.execute('TRUNCATE TABLE calendar_events');
     await conn.execute('SET FOREIGN_KEY_CHECKS=1');
 
+    // Phase 18: clear any stored household timezone so the timezone spec always
+    // starts from the first-run (isExplicitlySet:false) state. app_config is NOT
+    // truncated above (it can hold other non-test config), so delete only this key.
+    // Without this, a prior run's saved value leaks across runs and makes the
+    // first-run / persist-across-reload timezone assertions non-deterministic.
+    await conn.execute("DELETE FROM app_config WHERE `key` = 'household_timezone'");
+
     // Seed the dev-bypass admin user row for id=1 (D-01 dev note, Phase 10).
     // DEV_USER (id=1) is injected by devBypass.ts WITHOUT a DB upsert, so the users table
     // has no row for id=1 by default. requireAdmin (Plan 02) does a DB lookup and would 403
