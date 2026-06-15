@@ -502,10 +502,10 @@ function Step2Config({ onBack, onSuccess, stepHeadingRef }: Step2Props) {
     }
 
     configMutation.mutate({
-      app_url: appUrl.trim(),
-      oidc_issuer: oidcIssuer.trim(),
-      oidc_client_id: oidcClientId.trim(),
-      vapid_public_key: vapidPublicKey.trim(),
+      appExternalUrl: appUrl.trim(),
+      oidcIssuer: oidcIssuer.trim(),
+      oidcClientId: oidcClientId.trim(),
+      vapidPublicKey: vapidPublicKey.trim(),
     });
   }
 
