@@ -10,6 +10,7 @@ import { sseRouter } from './routes/sse.js';
 import { listsRouter, listItemsRouter } from './routes/lists.js';
 import { pushRouter } from './routes/push.js';
 import { adminRouter } from './routes/admin.js';
+import { setupRouter } from './routes/setup.js';
 import { oidcAuthMiddleware, processOAuthCallback } from './auth/middleware.js';
 import { devAuthBypass } from './auth/devBypass.js';
 import { persistSessionCookie } from './auth/persistSessionCookie.js';
@@ -36,6 +37,12 @@ app.get('/callback', (c) => processOAuthCallback(c));
 
 // GET /health — unauthenticated, mounted BEFORE the OIDC guard (T-01-03, T-02-05)
 app.route('/health', healthRouter);
+
+// /api/setup/* — pre-auth wizard surface; mounted BEFORE the /api/* middleware chain
+// so the wizard is never caught by devAuthBypass or oidcAuthMiddleware (Pitfall 1 / T-12-09).
+// Mirrors the /health pre-auth pattern. isSetupLocked() in each handler provides the
+// 423 lock after setup is complete (SETUP-04 / D-10).
+app.route('/api/setup', setupRouter);
 
 // Dev-auth bypass — no-op passthrough unless DEV_AUTH_BYPASS=true AND NODE_ENV!='production'.
 // When active, injects DEV_USER into the Hono context and the OIDC guard is NOT mounted.
