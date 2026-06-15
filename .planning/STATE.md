@@ -2,10 +2,10 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Operability & Polish
-status: completed
+status: "Phase 18 shipped — PR #21"
 stopped_at: Phase 18 Plan 03 complete — broker rewire done; plan 4 of 4 is next
-last_updated: "2026-06-15T03:08:19.109Z"
-last_activity: 2026-06-15 -- Phase 18 marked complete
+last_updated: "2026-06-15T13:15:22.076Z"
+last_activity: 2026-06-15
 progress:
   total_phases: 23
   completed_phases: 9
@@ -27,8 +27,8 @@ See: .planning/PROJECT.md (updated 2026-06-10)
 
 Phase: 18 — COMPLETE
 Plan: 4 of 4
-Status: Phase 18 complete
-Last activity: 2026-06-15 -- Phase 18 marked complete
+Status: Phase 18 shipped — PR #21
+Last activity: 2026-06-15
 
 ### ✅ Resolved Checkpoint — Phase 15 Plan 15-03 Task 2 (human-action)
 
