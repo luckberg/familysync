@@ -415,6 +415,7 @@ At ≤767px (`window.matchMedia('(max-width: 767px)')` in `apps/pwa/src/App.tsx`
 | 15. Doc-Only CI Skip + MD Lint   | v1.1 | 3/3 | Complete    | 2026-06-12 |
 | 16. CI Dep Audit, Sec & Img Hyg  | v1.1 | 6/6 | Complete    | 2026-06-13 |
 | 17. UI Optimization & Polish     | v1.1 | 0/?   | Not started | -       |
+| 18. Auto Timezone Detection      | v1.1 | 4/4 | Complete    | 2026-06-14 |
 
 ## Backlog
 
