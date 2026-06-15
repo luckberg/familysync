@@ -97,6 +97,24 @@ describe('getHouseholdTimezone', () => {
     const result = await getHouseholdTimezone(mockDb as never);
     expect(result).toBe('Europe/London');
   });
+
+  it('treats an empty process.env.TZ as unset and falls through to the Intl zone (WR-01)', async () => {
+    mockDb.select.mockReturnValue(makeSelectChain([]));
+    process.env.TZ = '';
+
+    const expected = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const result = await getHouseholdTimezone(mockDb as never);
+    expect(result).toBe(expected);
+  });
+
+  it('treats a whitespace-only process.env.TZ as unset and falls through to the Intl zone (WR-01)', async () => {
+    mockDb.select.mockReturnValue(makeSelectChain([]));
+    process.env.TZ = '   ';
+
+    const expected = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const result = await getHouseholdTimezone(mockDb as never);
+    expect(result).toBe(expected);
+  });
 });
 
 describe('isValidIanaTimezone', () => {
