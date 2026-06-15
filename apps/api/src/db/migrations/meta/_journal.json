@@ -15,6 +15,13 @@
       "when": 1781374816375,
       "tag": "0001_famous_mad_thinker",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1781545048917,
+      "tag": "0002_lethal_millenium_guard",
+      "breakpoints": true
     }
   ]
 }
