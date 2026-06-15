@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Operability & Polish
-status: executing
+status: verifying
 stopped_at: Phase 12 Plan 03 complete — first-login-claims implemented; plan 4 of 4 is next
-last_updated: "2026-06-15T18:16:49.451Z"
+last_updated: "2026-06-15T18:35:51.373Z"
 last_activity: 2026-06-15
 progress:
   total_phases: 24
-  completed_phases: 10
+  completed_phases: 11
   total_plans: 40
-  completed_plans: 39
-  percent: 42
+  completed_plans: 40
+  percent: 46
 ---
 
 # Project State
@@ -27,7 +27,7 @@ See: .planning/PROJECT.md (updated 2026-06-10)
 
 Phase: 12 (initial-setup-wizard) — EXECUTING
 Plan: 4 of 4
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-06-15
 
 ### ✅ Resolved Checkpoint — Phase 15 Plan 15-03 Task 2 (human-action)
@@ -264,8 +264,8 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-15T18:16:49.435Z
-Stopped at: Phase 12 Plan 03 complete — first-login-claims implemented; plan 4 of 4 is next
+Last session: 2026-06-15T18:35:51.354Z
+Stopped at: Phase 12 Plan 04 Tasks 1-3 complete — paused at Task 4 human-verify checkpoint (Docker rebuild + fresh-DB e2e verification needed)
 Resume file: None
 
 ## Operator Next Steps
