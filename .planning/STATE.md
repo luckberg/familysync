@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Operability & Polish
-status: executing
-stopped_at: Completed 11-04-PLAN.md
-last_updated: "2026-06-14T12:31:06.011Z"
-last_activity: 2026-06-14
+status: "Phase 18 shipped — PR #21"
+stopped_at: Phase 18 Plan 03 complete — broker rewire done; plan 4 of 4 is next
+last_updated: "2026-06-15T13:15:22.076Z"
+last_activity: 2026-06-15
 progress:
   total_phases: 23
   completed_phases: 9
-  total_plans: 32
-  completed_plans: 32
+  total_plans: 37
+  completed_plans: 36
   percent: 39
 ---
 
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-10)
 
 **Core value:** One color-coded family calendar (shared + personal) and shared lists from a single low-friction PWA — cross-ecosystem, no app store
-**Current focus:** Phase 11 — per-event-reminders
+**Current focus:** Phase 18 — auto-timezone-detection-and-ability-to-change-timezone
 
 ## Current Position
 
-Phase: 13
-Plan: Not started
-Status: Ready to execute
-Last activity: 2026-06-14
+Phase: 18 — COMPLETE
+Plan: 4 of 4
+Status: Phase 18 shipped — PR #21
+Last activity: 2026-06-15
 
 ### ✅ Resolved Checkpoint — Phase 15 Plan 15-03 Task 2 (human-action)
 
@@ -107,6 +107,10 @@ _Updated after each plan completion_
 | Phase 10-admin-role-settings P03 | 720 | 3 tasks | 6 files |
 | Phase 10-admin-role-settings P04 | 1315 | 3 tasks | 8 files |
 | Phase 11-per-event-reminders P11-04 | 60 | 3 tasks | 4 files |
+| Phase 18-auto-timezone-detection-and-ability-to-change-timezone P01 | 2 | 2 tasks | 2 files |
+| Phase 18 P02 | 3 | 2 tasks | 2 files |
+| Phase 18 P03 | 28 | 2 tasks | 4 files |
+| Phase 18 P04 | 15 | 3 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -184,6 +188,7 @@ Recent decisions affecting current work:
 - [Phase ?]: D-CLIENT-TYPES: reminderLeadMinutes required on CalendarOccurrence, optional on CreateEventPayload (absent=no-change D-08)
 - [Phase ?]: D-PAYLOAD-ABSENT: __custom__ unchanged → field omitted from payload; server hasOwnProperty check preserves original VALARM (D-08)
 - [Phase ?]: D-NULL-FALLBACK: occurrence.reminderLeadMinutes===null mapped to None; occurrence cannot distinguish absolute/multi-VALARM from no-reminder; rely on server-side preserve (absent payload)
+- [Phase ?]: D-05/18-03: three all-day broker sites now route through getHouseholdTimezone(db)
 
 ### Roadmap Evolution
 
@@ -252,8 +257,8 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-14T10:57:47.923Z
-Stopped at: Completed 11-04-PLAN.md
+Last session: 2026-06-15T02:46:09.800Z
+Stopped at: Phase 18 Plan 03 complete — broker rewire done; plan 4 of 4 is next
 Resume file: None
 
 ## Operator Next Steps
