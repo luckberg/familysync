@@ -142,6 +142,8 @@ function wireMockChain() {
   // mockFromFn differentiates by table argument using Symbol.for('drizzle:Name'):
   // - memberCredentials → returns FAKE_CRED_ROW (so loadClientForUser succeeds by default)
   // - calendarEvents → returns mockWhereCalEvents (etag re-read for WR-02)
+  // - app_config → returns empty row array (D-06 fallback: no stored TZ → Intl fallback)
+  //   getHouseholdTimezone(db) chain: .from(appConfig).where(...).limit(1) → []
   // - calendarOutbox (and anything else) → returns mockWherePending (pending-rows + sibling-status)
   // JSON.stringify throws on circular Drizzle table structures; use Symbol identity instead.
   mockFromFn.mockImplementation((table: unknown) => {
@@ -159,6 +161,13 @@ function wireMockChain() {
           where: vi.fn().mockReturnValue({ limit: mockWhereCalEvents }),
         }),
       };
+    }
+    if (tableName === 'app_config') {
+      // D-06: default = no stored timezone row → getHouseholdTimezone falls back to
+      // process.env.TZ → Intl. The where().limit(1) chain must be mockable.
+      // Plan 18-03 tests override this via wireMockChainWithTz to inject a stored zone.
+      const limitFn = vi.fn().mockResolvedValue([]); // no stored row → D-06 fallback
+      return { where: vi.fn().mockReturnValue({ limit: limitFn }) };
     }
     return { where: mockWherePending };
   });

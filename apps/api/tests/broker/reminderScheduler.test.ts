@@ -59,21 +59,32 @@ function makeSelectMock(rows: unknown[]) {
 }
 
 /**
- * Setup the db.select mock so the FIRST call (timed query) returns `timedRows`
- * and the SECOND call (all-day query) returns `allDayRows` (default empty).
+ * Setup the db.select mock so the FIRST call (timed query) returns `timedRows`,
+ * the SECOND call (all-day query) returns `allDayRows` (default empty), and the
+ * THIRD call (getHouseholdTimezone app_config lookup, Plan 18-03) returns no row
+ * so the D-06 fallback fires (process.env.TZ → Intl).
  *
- * runReminderCheck() issues two sequential db.select() calls:
+ * runReminderCheck() after the Plan 18-03 rewire issues three sequential db.select() calls:
  *   1st: timed events query
  *   2nd: all-day events query
+ *   3rd: getHouseholdTimezone → SELECT value FROM app_config WHERE key='household_timezone'
+ *
+ * Existing tests that pin process.env.TZ rely on the D-06 fallback (empty app_config row),
+ * so the third call returning no row keeps them green unchanged.
+ *
+ * To test a stored timezone (D-05), use mockThreeQueries instead.
  */
 function mockTwoQueries(
   db: { select: ReturnType<typeof vi.fn> },
   timedRows: unknown[],
   allDayRows: unknown[] = [],
 ) {
+  // Reset pending once-values to prevent cross-test queue contamination.
+  db.select.mockReset();
   db.select
     .mockReturnValueOnce(makeSelectMock(timedRows))
-    .mockReturnValueOnce(makeSelectMock(allDayRows));
+    .mockReturnValueOnce(makeSelectMock(allDayRows))
+    .mockReturnValueOnce(makeAppConfigSelectMock(null)); // null → D-06 fallback (no stored TZ)
 }
 
 function makeEventRow(overrides: {

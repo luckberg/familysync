@@ -48,6 +48,7 @@ import { calendarEvents, pushSubscriptions } from '../db/schema.js';
 import { dispatchPush } from '../lib/pushDispatcher.js';
 import { computeAlertInstantUtc } from './vevent.js';
 import type { NotificationPayload } from '../lib/pushDispatcher.js';
+import { getHouseholdTimezone } from '../lib/householdTimezone.js';
 
 // Maximum lead time preset (2880 min = 2 days for timed; 7 days for all-day is handled separately)
 // Pre-filter window upper bound for timed events: fetch events starting up to MAX_LEAD_MINUTES out.
@@ -244,7 +245,9 @@ export async function runReminderCheck(now = new Date()): Promise<void> {
   }
 
   // Process ALL-DAY events
-  const serverTz = process.env.TZ ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
+  // D-05: read the stored household timezone through the single accessor (no inline fallback).
+  // D-06: getHouseholdTimezone falls back to process.env.TZ → Intl when no row is stored.
+  const serverTz = await getHouseholdTimezone(db);
   for (const row of allDayRows) {
     // Drizzle's date() column type is Date|null in TS but mysql2 returns ISO string at runtime
     const dtstartDate = row.dtstartDate as unknown as string; // 'YYYY-MM-DD'
