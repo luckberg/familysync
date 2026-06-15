@@ -156,6 +156,11 @@ export async function upsertUser(oidcIss: string, oidcSub: string, displayName?:
   const shouldBeAdmin = flagRow?.value !== 'true' && Number(count) === 0;
 
   // 5. Insert new user row
+  // claimed=true: an OIDC-created user is identity-bound at insert time and is
+  // never a pending wizard bootstrap user. Setting this explicitly prevents the
+  // TOCTOU guard in POST /credential (which counts WHERE oidc_iss IS NULL AND
+  // claimed = false) from ever treating a fresh OIDC insert as an unclaimed
+  // wizard row (WR-01).
   // mysql2 has no RETURNING clause — use $returningId() then re-select
   const [inserted] = await db
     .insert(users)
@@ -165,6 +170,7 @@ export async function upsertUser(oidcIss: string, oidcSub: string, displayName?:
       displayName: displayName ?? null,
       color,
       isAdmin: shouldBeAdmin,
+      claimed: true,
     })
     .$returningId();
 

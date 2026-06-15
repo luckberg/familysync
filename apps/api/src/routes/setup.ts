@@ -259,11 +259,15 @@ setupRouter.post('/credential', zValidator('json', credentialSchema, noEchoHook)
   let localUser: typeof users.$inferSelect | undefined;
   try {
     localUser = await db.transaction(async (tx) => {
-      // Serialise: at most one unclaimed admin row may exist (WR-02).
+      // Serialise: at most one unclaimed wizard bootstrap row may exist (WR-02).
+      // The filter is (oidc_iss IS NULL AND claimed = false) — the precise definition
+      // of a "pending wizard bootstrap user" — so that OIDC-created rows (which are
+      // born with claimed=true after WR-01 fix, but could theoretically be claimed=false
+      // on legacy data) are never counted here (WR-01 defense-in-depth).
       // Cast through unknown — Drizzle mysql2 execute() returns [rows, fields] for SELECTs;
       // the generic type parameter on execute() is not sufficient to type the result correctly.
       const countRows = (await tx.execute(
-        sql`SELECT COUNT(*) AS count FROM users WHERE claimed = false FOR UPDATE`,
+        sql`SELECT COUNT(*) AS count FROM users WHERE oidc_iss IS NULL AND claimed = false FOR UPDATE`,
       )) as unknown as [{ count: string | number }[], unknown];
       const unclaimedCount = Number(countRows[0][0]?.count ?? 0);
       if (unclaimedCount > 0) {

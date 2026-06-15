@@ -441,6 +441,55 @@ describe('upsertUser', () => {
     // select must only have been called once (identity lookup, then early-return)
     expect(mockDb.select).toHaveBeenCalledTimes(1);
   });
+
+  // WR-01: upsertUser's fresh OIDC insert must set claimed=true.
+  // An OIDC-created user is identity-bound at insert time and must NOT be born
+  // with claimed=false, which would make it indistinguishable from a pending
+  // wizard bootstrap user (oidcIss IS NULL AND claimed=false) in the TOCTOU guard.
+  it('WR-01: fresh OIDC insert sets claimed=true (OIDC user is never a pending wizard user)', async () => {
+    const iss = 'https://auth.example.com';
+    const sub = 'sub-wr01-claimed';
+
+    let selectCallCount = 0;
+    mockDb.select.mockImplementation(() => {
+      selectCallCount++;
+      if (selectCallCount === 1) return makeSelectChain([]); // identity lookup — not found
+      if (selectCallCount === 2) return makeSelectChain([]); // setup_complete — not set
+      if (selectCallCount === 3) {
+        // Used-colors query
+        return { from: vi.fn().mockResolvedValue([]) };
+      }
+      if (selectCallCount === 4) {
+        // Admin COUNT
+        return makeSelectChain([{ count: 0 }]);
+      }
+      // Re-fetch after insert
+      return makeSelectChain([
+        {
+          id: 20,
+          oidcIss: iss,
+          oidcSub: sub,
+          displayName: null,
+          color: COLOR_PALETTE[0],
+          isAdmin: true,
+          claimed: true,
+          createdAt: new Date(),
+        },
+      ]);
+    });
+
+    mockDb.insert.mockReturnValue(makeInsertChain([{ id: 20 }]));
+
+    await upsertUser(iss, sub);
+
+    // The insert values must include claimed: true
+    const insertValues = mockDb.insert.mock.results[0]?.value?.values.mock.calls[0]?.[0];
+    expect(insertValues).toBeDefined();
+    expect(insertValues.claimed).toBe(true);
+    // And it must carry a real oidcIss (not null — distinguishable from wizard row)
+    expect(insertValues.oidcIss).toBe(iss);
+    expect(insertValues.oidcSub).toBe(sub);
+  });
 });
 
 // ── Plan 12-03: D-08 first-login-claims (Wave-2 GREEN — full test implementations) ──

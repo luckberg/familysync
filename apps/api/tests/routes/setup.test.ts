@@ -478,6 +478,39 @@ describe('POST /api/setup/credential', () => {
     const body = JSON.parse(bodyText) as { error: string };
     expect(body.error).toBe('Invalid request');
   });
+
+  // WR-01: TOCTOU guard must ignore OIDC users that happen to have claimed=false
+  // (oidcIss IS NOT NULL). Only wizard bootstrap users (oidcIss IS NULL AND claimed=false)
+  // must trigger the DUPLICATE_UNCLAIMED guard. This prevents a partially-bootstrapped
+  // instance (where an OIDC user somehow exists pre-setup) from permanently blocking
+  // the wizard credential step with 409.
+  it('WR-01: TOCTOU guard ignores claimed=false OIDC users (oidcIss NOT NULL) — credential step still succeeds', async () => {
+    // Seed an OIDC user with claimed=false to simulate the latent bug scenario.
+    // After the WR-01 fix upsertUser always inserts claimed=true for OIDC users, but
+    // this tests that the guard's WHERE clause is narrowed correctly for defense-in-depth.
+    await db.insert(users).values({
+      oidcIss: 'https://auth.test.setup',
+      oidcSub: `sub-wr01-oidc-claimed-false-${Date.now()}`,
+      displayName: 'OIDC User With claimed=false',
+      color: '#4A90D9',
+      isAdmin: false,
+      claimed: false,  // legacy/hypothetical — oidcIss is NOT NULL
+    });
+
+    mockValidateCredentialShouldThrow = false;
+
+    const app = await getApp();
+    const res = await app.fetch(
+      jsonRequest('POST', '/api/setup/credential', {
+        fastmailEmail: 'operator@fastmail.com',
+        appPassword: 'valid-app-password-wr01',
+      }),
+    );
+    // Must succeed — the OIDC-with-oidcIss row must NOT block the wizard
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { ok: boolean };
+    expect(body.ok).toBe(true);
+  });
 });
 
 // ===========================================================================
