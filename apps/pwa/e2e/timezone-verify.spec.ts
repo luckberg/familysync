@@ -30,11 +30,19 @@ test.describe('Admin Timezone section — 18-04 round-trip', () => {
     expect(val.length, 'Input should have a non-empty timezone').toBeGreaterThan(0);
   });
 
-  test('Save button is disabled when timezone is unchanged', async ({ page }) => {
+  test('Save is enabled on first run when timezone is not yet explicit (WR-01)', async ({ page }) => {
+    // On first run the GET returns isExplicitlySet:false with the detected zone
+    // pre-filled. Saving that value to make the choice explicit is a meaningful
+    // action, so Save must be ENABLED even though the input matches the displayed
+    // default. (The disabled-when-unchanged behaviour for an already-explicit
+    // value is covered by the "Save persists" test below, which re-disables Save
+    // after a successful save.)
     const tzSection = page.getByRole('region', { name: 'Timezone' });
+    // Confirm we are in the first-run (system-default) state for this assertion.
+    await expect(tzSection.getByText('Using system default')).toBeVisible();
     const saveBtn = tzSection.getByRole('button', { name: /Save|Saving/ });
     await expect(saveBtn).toBeVisible();
-    await expect(saveBtn).toBeDisabled();
+    await expect(saveBtn).toBeEnabled();
   });
 
   test('Changing the input enables Save', async ({ page }) => {
