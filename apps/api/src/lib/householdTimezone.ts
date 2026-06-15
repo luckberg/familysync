@@ -22,9 +22,7 @@ import { appConfig } from '../db/schema.js';
  * This is the D-05 single source of truth for the server-side all-day "9 AM local"
  * reminder computation in reminderScheduler.ts and outboxWorker.ts.
  */
-export async function getHouseholdTimezone(
-  db: MySql2Database<typeof schema>,
-): Promise<string> {
+export async function getHouseholdTimezone(db: MySql2Database<typeof schema>): Promise<string> {
   const [row] = await db
     .select({ value: appConfig.value })
     .from(appConfig)
