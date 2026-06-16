@@ -117,6 +117,11 @@ None — no external service configuration required.
 - Remaining UAT gaps (if any from 12-05/12-06) are tracked in their own gap-closure plans; this plan scoped only gaps 5 & 6.
 - Pre-existing PWA lint debt deferred (see deferred-items.md) — does not block this plan's UI behavior.
 
+## Self-Check: PASSED
+
+- All 5 created/modified files present on disk.
+- All 3 commits (`fdcb4dc`, `2b3569f`, `96c4913`) present in git history.
+
 ---
 *Phase: 12-initial-setup-wizard*
 *Completed: 2026-06-16*
