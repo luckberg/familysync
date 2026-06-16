@@ -2,33 +2,33 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Operability & Polish
-status: "Phase 18 shipped — PR #21"
-stopped_at: Phase 18 Plan 03 complete — broker rewire done; plan 4 of 4 is next
-last_updated: "2026-06-15T13:15:22.076Z"
-last_activity: 2026-06-15
+status: "Phase 12 shipped — PR #22"
+stopped_at: Completed 12-06-PLAN.md (UAT gaps 2+3 closed)
+last_updated: "2026-06-16T20:24:41.714Z"
+last_activity: 2026-06-16
 progress:
-  total_phases: 23
-  completed_phases: 9
-  total_plans: 37
-  completed_plans: 36
-  percent: 39
+  total_phases: 24
+  completed_phases: 10
+  total_plans: 44
+  completed_plans: 43
+  percent: 42
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-06-10)
+See: .planning/PROJECT.md (updated 2026-06-16)
 
 **Core value:** One color-coded family calendar (shared + personal) and shared lists from a single low-friction PWA — cross-ecosystem, no app store
-**Current focus:** Phase 18 — auto-timezone-detection-and-ability-to-change-timezone
+**Current focus:** Phase 13 — real-lint-gate-eslint
 
 ## Current Position
 
-Phase: 18 — COMPLETE
-Plan: 4 of 4
-Status: Phase 18 shipped — PR #21
-Last activity: 2026-06-15
+Phase: 13
+Plan: Not started
+Status: Phase 12 shipped — PR #22
+Last activity: 2026-06-16
 
 ### ✅ Resolved Checkpoint — Phase 15 Plan 15-03 Task 2 (human-action)
 
@@ -38,7 +38,7 @@ Done 2026-06-12. Gitea branch protection on `main` now requires EXACTLY `CI / fa
 
 **Velocity:**
 
-- Total plans completed: 48
+- Total plans completed: 55
 - Average duration: -
 - Total execution time: 0 hours
 
@@ -56,6 +56,7 @@ Done 2026-06-12. Gitea branch protection on `main` now requires EXACTLY `CI / fa
 | 16 | 6 | - | - |
 | 10 | 4 | - | - |
 | 11 | 5 | - | - |
+| 12 | 7 | - | - |
 
 **Recent Trend:**
 
@@ -111,6 +112,10 @@ _Updated after each plan completion_
 | Phase 18 P02 | 3 | 2 tasks | 2 files |
 | Phase 18 P03 | 28 | 2 tasks | 4 files |
 | Phase 18 P04 | 15 | 3 tasks | 3 files |
+| Phase 12 P01 | 8 | 4 tasks | 10 files |
+| Phase 12 P02 | 15 | 3 tasks | 6 files |
+| Phase 12 P03 | 8 | 1 tasks | 2 files |
+| Phase 12 P06 | 8 | 2 tasks tasks | 3 files files |
 
 ## Accumulated Context
 
@@ -119,6 +124,9 @@ _Updated after each plan completion_
 Decisions are logged in PROJECT.md Key Decisions table.
 Recent decisions affecting current work:
 
+- D-07-CJS-IMPORT (2026-06-15, 12-01): web-push is CJS — ESM scripts must use default import then destructure (`import webpush from '...'; const { generateVAPIDKeys } = webpush`). Named ESM export form fails at Node 22 (SyntaxError).
+- D-07-BACKFILL (2026-06-15, 12-01): 0002 migration appends `UPDATE users SET claimed=true WHERE oidc_iss IS NOT NULL` — prevents first-login-claims (D-08) matching pre-existing OIDC users.
+- D-07-NULL-UNIQUE (2026-06-15, 12-01): kept uniq_oidc_identity unchanged — MariaDB NULL+NULL pairs are DISTINCT in unique indexes, correctly allowing multiple unclaimed wizard rows.
 - D-13-ESLint-PIN (2026-06-11, 13-01): eslint pinned to 9.39.4 — ESLint 10 breaks eslint-plugin-react@7.37.5 at runtime ("getFilename is not a function", jsx-eslint#3977). Unpin when plugin releases ESLint 10 support.
 - D-13-JSX-SCOPE (2026-06-11, 13-01): react/react-in-jsx-scope disabled explicitly — flat.recommended enables it at error; PWA uses jsx:react-jsx (React 19 automatic transform), React import not required in JSX files.
 - D-PROBE-01 (2026-06-11, 08-01): runs-on must be ubuntu-latest — runner has no self-hosted label; all downstream ci.yml workflows use ubuntu-latest.
@@ -189,6 +197,9 @@ Recent decisions affecting current work:
 - [Phase ?]: D-PAYLOAD-ABSENT: __custom__ unchanged → field omitted from payload; server hasOwnProperty check preserves original VALARM (D-08)
 - [Phase ?]: D-NULL-FALLBACK: occurrence.reminderLeadMinutes===null mapped to None; occurrence cannot distinguish absolute/multi-VALARM from no-reminder; rely on server-side preserve (absent payload)
 - [Phase ?]: D-05/18-03: three all-day broker sites now route through getHouseholdTimezone(db)
+- [Phase ?]: D-12-03-EMAIL-GREP (2026-06-15, 12-03): claims.email in deriveDisplayName is display-name only; claim branch has zero email refs; D-10 upheld
+- [Phase 12-06]: D-12-06-VAPID-EQ: validate/vapid compares submitted PUBLIC key (app_config.vapid_public_key) to process.env.VAPID_PUBLIC_KEY; mismatched/absent 400s. Private key stays env-only, never compared/returned (T-12-06).
+- [Phase 12-06]: D-12-06-DBNAME: GET /api/setup/status returns non-secret dbName from process.env.DB_NAME only; no DB_HOST/DB_USER/DB_PASSWORD in any response.
 
 ### Roadmap Evolution
 
@@ -257,8 +268,8 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-15T02:46:09.800Z
-Stopped at: Phase 18 Plan 03 complete — broker rewire done; plan 4 of 4 is next
+Last session: 2026-06-16T01:15:09.630Z
+Stopped at: Completed 12-06-PLAN.md (UAT gaps 2+3 closed)
 Resume file: None
 
 ## Operator Next Steps

@@ -10,7 +10,12 @@ import { sseRouter } from './routes/sse.js';
 import { listsRouter, listItemsRouter } from './routes/lists.js';
 import { pushRouter } from './routes/push.js';
 import { adminRouter } from './routes/admin.js';
-import { oidcAuthMiddleware, processOAuthCallback } from './auth/middleware.js';
+import { setupRouter } from './routes/setup.js';
+import {
+  oidcAuthMiddleware,
+  processOAuthCallback,
+  oidcConfigFallbackMiddleware,
+} from './auth/middleware.js';
 import { devAuthBypass } from './auth/devBypass.js';
 import { persistSessionCookie } from './auth/persistSessionCookie.js';
 import { startBrokerPoller } from './broker/poller.js';
@@ -37,6 +42,12 @@ app.get('/callback', (c) => processOAuthCallback(c));
 // GET /health — unauthenticated, mounted BEFORE the OIDC guard (T-01-03, T-02-05)
 app.route('/health', healthRouter);
 
+// /api/setup/* — pre-auth wizard surface; mounted BEFORE the /api/* middleware chain
+// so the wizard is never caught by devAuthBypass or oidcAuthMiddleware (Pitfall 1 / T-12-09).
+// Mirrors the /health pre-auth pattern. isSetupLocked() in each handler provides the
+// 423 lock after setup is complete (SETUP-04 / D-10).
+app.route('/api/setup', setupRouter);
+
 // Dev-auth bypass — no-op passthrough unless DEV_AUTH_BYPASS=true AND NODE_ENV!='production'.
 // When active, injects DEV_USER into the Hono context and the OIDC guard is NOT mounted.
 // Must be mounted BEFORE oidcAuthMiddleware (T-02-01 mitigation; see auth/devBypass.ts).
@@ -49,6 +60,13 @@ app.use('/api/*', devAuthBypass());
 // OIDC_AUTH_EXTERNAL_URL is MANDATORY behind Pangolin to construct the correct
 // redirect_uri (Pitfall 1). Set it to https://familysync.<domain>.
 if (!devBypassActive) {
+  // Phase 12 / D-02 / D-03: env-OR-app_config fallback for non-secret OIDC config.
+  // Reads OIDC_ISSUER, OIDC_CLIENT_ID, OIDC_AUTH_EXTERNAL_URL from app_config when
+  // absent from process.env — so a fresh unconfigured instance does not crash at boot
+  // and a wizard-configured instance reads the DB values before a container restart.
+  // A2 CONFIRMED: oidcAuthMiddleware() reads process.env per-request (call time), so
+  // injecting into process.env here is safe and effective (see auth/middleware.ts A2 note).
+  app.use('/api/*', oidcConfigFallbackMiddleware);
   app.use('/api/*', oidcAuthMiddleware());
   // Re-issues the session-scoped oidc-auth cookie as persistent so PWA sessions survive close (AUTH-02).
   app.use('/api/*', persistSessionCookie());

@@ -33,11 +33,18 @@ export function SetupBanner() {
   // Use HTMLButtonElement for the ref (assignable to the CredentialSheet's HTMLElement trigger)
   const ctaRef = useRef<HTMLButtonElement>(null);
 
+  // staleTime 0 (gap 6): this banner gates on needsProviderSetup, which is only
+  // correct if ['me'] is fresh on entry to the authenticated shell after the
+  // wizard claim (see App.tsx for the full mechanism note). With a 5-minute
+  // staleTime a pre-claim cache entry kept needsProviderSetup=true and the banner
+  // showed even though the operator already configured the calendar in the wizard.
+  // The success-only dismissal contract is unchanged: this banner still clears
+  // ONLY when needsProviderSetup becomes false (no dismiss/X button).
   const meQuery = useQuery({
     queryKey: ['me'],
     queryFn: fetchMe,
     retry: false,
-    staleTime: 5 * 60 * 1000,
+    staleTime: 0,
   });
 
   // Only show when needsProviderSetup is explicitly true

@@ -117,6 +117,7 @@ describe('POST /api/push/subscription', () => {
       oidcAuthMiddleware: () => async (_c: unknown, next: () => Promise<void>) => next(),
       processOAuthCallback: () => async (c: { json: (v: unknown) => unknown }) =>
         c.json({ ok: true }),
+      oidcConfigFallbackMiddleware: async (_c: unknown, next: () => Promise<void>) => next(),
     }));
 
     const { app: freshApp } = await import('../../src/index.js?v=unauth');
