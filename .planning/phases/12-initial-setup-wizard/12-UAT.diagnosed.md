@@ -1,6 +1,7 @@
 ---
-status: diagnosed
+status: superseded
 phase: 12-initial-setup-wizard
+note: ARCHIVED historical record of the original diagnosed UAT run. All 6 gaps closed and re-verified in 12-UAT.md (status complete). Kept for traceability only — not active debt.
 source: [12-VERIFICATION.md]
 started: 2026-06-15T19:22:00Z
 updated: 2026-06-15T19:55:00Z
