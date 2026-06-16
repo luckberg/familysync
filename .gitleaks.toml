@@ -22,3 +22,7 @@ paths = ['''apps/api/\.env\.spike$''']
 [[allowlists]]
 description = "apps/api/tests/broker/crypto.test.ts — synthetic AES-256-GCM test key assigned to process.env.APP_PASSWORD_ENCRYPTION_KEY in a Vitest beforeAll; not a real credential"
 paths = ['''apps/api/tests/broker/crypto\.test\.ts''']
+
+[[allowlists]]
+description = "apps/api/tests/routes/setup.test.ts — synthetic VAPID public/private test pair used to set process.env.VAPID_* in the setup-route tests; not a real credential (verified not present in .env)"
+paths = ['''apps/api/tests/routes/setup\.test\.ts''']
