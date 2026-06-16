@@ -1,9 +1,10 @@
 ---
 phase: 12-initial-setup-wizard
-verified: 2026-06-15T15:35:00Z
-status: human_needed
+verified: 2026-06-16T20:20:00Z
+status: passed
 score: 9/9 must-haves verified
 overrides_applied: 0
+human_verification_resolved: "2026-06-16 — end-to-end wizard test against real Fastmail completed by operator (12-UAT.md Test 5: CalDAV PROPFIND validated, 'Setup complete' shown, /setup locks). UAT re-verification confirmed all 6 diagnosed gaps closed (12-UAT.md status: complete; 6 passed, 1 env-blocked-but-test-covered)."
 re_verification:
   previous_status: gaps_found
   previous_score: 8/9
@@ -15,15 +16,16 @@ human_verification:
   - test: "Complete the wizard end-to-end against a real Fastmail account"
     expected: "Step 3 Credential entry with the operator's real Fastmail email + app password (CalDAV scope) produces 'Credential verified.' and then 'Setup complete' terminal screen with Sign in link to /; re-navigating to /setup shows 'Already Locked' screen"
     why_human: "Requires live Fastmail CalDAV PROPFIND against a real account and real app password; no mock can substitute for the live endpoint validation"
+    resolved: "2026-06-16 — operator completed the wizard end-to-end against their real Fastmail account (12-UAT.md Test 5). DB evidence: setup_complete=true, credential me@lucasberger.ca stored; 'Setup complete' terminal shown; /setup locks (Test 6)."
 ---
 
 # Phase 12: Initial Setup Wizard — Re-Verification Report
 
 **Phase Goal:** On first run (no admin/credentials configured), the operator is guided through a validated, step-by-step wizard to bootstrap the app — env presence, generated secrets to copy, DB/OIDC/VAPID/app-password validation — instead of hand-editing .env / docker-compose.yml; once complete, the setup endpoints lock.
 
-**Verified:** 2026-06-15T15:35:00Z
-**Status:** human_needed
-**Re-verification:** Yes — after CR-01 gap closure (commit 0d53249)
+**Verified:** 2026-06-16T20:20:00Z
+**Status:** passed (human verification resolved 2026-06-16 — see 12-UAT.md)
+**Re-verification:** Yes — after CR-01 gap closure (commit 0d53249); human end-to-end item satisfied via 12-UAT.md re-verification
 
 ---
 
