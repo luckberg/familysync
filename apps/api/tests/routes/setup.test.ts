@@ -251,6 +251,23 @@ describe('GET /api/setup/status', () => {
     expect(body.setupComplete).toBe(false);
   });
 
+  // Gap 3 (backend): status exposes the NON-SECRET DB name as an on-screen referent
+  // for the "database connection verified" row. No DB_HOST/DB_USER/DB_PASSWORD.
+  it('returns the non-secret dbName from process.env.DB_NAME (gap 3)', async () => {
+    process.env.DB_NAME = 'familysync_test';
+    const app = await getApp();
+    const res = await app.fetch(jsonRequest('GET', '/api/setup/status'));
+    expect(res.status).toBe(200);
+    const bodyText = await res.text();
+    const body = JSON.parse(bodyText) as { setupComplete: boolean; dbName?: string | null };
+    expect(body.dbName).toBe('familysync_test');
+    // No connection secrets/topology may leak into the status response.
+    const password = process.env.DB_PASSWORD;
+    if (password) {
+      expect(bodyText).not.toContain(password);
+    }
+  });
+
   it('returns { setupComplete: true } after app_config.setup_complete is set', async () => {
     // Directly set setup_complete in DB (simulates completed setup)
     await db

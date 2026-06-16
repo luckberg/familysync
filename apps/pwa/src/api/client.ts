@@ -537,6 +537,12 @@ export async function saveMyCredential(payload: SaveMyCredentialPayload): Promis
  */
 export interface SetupStatusResponse {
   setupComplete: boolean;
+  /**
+   * Non-secret database name (process.env.DB_NAME) surfaced for the wizard's
+   * read-only "database connection verified" referent (gap 3). Never includes
+   * DB_HOST/DB_USER/DB_PASSWORD.
+   */
+  dbName?: string | null;
 }
 
 /**
