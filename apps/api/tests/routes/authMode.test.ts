@@ -49,6 +49,8 @@ vi.mock('@hono/oidc-auth', () => ({
 vi.mock('../../src/auth/devBypass.js', () => ({
   devAuthBypass:
     () => async (_c: unknown, next: () => Promise<void>) => next(),
+  // Phase 19 Option C: devSessionCookieMiddleware is a no-op in tests
+  devSessionCookieMiddleware: () => async (_c: unknown, next: () => Promise<void>) => next(),
 }));
 
 vi.mock('../../src/auth/localAuthMiddleware.js', () => ({

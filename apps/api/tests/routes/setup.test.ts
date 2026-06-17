@@ -101,6 +101,8 @@ vi.mock('../../src/auth/devBypass.js', () => ({
       // No user injection for setup routes — pre-auth surface
       await next();
     },
+  // Phase 19 Option C: devSessionCookieMiddleware is a no-op in tests
+  devSessionCookieMiddleware: () => async (_c: unknown, next: () => Promise<void>) => next(),
 }));
 
 // ---------------------------------------------------------------------------
