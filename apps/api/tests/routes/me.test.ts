@@ -12,6 +12,9 @@
  *      - dev-bypass path returns isAdmin (DB-backed, not hardcoded) + needsProviderSetup
  *      - OIDC path returns isAdmin + needsProviderSetup
  *      - needsProviderSetup=true when no member_credentials row exists; false when one exists
+ *   4. Plan 19-02 additions:
+ *      - POST /api/me/password: self-change with correct/wrong current-password
+ *      - GET /api/me: hasLocalCredential field
  *
  * Architecture note:
  *   devAuthBypass() and devBypassActive in index.ts both evaluate env vars at module
@@ -20,6 +23,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { hashPassword } from '../../src/auth/localCredentials.js';
 
 // ---------------------------------------------------------------------------
 // Shared mock: DB — avoids real DB connections across all tests in this file.
@@ -251,5 +255,359 @@ describe('GET /api/me — isAdmin + needsProviderSetup (Plan 10-02, D-03)', () =
     const body = (await res.json()) as { user: { needsProviderSetup: boolean } };
     expect(body.user).toHaveProperty('needsProviderSetup');
     expect(body.user.needsProviderSetup).toBe(false);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Plan 19-02: POST /api/me/password — self-change password (AUTH-LOCAL-09, T-19-07)
+// ---------------------------------------------------------------------------
+
+describe('POST /api/me/password — self-change password (AUTH-LOCAL-09)', () => {
+  beforeEach(() => {
+    process.env.NODE_ENV = 'test';
+    process.env.DEV_AUTH_BYPASS = 'true';
+    process.env.LOCAL_SESSION_SECRET = 'test-secret-that-is-long-enough-32chars!!';
+  });
+
+  it('Test 1: correct currentPassword → 200 and stored hash verifies newPassword', async () => {
+    const { db } = await import('../../src/db/client.js');
+
+    const oldPassword = 'old-password-correct-123';
+    const newPassword = 'new-password-secure-456';
+    const storedHash = hashPassword(oldPassword);
+    let updatedHash: string | null = null;
+
+    // Mock sequence: resolveUserId (devBypass sets user), then:
+    // 1. SELECT local_credentials WHERE user_id (returns row with stored hash)
+    // 2. UPDATE local_credentials SET password_hash (capture the new hash)
+    let callCount = 0;
+    vi.mocked(db.select).mockImplementation(() => {
+      callCount++;
+      if (callCount === 1) {
+        // local_credentials lookup
+        return {
+          from: vi.fn().mockReturnValue({
+            where: vi.fn().mockReturnValue({
+              limit: vi.fn().mockResolvedValue([{ passwordHash: storedHash, userId: 1 }]),
+            }),
+            innerJoin: vi.fn().mockReturnValue({ innerJoin: vi.fn().mockReturnValue({ where: vi.fn().mockResolvedValue([]) }) }),
+          }),
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        } as any;
+      }
+      // fallback for other selects
+      return {
+        from: vi.fn().mockReturnValue({
+          where: vi.fn().mockReturnValue({ limit: vi.fn().mockResolvedValue([]) }),
+          innerJoin: vi.fn().mockReturnValue({ innerJoin: vi.fn().mockReturnValue({ where: vi.fn().mockResolvedValue([]) }) }),
+        }),
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      } as any;
+    });
+
+    // Mock the UPDATE call — capture what hash it sets
+    vi.mocked(db).update = vi.fn().mockImplementation(() => ({
+      set: vi.fn().mockImplementation((values: { passwordHash?: string }) => {
+        if (values.passwordHash) updatedHash = values.passwordHash;
+        return {
+          where: vi.fn().mockResolvedValue({ rowsAffected: 1 }),
+        };
+      }),
+    }));
+
+    const { app } = await import('../../src/index.js');
+    const res = await app.request('/api/me/password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ currentPassword: oldPassword, newPassword }),
+    });
+
+    expect(res.status).toBe(200);
+    // The updatedHash must verify the new password
+    expect(updatedHash).not.toBeNull();
+    const { verifyPassword } = await import('../../src/auth/localCredentials.js');
+    expect(verifyPassword(updatedHash!, newPassword)).toBe(true);
+    expect(verifyPassword(updatedHash!, oldPassword)).toBe(false);
+  });
+
+  it('Test 2: wrong currentPassword → 401 and update is NOT called', async () => {
+    const { db } = await import('../../src/db/client.js');
+
+    const realPassword = 'real-password-correct-789';
+    const storedHash = hashPassword(realPassword);
+    let updateWasCalled = false;
+
+    let callCount = 0;
+    vi.mocked(db.select).mockImplementation(() => {
+      callCount++;
+      if (callCount === 1) {
+        return {
+          from: vi.fn().mockReturnValue({
+            where: vi.fn().mockReturnValue({
+              limit: vi.fn().mockResolvedValue([{ passwordHash: storedHash, userId: 1 }]),
+            }),
+            innerJoin: vi.fn().mockReturnValue({ innerJoin: vi.fn().mockReturnValue({ where: vi.fn().mockResolvedValue([]) }) }),
+          }),
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        } as any;
+      }
+      return {
+        from: vi.fn().mockReturnValue({
+          where: vi.fn().mockReturnValue({ limit: vi.fn().mockResolvedValue([]) }),
+          innerJoin: vi.fn().mockReturnValue({ innerJoin: vi.fn().mockReturnValue({ where: vi.fn().mockResolvedValue([]) }) }),
+        }),
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      } as any;
+    });
+
+    vi.mocked(db).update = vi.fn().mockImplementation(() => {
+      updateWasCalled = true;
+      return {
+        set: vi.fn().mockReturnValue({ where: vi.fn().mockResolvedValue({ rowsAffected: 1 }) }),
+      };
+    });
+
+    const { app } = await import('../../src/index.js');
+    const res = await app.request('/api/me/password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ currentPassword: 'WRONG-password', newPassword: 'new-pass-12345678' }),
+    });
+
+    expect(res.status).toBe(401);
+    const body = (await res.json()) as { error: string };
+    expect(body.error).toBe('Current password incorrect');
+    // Update must NOT have been called
+    expect(updateWasCalled).toBe(false);
+  });
+
+  it('Test 3: user with no local_credentials row → 404', async () => {
+    const { db } = await import('../../src/db/client.js');
+
+    vi.mocked(db.select).mockImplementation(() => ({
+      from: vi.fn().mockReturnValue({
+        where: vi.fn().mockReturnValue({ limit: vi.fn().mockResolvedValue([]) }),
+        innerJoin: vi.fn().mockReturnValue({ innerJoin: vi.fn().mockReturnValue({ where: vi.fn().mockResolvedValue([]) }) }),
+      }),
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } as any));
+
+    const { app } = await import('../../src/index.js');
+    const res = await app.request('/api/me/password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ currentPassword: 'any', newPassword: 'new-pass-12345678' }),
+    });
+
+    expect(res.status).toBe(404);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Plan 19-02: GET /api/me — hasLocalCredential field (AUTH-LOCAL-17)
+// ---------------------------------------------------------------------------
+
+describe('GET /api/me — hasLocalCredential (AUTH-LOCAL-17)', () => {
+  beforeEach(() => {
+    process.env.NODE_ENV = 'test';
+    process.env.DEV_AUTH_BYPASS = 'true';
+  });
+
+  it('Test 4: includes hasLocalCredential:true when local_credentials row exists', async () => {
+    const { db } = await import('../../src/db/client.js');
+
+    let callCount = 0;
+    vi.mocked(db.select).mockImplementation(() => {
+      callCount++;
+      // Call order in resolveAdminAndSetupStatus:
+      //   1 → users.isAdmin lookup
+      //   2 → memberCredentials lookup
+      //   3 → localCredentials lookup (new, AUTH-LOCAL-17)
+      let limitResult: object[];
+      if (callCount === 1) {
+        limitResult = [{ isAdmin: false }]; // users row
+      } else if (callCount === 2) {
+        limitResult = []; // no member_credentials (needsProviderSetup=true)
+      } else {
+        limitResult = [{ id: 42 }]; // has local_credentials row
+      }
+      return {
+        from: vi.fn().mockReturnValue({
+          where: vi.fn().mockReturnValue({ limit: vi.fn().mockResolvedValue(limitResult) }),
+          innerJoin: vi.fn().mockReturnValue({ innerJoin: vi.fn().mockReturnValue({ where: vi.fn().mockResolvedValue([]) }) }),
+        }),
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      } as any;
+    });
+
+    const { app } = await import('../../src/index.js');
+    const res = await app.request('/api/me');
+    expect(res.status).toBe(200);
+
+    const body = (await res.json()) as { user: { hasLocalCredential: boolean } };
+    expect(body.user).toHaveProperty('hasLocalCredential');
+    expect(body.user.hasLocalCredential).toBe(true);
+  });
+
+  it('hasLocalCredential:false when no local_credentials row', async () => {
+    const { db } = await import('../../src/db/client.js');
+
+    let callCount = 0;
+    vi.mocked(db.select).mockImplementation(() => {
+      callCount++;
+      // All 3 selects return empty/minimal
+      const limitResult = callCount === 1 ? [{ isAdmin: false }] : [];
+      return {
+        from: vi.fn().mockReturnValue({
+          where: vi.fn().mockReturnValue({ limit: vi.fn().mockResolvedValue(limitResult) }),
+          innerJoin: vi.fn().mockReturnValue({ innerJoin: vi.fn().mockReturnValue({ where: vi.fn().mockResolvedValue([]) }) }),
+        }),
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      } as any;
+    });
+
+    const { app } = await import('../../src/index.js');
+    const res = await app.request('/api/me');
+    expect(res.status).toBe(200);
+
+    const body = (await res.json()) as { user: { hasLocalCredential: boolean } };
+    expect(body.user).toHaveProperty('hasLocalCredential');
+    expect(body.user.hasLocalCredential).toBe(false);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Plan 19-02: linkOidcToUser helper + POST /api/me/link-oidc (AUTH-LOCAL-10)
+// ---------------------------------------------------------------------------
+
+describe('linkOidcToUser helper (AUTH-LOCAL-10, T-19-08)', () => {
+  beforeEach(() => {
+    process.env.NODE_ENV = 'test';
+    process.env.DEV_AUTH_BYPASS = 'true';
+    process.env.LOCAL_SESSION_SECRET = 'test-secret-that-is-long-enough-32chars!!';
+  });
+
+  it('Test 1: linkOidcToUser updates users.oidc_iss/sub and deletes local_credentials for userId', async () => {
+    const { db } = await import('../../src/db/client.js');
+    const { linkOidcToUser } = await import('../../src/auth/linkOidc.js');
+
+    const iss = 'https://auth.example.com';
+    const sub = 'user-sub-abc-123';
+    let updatedUsers = false;
+    let deletedLocalCreds = false;
+
+    // Mock: SELECT users WHERE oidc_iss = iss AND oidc_sub = sub → no conflict (empty)
+    let txSelectCount = 0;
+    const mockTx = {
+      select: vi.fn().mockImplementation(() => {
+        txSelectCount++;
+        return {
+          from: vi.fn().mockReturnValue({
+            where: vi.fn().mockReturnValue({ limit: vi.fn().mockResolvedValue([]) }), // no conflict
+            innerJoin: vi.fn().mockReturnValue({ innerJoin: vi.fn().mockReturnValue({ where: vi.fn().mockResolvedValue([]) }) }),
+          }),
+        };
+      }),
+      update: vi.fn().mockImplementation(() => ({
+        set: vi.fn().mockImplementation(() => {
+          updatedUsers = true;
+          return { where: vi.fn().mockResolvedValue({ rowsAffected: 1 }) };
+        }),
+      })),
+      delete: vi.fn().mockImplementation(() => ({
+        where: vi.fn().mockImplementation(() => {
+          deletedLocalCreds = true;
+          return Promise.resolve({ rowsAffected: 1 });
+        }),
+      })),
+    };
+
+    vi.mocked(db.select).mockImplementation(() => ({
+      from: vi.fn().mockReturnValue({
+        where: vi.fn().mockReturnValue({ limit: vi.fn().mockResolvedValue([]) }), // preflight: no conflict
+        innerJoin: vi.fn().mockReturnValue({ innerJoin: vi.fn().mockReturnValue({ where: vi.fn().mockResolvedValue([]) }) }),
+      }),
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } as any));
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    vi.mocked(db).transaction = vi.fn().mockImplementation(async (fn: (tx: any) => Promise<void>) => {
+      await fn(mockTx);
+    });
+
+    await linkOidcToUser(42, iss, sub);
+
+    expect(updatedUsers).toBe(true);
+    expect(deletedLocalCreds).toBe(true);
+  });
+
+  it('Test 2: linkOidcToUser throws OidcLinkConflictError and does NOT delete local_credentials when iss+sub belongs to different user', async () => {
+    const { db } = await import('../../src/db/client.js');
+    const { linkOidcToUser, OidcLinkConflictError } = await import('../../src/auth/linkOidc.js');
+
+    const iss = 'https://auth.example.com';
+    const sub = 'already-taken-sub';
+    const conflictingUserId = 99; // different from target userId 42
+    let deletedLocalCreds = false;
+
+    // Preflight SELECT finds a conflicting user (id=99, different from target=42)
+    vi.mocked(db.select).mockImplementation(() => ({
+      from: vi.fn().mockReturnValue({
+        where: vi.fn().mockReturnValue({
+          limit: vi.fn().mockResolvedValue([{ id: conflictingUserId }]), // conflict!
+        }),
+        innerJoin: vi.fn().mockReturnValue({ innerJoin: vi.fn().mockReturnValue({ where: vi.fn().mockResolvedValue([]) }) }),
+      }),
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } as any));
+
+    // Transaction should NEVER be called on conflict
+    const mockTx = {
+      delete: vi.fn().mockImplementation(() => ({
+        where: vi.fn().mockImplementation(() => {
+          deletedLocalCreds = true;
+          return Promise.resolve({ rowsAffected: 1 });
+        }),
+      })),
+    };
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    vi.mocked(db).transaction = vi.fn().mockImplementation(async (fn: (tx: any) => Promise<void>) => {
+      await fn(mockTx);
+    });
+
+    // Should throw OidcLinkConflictError, not proceed to transaction
+    await expect(linkOidcToUser(42, iss, sub)).rejects.toThrow(OidcLinkConflictError);
+
+    // local_credentials row must NOT have been deleted (binding aborted before any write)
+    expect(deletedLocalCreds).toBe(false);
+    // Transaction must not have been called
+    expect(vi.mocked(db).transaction).not.toHaveBeenCalled();
+  });
+
+  it('Test 3: POST /api/me/link-oidc returns response shape with authorization URL / initiation payload', async () => {
+    const { db } = await import('../../src/db/client.js');
+
+    // Mock db — not needed for route shape test but avoids errors
+    vi.mocked(db.select).mockImplementation(() => ({
+      from: vi.fn().mockReturnValue({
+        where: vi.fn().mockReturnValue({ limit: vi.fn().mockResolvedValue([{ isAdmin: false }]) }),
+        innerJoin: vi.fn().mockReturnValue({ innerJoin: vi.fn().mockReturnValue({ where: vi.fn().mockResolvedValue([]) }) }),
+      }),
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } as any));
+
+    const { app } = await import('../../src/index.js');
+    const res = await app.request('/api/me/link-oidc', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+    });
+
+    // Must be 200 with an initiation payload (not the actual OIDC redirect — that's 19-03)
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { authorizationUrl?: string; state?: string };
+    // The response must have at minimum a signedState field (or authorizationUrl)
+    // — the exact shape depends on implementation; assert it's an object with a useful field
+    const hasInitiationPayload = 'authorizationUrl' in body || 'state' in body || 'signedState' in body;
+    expect(hasInitiationPayload).toBe(true);
   });
 });
