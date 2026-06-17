@@ -2,16 +2,17 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Operability & Polish
-current_phase: 13
-status: "Phase 12 shipped — PR #22"
+current_phase: 19
+current_phase_name: local-auth-no-oidc-mode
+status: executing
 stopped_at: Phase 19 UI-SPEC approved
-last_updated: "2026-06-17T20:04:38.622Z"
+last_updated: "2026-06-17T20:08:36.716Z"
 last_activity: 2026-06-17
-last_activity_desc: Phase 19 planning complete
+last_activity_desc: Phase 19 execution started
 progress:
   total_phases: 24
   completed_phases: 10
-  total_plans: 44
+  total_plans: 49
   completed_plans: 43
   percent: 42
 ---
@@ -23,14 +24,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-16)
 
 **Core value:** One color-coded family calendar (shared + personal) and shared lists from a single low-friction PWA — cross-ecosystem, no app store
-**Current focus:** Phase 13 — real-lint-gate-eslint
+**Current focus:** Phase 19 — local-auth-no-oidc-mode
 
 ## Current Position
 
-Phase: 13
-Plan: Not started
-Status: Phase 12 shipped — PR #22
-Last activity: 2026-06-17 — Phase 19 planning complete
+Phase: 19 (local-auth-no-oidc-mode) — EXECUTING
+Plan: 1 of 5
+Status: Executing Phase 19
+Last activity: 2026-06-17 — Phase 19 execution started
 
 ### ✅ Resolved Checkpoint — Phase 15 Plan 15-03 Task 2 (human-action)
 
