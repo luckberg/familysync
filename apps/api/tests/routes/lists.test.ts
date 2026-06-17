@@ -35,6 +35,8 @@ vi.mock('../../src/auth/devBypass.js', () => ({
       c.set('user', { id: currentDevUserId });
       await next();
     },
+  // Phase 19 Option C: devSessionCookieMiddleware is a no-op in tests
+  devSessionCookieMiddleware: () => async (_c: unknown, next: () => Promise<void>) => next(),
 }));
 
 // Also mock the oidcAuthMiddleware so the OIDC guard is a no-op in tests.
