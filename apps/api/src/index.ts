@@ -18,7 +18,7 @@ import {
   processOAuthCallback,
   oidcConfigFallbackMiddleware,
 } from './auth/middleware.js';
-import { devAuthBypass } from './auth/devBypass.js';
+import { devAuthBypass, devSessionCookieMiddleware } from './auth/devBypass.js';
 import { localAuthMiddleware } from './auth/localAuthMiddleware.js';
 import { persistSessionCookie } from './auth/persistSessionCookie.js';
 import { startBrokerPoller } from './broker/poller.js';
@@ -118,6 +118,12 @@ app.route('/api/auth', localAuthRouter);
 // When active, injects DEV_USER into the Hono context and the OIDC guard is NOT mounted.
 // Must be mounted BEFORE oidcAuthMiddleware (T-02-01 mitigation; see auth/devBypass.ts).
 app.use('/api/*', devAuthBypass());
+
+// Phase 19 Option C (AUTH-LOCAL-16, D-14/D-15): issue a real local-session cookie for DEV_USER
+// under bypass so the PWA login gate sees a valid session and skips /login. Pure no-op outside
+// bypass mode (production guard is FIRST check — T-19-24; see auth/devBypass.ts).
+// Mount AFTER devAuthBypass() so DEV_USER is already in context; BEFORE localAuthMiddleware.
+app.use('/api/*', devSessionCookieMiddleware());
 
 // Phase 19 — local-session middleware: sets c.get('user') from 'local-session' JWT cookie.
 // No-op passthrough when no cookie is present — the OIDC guard fires for unauthenticated.
