@@ -125,7 +125,7 @@ function renderApp(queryClient: QueryClient) {
 
 const mockFetchSetupStatus = fetchSetupStatus as Mock;
 const mockFetchMe = fetchMe as Mock;
-const _mockFetchAuthMode = fetchAuthMode as Mock; // eslint-disable-line @typescript-eslint/no-unused-vars
+const _mockFetchAuthMode = fetchAuthMode as Mock;
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
 

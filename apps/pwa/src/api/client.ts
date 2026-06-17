@@ -543,6 +543,7 @@ export interface AdminMember {
   displayName: string | null;
   color: string;
   hasCredential: boolean;
+  hasLocalCredential: boolean; // true when a local_credentials row exists for this member (Phase 19)
 }
 
 export interface AdminMembersResponse {
