@@ -654,3 +654,33 @@ describe('calendarStore — delete/sync keys', () => {
     expect(state.lastSyncedUid).toBeNull();
   });
 });
+
+// ── Phase 19 (AUTH-LOCAL-08): admin reset-password URL contract ───────────────
+// Regression guard for the post-merge blocker: client.ts targeted
+// /members/:id/reset-password but the API registers /members/:id/password, so the
+// Admin reset sheet 404'd in production. Unit tests on both sides missed it (API
+// tests hit the real path directly; PWA tests mock the fetcher). Pin the exact URL.
+describe('fetchAdminResetPassword — URL contract (Phase 19, AUTH-LOCAL-08)', () => {
+  beforeEach(() => {
+    vi.stubGlobal('fetch', vi.fn());
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('POSTs to /api/admin/members/:id/password (must match admin.ts route)', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce({
+      ok: true,
+      type: 'basic',
+      status: 200,
+    } as unknown as Response);
+
+    const { fetchAdminResetPassword } = await import('./client.js');
+    await fetchAdminResetPassword(7, 'new-password-123');
+
+    expect(fetch).toHaveBeenCalledWith(
+      '/api/admin/members/7/password',
+      expect.objectContaining({ method: 'POST' }),
+    );
+  });
+});

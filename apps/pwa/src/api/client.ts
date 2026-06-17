@@ -194,14 +194,15 @@ export async function fetchCreateMember(body: {
 }
 
 /**
- * POST /api/admin/members/:id/reset-password — admin reset of a member's password (Surface 11B).
- * Admin-only; server enforces requireAdmin.
+ * POST /api/admin/members/:id/password — admin reset of a member's password (Surface 11B).
+ * Admin-only; server enforces requireAdmin. (Route is registered as `/members/:id/password`
+ * in apps/api/src/routes/admin.ts — must match exactly or the sheet 404s.)
  */
 export async function fetchAdminResetPassword(
   memberId: number,
   newPassword: string,
 ): Promise<void> {
-  const res = await fetch(`/api/admin/members/${memberId}/reset-password`, {
+  const res = await fetch(`/api/admin/members/${memberId}/password`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
