@@ -237,6 +237,58 @@ describe('App — setup-status gate', () => {
   });
 });
 
+// Phase 19 (AUTH-LOCAL-15): the unauthenticated → /login redirect gate. This lives
+// here at the unit level because the e2e harness runs DEV_AUTH_BYPASS-only (global-setup
+// refuses a non-bypass DB), and under the always-on bypass /api/me is authed via DEV_USER
+// injection regardless of any cookie — so a logged-out state (meQuery.isError) is
+// architecturally unreachable in the browser harness. The redirect logic is controllable
+// here by rejecting fetchMe.
+describe('App — auth gate (Phase 19)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    window.history.pushState({}, '', '/');
+    mockFetchSetupStatus.mockResolvedValue({ setupComplete: true });
+    _mockFetchAuthMode.mockResolvedValue({ localEnabled: true, oidcEnabled: false });
+  });
+
+  it('redirects to /login when fetchMe errors (unauthenticated) and localEnabled', async () => {
+    mockFetchMe.mockRejectedValue(new Error('401 Unauthorized'));
+
+    const queryClient = makeQueryClient();
+    renderApp(queryClient);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('login-page')).toBeInTheDocument();
+    });
+
+    // The authenticated app shell must NOT render for an unauthenticated user.
+    expect(screen.queryByTestId('calendar-shell')).toBeNull();
+    expect(screen.queryByTestId('app-nav')).toBeNull();
+  });
+
+  it('renders the app shell (not /login) when fetchMe succeeds', async () => {
+    mockFetchMe.mockResolvedValue({
+      user: {
+        id: 1,
+        displayName: 'Test User',
+        color: '#4a90d9',
+        isAdmin: false,
+        needsProviderSetup: false,
+        hasLocalCredential: false,
+      },
+    });
+
+    const queryClient = makeQueryClient();
+    renderApp(queryClient);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('calendar-shell')).toBeInTheDocument();
+    });
+
+    expect(screen.queryByTestId('login-page')).toBeNull();
+  });
+});
+
 describe('App — setupStatus and route presence', () => {
   it('App.tsx references setupStatus queryKey', () => {
     // This test verifies the source-level contract via module inspection.

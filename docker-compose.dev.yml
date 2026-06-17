@@ -13,6 +13,12 @@ services:
       # NODE_ENV !== 'production' (and the production image bakes NODE_ENV=production),
       # so this can never activate in a shipped image. Required by the e2e harness.
       DEV_AUTH_BYPASS: 'true'
+      # Phase 19 (AUTH-LOCAL-16, D-14/D-15): required for devSessionCookieMiddleware to
+      # issue real local-session cookies under bypass AND for the real-login round-trip
+      # (POST /api/auth/local/login) to sign a session — without it that path 503s.
+      # Fixed dev-only value, mirrors the CI harness job (.gitea/workflows/ci.yml) —
+      # NEVER a production secret; this override file is dev-only (target: dev).
+      LOCAL_SESSION_SECRET: 'dev-secret-change-me-0000000000000000'
 
   mariadb:
     ports:
