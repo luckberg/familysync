@@ -32,3 +32,35 @@ export function assertNotDevBypassInProduction(): void {
     process.exit(1);
   }
 }
+
+/**
+ * Refuses to start the process when LOCAL_SESSION_SECRET is absent or shorter
+ * than 32 characters, UNLESS dev-bypass mode is active.
+ *
+ * Rationale (D-05 / T-19-03 / Pitfall 10):
+ *   LOCAL_SESSION_SECRET signs the local-session JWT cookie. A missing or weak
+ *   secret means any issued session cookie can be trivially forged. This boot
+ *   guard converts a silent misconfiguration into an immediate loud failure
+ *   instead of letting the API start and issue insecure JWTs.
+ *
+ *   DEV_AUTH_BYPASS=true is exempt: bypass mode never issues local-session cookies
+ *   (the OIDC/dev-bypass path handles auth), so the secret is not required there.
+ *   This mirrors assertNotDevBypassInProduction's exempt logic.
+ *
+ * Call immediately after assertNotDevBypassInProduction() in the isMainModule()
+ * boot block in index.ts.
+ */
+export function assertLocalSessionSecretSet(): void {
+  // Exempt when dev-bypass is active — bypass mode doesn't issue local-session JWTs
+  if (process.env.DEV_AUTH_BYPASS === 'true') return;
+
+  const secret = process.env.LOCAL_SESSION_SECRET;
+  if (!secret || secret.length < 32) {
+    console.error(
+      '[FATAL] LOCAL_SESSION_SECRET is not set or is shorter than 32 characters. ' +
+        'This secret signs local-session JWT cookies. Refusing to start. ' +
+        'Run: node scripts/generate-secrets.mjs to generate a value.',
+    );
+    process.exit(1);
+  }
+}

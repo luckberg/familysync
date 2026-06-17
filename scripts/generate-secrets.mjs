@@ -27,6 +27,9 @@ import { randomBytes, createECDH } from 'node:crypto';
 
 const sessionSecret = randomBytes(32).toString('hex');
 const encKey = randomBytes(32).toString('hex');
+// Phase 19 (D-05): LOCAL_SESSION_SECRET signs the local-auth JWT session cookie.
+// Must be >= 32 chars. 32 random bytes encoded as base64 = 44 chars (safe, distinct from hex keys).
+const localSessionSecret = randomBytes(32).toString('base64');
 
 // VAPID key generation (P-256 / prime256v1 — same curve as web-push)
 const ecdhCurve = createECDH('prime256v1');
@@ -55,4 +58,6 @@ SESSION_SECRET=${sessionSecret}
 APP_PASSWORD_ENCRYPTION_KEY=${encKey}
 VAPID_PUBLIC_KEY=${vapid.publicKey}
 VAPID_PRIVATE_KEY=${vapid.privateKey}
+# Phase 19 (D-05): Signs local-auth JWT session cookies. Required when not using DEV_AUTH_BYPASS.
+LOCAL_SESSION_SECRET=${localSessionSecret}
 `);
