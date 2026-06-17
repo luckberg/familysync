@@ -89,6 +89,18 @@
   --text-display-line-height: 1.2;
 
   /* ─────────────────────────────────────────────────────────────────────────
+   * BRAND SLOT — Phase 17 seam tokens
+   * Phase 19 sets placeholder defaults; Phase 17 overrides these values only —
+   * never the BrandSlot component structure (see 19-UI-SPEC.md §Brand Slot).
+   * ───────────────────────────────────────────────────────────────────────── */
+
+  --brand-logo-bg: var(--color-member-0);       /* placeholder circle background */
+  --brand-logo-text: #ffffff;                   /* placeholder initials color */
+  --brand-logo-size: 48px;                      /* reserved slot height; keep 1:1 aspect */
+  --brand-logo-border-radius: 50%;              /* circle for initials; Phase 17 may change */
+  --brand-app-name: 'FamilySync';              /* drives doc only — not used as CSS content */
+
+  /* ─────────────────────────────────────────────────────────────────────────
    * BREAKPOINTS (reference; use in @media queries)
    * ───────────────────────────────────────────────────────────────────────── */
 
