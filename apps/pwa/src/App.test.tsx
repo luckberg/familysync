@@ -74,21 +74,33 @@ vi.mock('./routes/ListDetail.js', () => ({
   ListDetail: () => <div data-testid="list-detail">ListDetail</div>,
 }));
 
+vi.mock('./routes/LoginPage.js', () => ({
+  LoginPage: () => <div data-testid="login-page">LoginPage</div>,
+}));
+
 // Mock the API client — this is the key mock for the gate
 vi.mock('./api/client.js', () => ({
   fetchSetupStatus: vi.fn(),
   fetchMe: vi.fn(),
+  // Phase 19: fetchAuthMode is queried in App.tsx for the /login gate
+  fetchAuthMode: vi.fn().mockResolvedValue({ localEnabled: true, oidcEnabled: false }),
   SetupAlreadyLockedError: class SetupAlreadyLockedError extends Error {
     readonly name = 'SetupAlreadyLockedError';
   },
   SessionExpiredError: class SessionExpiredError extends Error {
     readonly name = 'SessionExpiredError';
   },
+  LoginError: class LoginError extends Error {
+    readonly name = 'LoginError';
+    constructor(public readonly code: string) {
+      super(`Login failed: ${code}`);
+    }
+  },
 }));
 
 // ── Imports (after mocks) ────────────────────────────────────────────────────
 
-import { fetchSetupStatus, fetchMe } from './api/client.js';
+import { fetchSetupStatus, fetchMe, fetchAuthMode } from './api/client.js';
 import type { Mock } from 'vitest';
 import App from './App.js';
 
@@ -113,6 +125,7 @@ function renderApp(queryClient: QueryClient) {
 
 const mockFetchSetupStatus = fetchSetupStatus as Mock;
 const mockFetchMe = fetchMe as Mock;
+const _mockFetchAuthMode = fetchAuthMode as Mock; // eslint-disable-line @typescript-eslint/no-unused-vars
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
@@ -129,6 +142,7 @@ describe('App — setup-status gate', () => {
         color: '#4a90d9',
         isAdmin: false,
         needsProviderSetup: false,
+        hasLocalCredential: false,
       },
     });
   });
