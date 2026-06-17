@@ -33,6 +33,7 @@ import { eq } from 'drizzle-orm';
 import { db } from '../db/client.js';
 import { users } from '../db/schema.js';
 import { verifyLocalSessionCookie } from './localSession.js';
+import type { DEV_USER } from './devBypass.js';
 
 /**
  * Returns a Hono MiddlewareHandler that:
@@ -82,14 +83,15 @@ export function localAuthMiddleware(): MiddlewareHandler {
 
     // Populate c.get('user') with the same shape as DEV_USER (devBypass.ts ContextVariableMap).
     // oidcIss/oidcSub: local users have nullable oidcIss/oidcSub — use fallback strings so the
-    // shape matches typeof DEV_USER (all required fields, no undefined in the value object).
+    // shape is compatible with typeof DEV_USER at runtime. Cast required because ContextVariableMap
+    // is narrowed to the const DEV_USER literal type.
     c.set('user', {
       id: row.id,
       oidcIss: row.oidcIss ?? 'local',
       oidcSub: row.oidcSub ?? String(row.id),
       displayName: row.displayName ?? null,
       color: row.color ?? '#4A90D9',
-    });
+    } as typeof DEV_USER);
 
     await next();
   };
