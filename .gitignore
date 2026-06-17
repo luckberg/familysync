@@ -17,6 +17,9 @@ dist/
 *.swp
 *.swo
 
+# Claude Code local (per-machine) settings — never tracked
+.claude/settings.local.json
+
 # OS
 .DS_Store
 Thumbs.db
