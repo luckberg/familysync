@@ -21,7 +21,7 @@ import { persistSessionCookie } from './auth/persistSessionCookie.js';
 import { startBrokerPoller } from './broker/poller.js';
 import { startOutboxWorker, initOutboxTrigger } from './broker/outboxWorker.js';
 import { startReminderScheduler } from './broker/reminderScheduler.js';
-import { assertNotDevBypassInProduction } from './lib/bootGuards.js';
+import { assertNotDevBypassInProduction, assertLocalSessionSecretSet } from './lib/bootGuards.js';
 import webpush from 'web-push';
 
 export const app = new Hono();
@@ -134,6 +134,8 @@ function isMainModule(): boolean {
 if (isMainModule()) {
   // D-08: Production safety guard — must be FIRST, before VAPID config, workers, or serve().
   assertNotDevBypassInProduction();
+  // D-05 / T-19-03: Refuse to start if LOCAL_SESSION_SECRET is missing/short in non-bypass mode.
+  assertLocalSessionSecretSet();
 
   // Configure VAPID credentials for web-push before starting background workers.
   // VAPID_SUBJECT must be a mailto: or https: URL identifying the operator.
