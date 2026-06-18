@@ -74,21 +74,33 @@ vi.mock('./routes/ListDetail.js', () => ({
   ListDetail: () => <div data-testid="list-detail">ListDetail</div>,
 }));
 
+vi.mock('./routes/LoginPage.js', () => ({
+  LoginPage: () => <div data-testid="login-page">LoginPage</div>,
+}));
+
 // Mock the API client — this is the key mock for the gate
 vi.mock('./api/client.js', () => ({
   fetchSetupStatus: vi.fn(),
   fetchMe: vi.fn(),
+  // Phase 19: fetchAuthMode is queried in App.tsx for the /login gate
+  fetchAuthMode: vi.fn().mockResolvedValue({ localEnabled: true, oidcEnabled: false }),
   SetupAlreadyLockedError: class SetupAlreadyLockedError extends Error {
     readonly name = 'SetupAlreadyLockedError';
   },
   SessionExpiredError: class SessionExpiredError extends Error {
     readonly name = 'SessionExpiredError';
   },
+  LoginError: class LoginError extends Error {
+    readonly name = 'LoginError';
+    constructor(public readonly code: string) {
+      super(`Login failed: ${code}`);
+    }
+  },
 }));
 
 // ── Imports (after mocks) ────────────────────────────────────────────────────
 
-import { fetchSetupStatus, fetchMe } from './api/client.js';
+import { fetchSetupStatus, fetchMe, fetchAuthMode } from './api/client.js';
 import type { Mock } from 'vitest';
 import App from './App.js';
 
@@ -113,6 +125,7 @@ function renderApp(queryClient: QueryClient) {
 
 const mockFetchSetupStatus = fetchSetupStatus as Mock;
 const mockFetchMe = fetchMe as Mock;
+const _mockFetchAuthMode = fetchAuthMode as Mock;
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
@@ -129,6 +142,7 @@ describe('App — setup-status gate', () => {
         color: '#4a90d9',
         isAdmin: false,
         needsProviderSetup: false,
+        hasLocalCredential: false,
       },
     });
   });
@@ -220,6 +234,58 @@ describe('App — setup-status gate', () => {
     });
 
     expect(screen.queryByText('Setup already complete')).toBeNull();
+  });
+});
+
+// Phase 19 (AUTH-LOCAL-15): the unauthenticated → /login redirect gate. This lives
+// here at the unit level because the e2e harness runs DEV_AUTH_BYPASS-only (global-setup
+// refuses a non-bypass DB), and under the always-on bypass /api/me is authed via DEV_USER
+// injection regardless of any cookie — so a logged-out state (meQuery.isError) is
+// architecturally unreachable in the browser harness. The redirect logic is controllable
+// here by rejecting fetchMe.
+describe('App — auth gate (Phase 19)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    window.history.pushState({}, '', '/');
+    mockFetchSetupStatus.mockResolvedValue({ setupComplete: true });
+    _mockFetchAuthMode.mockResolvedValue({ localEnabled: true, oidcEnabled: false });
+  });
+
+  it('redirects to /login when fetchMe errors (unauthenticated) and localEnabled', async () => {
+    mockFetchMe.mockRejectedValue(new Error('401 Unauthorized'));
+
+    const queryClient = makeQueryClient();
+    renderApp(queryClient);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('login-page')).toBeInTheDocument();
+    });
+
+    // The authenticated app shell must NOT render for an unauthenticated user.
+    expect(screen.queryByTestId('calendar-shell')).toBeNull();
+    expect(screen.queryByTestId('app-nav')).toBeNull();
+  });
+
+  it('renders the app shell (not /login) when fetchMe succeeds', async () => {
+    mockFetchMe.mockResolvedValue({
+      user: {
+        id: 1,
+        displayName: 'Test User',
+        color: '#4a90d9',
+        isAdmin: false,
+        needsProviderSetup: false,
+        hasLocalCredential: false,
+      },
+    });
+
+    const queryClient = makeQueryClient();
+    renderApp(queryClient);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('calendar-shell')).toBeInTheDocument();
+    });
+
+    expect(screen.queryByTestId('login-page')).toBeNull();
   });
 });
 

@@ -17,6 +17,9 @@ dist/
 *.swp
 *.swo
 
+# Claude Code local (per-machine) settings — never tracked
+.claude/settings.local.json
+
 # OS
 .DS_Store
 Thumbs.db
@@ -59,3 +62,7 @@ graphify-out/
 apps/pwa/test-results/
 apps/pwa/playwright-report/
 apps/pwa/blob-report/
+
+# MemPalace per-project files (issue #185)
+mempalace.yaml
+entities.json

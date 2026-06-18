@@ -30,6 +30,8 @@ vi.mock('../../src/auth/devBypass.js', () => ({
       c.set('user', { id: currentDevUserId });
       await next();
     },
+  // Phase 19 Option C: devSessionCookieMiddleware is a no-op in tests
+  devSessionCookieMiddleware: () => async (_c: unknown, next: () => Promise<void>) => next(),
 }));
 
 vi.mock('@hono/oidc-auth', () => ({
@@ -111,6 +113,8 @@ describe('POST /api/push/subscription', () => {
     // and OIDC getAuth returns null — so resolveUserId returns null → 401.
     vi.doMock('../../src/auth/devBypass.js', () => ({
       devAuthBypass: () => async (_c: unknown, next: () => Promise<void>) => next(),
+      // Phase 19 Option C: devSessionCookieMiddleware is a no-op in tests
+      devSessionCookieMiddleware: () => async (_c: unknown, next: () => Promise<void>) => next(),
     }));
     vi.doMock('../../src/auth/middleware.js', () => ({
       getAuth: () => null,
