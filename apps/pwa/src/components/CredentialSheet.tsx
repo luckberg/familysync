@@ -22,7 +22,7 @@
  *   T-10-16: autoComplete="new-password" prevents autofill of stored credential
  */
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 import {
@@ -88,6 +88,20 @@ export function CredentialSheet({
   const dialogRef = useRef<HTMLDivElement>(null);
   const handleDialogKeyDown = useFocusTrap(dialogRef);
 
+  // IN-02: useCallback so handleClose can be a real dependency of the Escape
+  // effect (no blanket exhaustive-deps disable), matching the LinkOidc/Reset
+  // sheets' pattern.
+  const handleClose = useCallback(() => {
+    setPassword('');
+    setEmail('');
+    setValidationError(null);
+    onClose();
+    // Return focus to trigger element (a11y)
+    if (triggerRef?.current) {
+      triggerRef.current.focus();
+    }
+  }, [onClose, triggerRef]);
+
   // Escape key closes the sheet (SettingsSheet pattern)
   useEffect(() => {
     if (!isOpen) return;
@@ -98,7 +112,7 @@ export function CredentialSheet({
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isOpen, handleClose]);
 
   // Focus heading on open (a11y)
   useEffect(() => {
@@ -106,17 +120,6 @@ export function CredentialSheet({
       headingRef.current.focus();
     }
   }, [isOpen]);
-
-  function handleClose() {
-    setPassword('');
-    setEmail('');
-    setValidationError(null);
-    onClose();
-    // Return focus to trigger element (a11y)
-    if (triggerRef?.current) {
-      triggerRef.current.focus();
-    }
-  }
 
   const credentialMutation = useMutation({
     mutationFn: async () => {

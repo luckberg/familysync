@@ -21,7 +21,7 @@
  * Security: T-05-24 — all copy is plain-text JSX children, no dangerouslySetInnerHTML.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { X, Bell, AlertCircle, Loader2, LogOut } from 'lucide-react';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
@@ -606,6 +606,15 @@ function ChangePasswordSheet({ isOpen, onClose }: ChangePasswordSheetProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const handleDialogKeyDown = useFocusTrap(dialogRef);
 
+  // IN-02: useCallback so handleClose is a real dependency of the Escape effect.
+  const handleClose = useCallback(() => {
+    setCurrentPassword('');
+    setNewPassword('');
+    setConfirmPassword('');
+    setError(null);
+    onClose();
+  }, [onClose]);
+
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -613,21 +622,13 @@ function ChangePasswordSheet({ isOpen, onClose }: ChangePasswordSheetProps) {
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isOpen, handleClose]);
 
   useEffect(() => {
     if (isOpen && headingRef.current) {
       headingRef.current.focus();
     }
   }, [isOpen]);
-
-  function handleClose() {
-    setCurrentPassword('');
-    setNewPassword('');
-    setConfirmPassword('');
-    setError(null);
-    onClose();
-  }
 
   const changeMutation = useMutation({
     mutationFn: async () => {
