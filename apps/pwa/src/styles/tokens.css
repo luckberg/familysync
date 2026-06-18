@@ -103,7 +103,7 @@
   --brand-logo-bg: var(--color-member-0); /* placeholder circle background */
   --brand-logo-text: #ffffff; /* placeholder initials color */
   --brand-logo-size: 48px; /* reserved slot height; keep 1:1 aspect */
-  --brand-logo-border-radius: 50%; /* circle for initials; Phase 17 may change */
+  --brand-logo-border-radius: 0; /* SVG draws its own rounded-square background (rx=104); no CSS clip needed */
   --brand-app-name: 'FamilySync'; /* drives doc only — not used as CSS content */
 
   /* ─────────────────────────────────────────────────────────────────────────
