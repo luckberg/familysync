@@ -801,15 +801,13 @@ describe('updateMemberProfile — URL + verb contract (Phase 20, Plan 20-02)', (
     const { updateMemberProfile, SessionExpiredError } = await import('./client.js');
     await expect(updateMemberProfile(7, { displayName: 'X' })).rejects.toSatisfy(
       (e: unknown) =>
-        e instanceof Error &&
-        !(e instanceof SessionExpiredError) &&
-        e.message !== 'last-admin',
+        e instanceof Error && !(e instanceof SessionExpiredError) && e.message !== 'last-admin',
     );
   });
 });
 
 describe('AdminMember.isAdmin field (Phase 20, Plan 20-02)', () => {
-  it('AdminMember interface has isAdmin: boolean (compile-time type check via runtime shape)', async () => {
+  it('AdminMember interface has isAdmin: boolean (compile-time type check via runtime shape)', () => {
     // Construct a conforming object — TypeScript will error at compile time if
     // isAdmin is missing from the AdminMember interface (caught by tsc --noEmit).
     const member: import('./client.js').AdminMember = {
