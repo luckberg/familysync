@@ -41,6 +41,8 @@ import {
   CredentialValidationError,
 } from '../broker/credentialSync.js';
 import { hashPassword, verifyPassword } from '../auth/localCredentials.js';
+import { resolveOidcConfig, discoverAuthorizationEndpoint } from '../auth/oidcConfig.js';
+import { registerLinkNonce } from '../auth/linkNonceStore.js';
 // Side-effect import: brings in the ContextVariableMap augmentation for c.get('user')
 import '../auth/devBypass.js';
 
@@ -254,16 +256,21 @@ meRouter.post(
       return c.json({ error: 'No local credential found' }, 404);
     }
 
-    // T-19-07: verify current password before any update
-    const isCorrect = verifyPassword(credRow.passwordHash, currentPassword);
+    // T-19-07: verify current password before any update (WR-03: async scrypt)
+    const isCorrect = await verifyPassword(credRow.passwordHash, currentPassword);
     if (!isCorrect) {
-      return c.json({ error: 'Current password incorrect' }, 401);
+      // CR-03: return 403 (NOT 401) for a wrong current password. The PWA's global
+      // MutationCache treats any 401 as "session expired" and arms the re-auth
+      // interstitial / login redirect — so a 401 here would force-log-out a user who
+      // merely mistyped their current password. 403 is in-app authorization-failure and
+      // lets the client surface "current password incorrect" without dropping the session.
+      return c.json({ error: 'Current password incorrect' }, 403);
     }
 
     try {
       await db
         .update(localCredentials)
-        .set({ passwordHash: hashPassword(newPassword) })
+        .set({ passwordHash: await hashPassword(newPassword) })
         .where(eq(localCredentials.userId, currentUserId));
 
       return c.json({ ok: true }, 200);
@@ -313,28 +320,37 @@ meRouter.post('/link-oidc', async (c) => {
   // T-19-09: nonce prevents state replay attacks (each link attempt gets a fresh nonce)
   const nonce = randomBytes(16).toString('hex');
   const now = Math.floor(Date.now() / 1000);
+  const exp = now + 600; // 10-minute window
   const signedState = await Jwt.sign(
-    { linkUserId: currentUserId, nonce, iat: now, exp: now + 600 }, // 10-minute window
+    { linkUserId: currentUserId, nonce, iat: now, exp },
     secret,
     'HS256',
   );
 
-  // Build the OIDC authorization URL if OIDC is configured (else return null — PWA disables button)
-  const issuer = process.env.OIDC_ISSUER ?? null;
-  const clientId = process.env.OIDC_CLIENT_ID ?? null;
-  const redirectUri = process.env.OIDC_REDIRECT_URI ?? null;
+  // IN-04: record the nonce so /callback can enforce SINGLE USE. Without this the signed
+  // state JWT is fully replayable for its 10-minute signature lifetime and the nonce is
+  // decorative. registerLinkNonce keeps it valid only until the state's own exp.
+  registerLinkNonce(nonce, exp);
 
+  // Build the OIDC authorization URL if OIDC is configured (else return null — PWA disables button).
+  // WR-04: resolve issuer/clientId/redirectUri from env-OR-app_config (single source of truth,
+  // consistent with /api/auth/mode and the OIDC fallback middleware) so a wizard-configured
+  // instance does not report oidcEnabled:true while returning authorizationUrl:null here.
+  // WR-02: discover the authorization_endpoint from the provider's discovery document instead
+  // of hardcoding Authelia's /api/oidc/authorization path.
   let authorizationUrl: string | null = null;
-  if (issuer && clientId && redirectUri) {
-    // Construct the authorization URL. plan 19-03 will handle the full PKCE flow;
-    // for now encode the signed state so the callback can read linkUserId.
-    const url = new URL(`${issuer.replace(/\/$/, '')}/api/oidc/authorization`);
-    url.searchParams.set('response_type', 'code');
-    url.searchParams.set('client_id', clientId);
-    url.searchParams.set('redirect_uri', redirectUri);
-    url.searchParams.set('scope', 'openid profile email');
-    url.searchParams.set('state', signedState);
-    authorizationUrl = url.toString();
+  const oidc = await resolveOidcConfig();
+  if (oidc) {
+    const authEndpoint = await discoverAuthorizationEndpoint(oidc.issuer);
+    if (authEndpoint) {
+      const url = new URL(authEndpoint);
+      url.searchParams.set('response_type', 'code');
+      url.searchParams.set('client_id', oidc.clientId);
+      url.searchParams.set('redirect_uri', oidc.redirectUri);
+      url.searchParams.set('scope', 'openid profile email');
+      url.searchParams.set('state', signedState);
+      authorizationUrl = url.toString();
+    }
   }
 
   return c.json({ signedState, authorizationUrl }, 200);

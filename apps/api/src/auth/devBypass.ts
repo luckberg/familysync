@@ -45,14 +45,31 @@ export const DEV_USER = {
 } as const;
 
 /**
+ * The shape stored on c.get('user') across the bypass, local-session, and OIDC paths.
+ *
+ * BL-04: oidcIss/oidcSub are NULLABLE. Local users have null OIDC fields, and
+ * localAuthMiddleware must NOT fabricate sentinel ('local'/String(id)) values — those
+ * share the uniqueness domain (uniq_oidc_identity) with real OIDC identities and could
+ * collide with a genuine (iss,sub) pair if ever persisted. DEV_USER carries non-null
+ * 'dev'/'dev-user' values and remains assignable to this widened shape.
+ */
+export interface ContextUser {
+  id: number;
+  oidcIss: string | null;
+  oidcSub: string | null;
+  displayName: string | null;
+  color: string;
+}
+
+/**
  * Extend Hono's ContextVariableMap so that c.get('user') / c.set('user', ...)
- * are statically typed throughout the app. The value type is the DEV_USER shape,
- * which is compatible with both the bypass path and any future app-level user object
- * stored on context (they share the same id/displayName/color subset).
+ * are statically typed throughout the app. The value type is ContextUser — the shape
+ * shared by the dev-bypass path, the local-session path (nullable oidc fields), and any
+ * future app-level user object stored on context.
  */
 declare module 'hono' {
   interface ContextVariableMap {
-    user: typeof DEV_USER;
+    user: ContextUser;
   }
 }
 
@@ -114,8 +131,34 @@ export function devSessionCookieMiddleware(): MiddlewareHandler {
   // LOCAL_SESSION_SECRET not set — bypass mode exempts the secret requirement
   // (assertLocalSessionSecretSet skips when DEV_AUTH_BYPASS=true), but we cannot
   // issue a cookie without it. Degrade gracefully so devAuthBypass still works.
-  if (!process.env.LOCAL_SESSION_SECRET) {
+  const secret = process.env.LOCAL_SESSION_SECRET;
+  if (!secret) {
     return async (_c, next) => next();
+  }
+
+  // BL-01: do not treat "present" as "safe". The boot guard's length floor
+  // (assertLocalSessionSecretSet, >= 32 chars) is SKIPPED in bypass mode, so apply the
+  // same floor here before minting a real, signature-valid local-session JWT for DEV_USER
+  // (id=1). A short/forgeable secret must NOT issue a genuine session token. Degrade to a
+  // no-op so the cookie is never signed with a weak key.
+  if (secret.length < 32) {
+    console.warn(
+      '[devSessionCookieMiddleware] LOCAL_SESSION_SECRET is shorter than 32 characters — ' +
+        'refusing to issue a dev local-session cookie. Generate a strong value with ' +
+        'node scripts/generate-secrets.mjs.',
+    );
+    return async (_c, next) => next();
+  }
+
+  // BL-01: warn loudly if the secret is the well-known dev placeholder. A genuine,
+  // signature-valid session token minted under this known value is trivially forgeable
+  // if the same secret ever leaks into a non-bypass environment.
+  if (secret === 'dev-secret-change-me-0000000000000000') {
+    console.warn(
+      '[devSessionCookieMiddleware] LOCAL_SESSION_SECRET is the well-known dev placeholder. ' +
+        'This is acceptable ONLY for local dev/CI under DEV_AUTH_BYPASS — never reuse this ' +
+        'value in any non-bypass or shared environment.',
+    );
   }
 
   // Bypass active + secret set: issue a real local-session cookie for DEV_USER
