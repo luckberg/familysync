@@ -153,6 +153,9 @@ export function devSessionCookieMiddleware(): MiddlewareHandler {
   // BL-01: warn loudly if the secret is the well-known dev placeholder. A genuine,
   // signature-valid session token minted under this known value is trivially forgeable
   // if the same secret ever leaks into a non-bypass environment.
+  // Not a security comparison — this matches against a PUBLIC well-known placeholder to
+  // emit a warning, so constant-time equality is irrelevant here.
+  // eslint-disable-next-line security/detect-possible-timing-attacks
   if (secret === 'dev-secret-change-me-0000000000000000') {
     console.warn(
       '[devSessionCookieMiddleware] LOCAL_SESSION_SECRET is the well-known dev placeholder. ' +

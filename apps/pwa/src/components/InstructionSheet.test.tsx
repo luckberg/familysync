@@ -28,7 +28,14 @@ vi.mock('../hooks/usePushSubscription.js', () => ({
 // Mock client so the test doesn't make real network calls.
 vi.mock('../api/client.js', () => ({
   fetchMe: vi.fn().mockResolvedValue({
-    user: { id: 1, displayName: 'Test', color: '#4a90d9', isAdmin: false, needsProviderSetup: false, hasLocalCredential: false },
+    user: {
+      id: 1,
+      displayName: 'Test',
+      color: '#4a90d9',
+      isAdmin: false,
+      needsProviderSetup: false,
+      hasLocalCredential: false,
+    },
   }),
   fetchAuthMode: vi.fn().mockResolvedValue({ localEnabled: true, oidcEnabled: false }),
   fetchChangePassword: vi.fn().mockResolvedValue(undefined),

@@ -186,7 +186,10 @@ localAuthRouter.post('/local/login', zValidator('json', loginSchema, noEchoHook)
       .limit(1);
     cred = found;
   } catch (err) {
-    console.error('[localAuth/POST /local/login] DB error:', err instanceof Error ? err.message : String(err));
+    console.error(
+      '[localAuth/POST /local/login] DB error:',
+      err instanceof Error ? err.message : String(err),
+    );
     return c.json({ error: 'Service unavailable' }, 503);
   }
 
@@ -200,7 +203,12 @@ localAuthRouter.post('/local/login', zValidator('json', loginSchema, noEchoHook)
 
   if (!valid || !cred) {
     // Increment failure counter (keyed on username)
-    const cur = loginAttempts.get(key) ?? { count: 0, lockedUntil: 0, lockedOut: false, lockedAt: 0 };
+    const cur = loginAttempts.get(key) ?? {
+      count: 0,
+      lockedUntil: 0,
+      lockedOut: false,
+      lockedAt: 0,
+    };
     cur.count += 1;
     cur.lockedUntil = Date.now() + RATE_WINDOW_SECS * 1000;
     cur.lockedOut = cur.count >= LOCKOUT_FAILURES;
@@ -215,7 +223,10 @@ localAuthRouter.post('/local/login', zValidator('json', loginSchema, noEchoHook)
   try {
     await issueLocalSessionCookie(c, cred.userId);
   } catch (err) {
-    console.error('[localAuth/POST /local/login] Cookie issue error:', err instanceof Error ? err.message : String(err));
+    console.error(
+      '[localAuth/POST /local/login] Cookie issue error:',
+      err instanceof Error ? err.message : String(err),
+    );
     return c.json({ error: 'Service unavailable' }, 503);
   }
   return c.json({ ok: true }, 200);
@@ -226,7 +237,7 @@ localAuthRouter.post('/local/login', zValidator('json', loginSchema, noEchoHook)
 // GET  /local/logout  →  GET  /api/auth/local/logout (browser-redirect alias)
 // ---------------------------------------------------------------------------
 
-async function handleLogout(c: Context) {
+function handleLogout(c: Context) {
   clearLocalSessionCookie(c);
   return c.json({ ok: true }, 200);
 }

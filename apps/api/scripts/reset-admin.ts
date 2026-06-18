@@ -45,9 +45,14 @@ const KEY_LEN = 32;
 function hashPassword(password: string): string {
   const salt = randomBytes(16);
   const hash = scryptSync(password, salt, KEY_LEN, { N: SCRYPT_N, r: SCRYPT_R, p: SCRYPT_P });
-  return ['scrypt', SCRYPT_N, SCRYPT_R, SCRYPT_P, salt.toString('base64url'), hash.toString('base64url')].join(
-    '$',
-  );
+  return [
+    'scrypt',
+    SCRYPT_N,
+    SCRYPT_R,
+    SCRYPT_P,
+    salt.toString('base64url'),
+    hash.toString('base64url'),
+  ].join('$');
 }
 
 // ── CLI arg parsing (no new deps — process.argv only) ───────────────────────────────────
@@ -109,7 +114,9 @@ if (!dryRun && (!password || password.trim() === '')) {
 }
 if (dryRun && !password) {
   // In dry-run mode a placeholder password is acceptable — skip real validation
-  console.log('[dry-run] Args validated: --username present, --dry-run active (no write will occur)');
+  console.log(
+    '[dry-run] Args validated: --username present, --dry-run active (no write will occur)',
+  );
 }
 
 // ── DB connection ─────────────────────────────────────────────────────────────────────────

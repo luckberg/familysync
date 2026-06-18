@@ -105,7 +105,9 @@ meRouter.get('/', async (c) => {
   // but isAdmin, needsProviderSetup, and hasLocalCredential are still resolved from the DB (T-10-05).
   const devUser = c.get('user');
   if (devUser) {
-    const { isAdmin, needsProviderSetup, hasLocalCredential } = await resolveAdminAndSetupStatus(devUser.id);
+    const { isAdmin, needsProviderSetup, hasLocalCredential } = await resolveAdminAndSetupStatus(
+      devUser.id,
+    );
     return c.json({
       user: {
         id: devUser.id,
@@ -141,7 +143,9 @@ meRouter.get('/', async (c) => {
     return c.json({ error: 'Could not resolve user' }, 500);
   }
 
-  const { isAdmin, needsProviderSetup, hasLocalCredential } = await resolveAdminAndSetupStatus(user.id);
+  const { isAdmin, needsProviderSetup, hasLocalCredential } = await resolveAdminAndSetupStatus(
+    user.id,
+  );
 
   return c.json({
     user: {
@@ -232,57 +236,53 @@ const mePasswordSchema = z.object({
   newPassword: z.string().min(8),
 });
 
-meRouter.post(
-  '/password',
-  zValidator('json', mePasswordSchema, meNoEchoHook),
-  async (c) => {
-    // T-19-07: ALWAYS resolve userId from session — never from body
-    const currentUserId = await resolveUserId(c);
-    if (!currentUserId) {
-      return c.json({ error: 'Unauthorized' }, 401);
-    }
+meRouter.post('/password', zValidator('json', mePasswordSchema, meNoEchoHook), async (c) => {
+  // T-19-07: ALWAYS resolve userId from session — never from body
+  const currentUserId = await resolveUserId(c);
+  if (!currentUserId) {
+    return c.json({ error: 'Unauthorized' }, 401);
+  }
 
-    const { currentPassword, newPassword } = c.req.valid('json');
-    // T-19-06: NEVER log currentPassword, newPassword, or the request body
+  const { currentPassword, newPassword } = c.req.valid('json');
+  // T-19-06: NEVER log currentPassword, newPassword, or the request body
 
-    // Look up the user's local_credentials row (404 if none — no local credential to change)
-    const [credRow] = await db
-      .select({ passwordHash: localCredentials.passwordHash, userId: localCredentials.userId })
-      .from(localCredentials)
-      .where(eq(localCredentials.userId, currentUserId))
-      .limit(1);
+  // Look up the user's local_credentials row (404 if none — no local credential to change)
+  const [credRow] = await db
+    .select({ passwordHash: localCredentials.passwordHash, userId: localCredentials.userId })
+    .from(localCredentials)
+    .where(eq(localCredentials.userId, currentUserId))
+    .limit(1);
 
-    if (!credRow) {
-      return c.json({ error: 'No local credential found' }, 404);
-    }
+  if (!credRow) {
+    return c.json({ error: 'No local credential found' }, 404);
+  }
 
-    // T-19-07: verify current password before any update (WR-03: async scrypt)
-    const isCorrect = await verifyPassword(credRow.passwordHash, currentPassword);
-    if (!isCorrect) {
-      // CR-03: return 403 (NOT 401) for a wrong current password. The PWA's global
-      // MutationCache treats any 401 as "session expired" and arms the re-auth
-      // interstitial / login redirect — so a 401 here would force-log-out a user who
-      // merely mistyped their current password. 403 is in-app authorization-failure and
-      // lets the client surface "current password incorrect" without dropping the session.
-      return c.json({ error: 'Current password incorrect' }, 403);
-    }
+  // T-19-07: verify current password before any update (WR-03: async scrypt)
+  const isCorrect = await verifyPassword(credRow.passwordHash, currentPassword);
+  if (!isCorrect) {
+    // CR-03: return 403 (NOT 401) for a wrong current password. The PWA's global
+    // MutationCache treats any 401 as "session expired" and arms the re-auth
+    // interstitial / login redirect — so a 401 here would force-log-out a user who
+    // merely mistyped their current password. 403 is in-app authorization-failure and
+    // lets the client surface "current password incorrect" without dropping the session.
+    return c.json({ error: 'Current password incorrect' }, 403);
+  }
 
-    try {
-      await db
-        .update(localCredentials)
-        .set({ passwordHash: await hashPassword(newPassword) })
-        .where(eq(localCredentials.userId, currentUserId));
+  try {
+    await db
+      .update(localCredentials)
+      .set({ passwordHash: await hashPassword(newPassword) })
+      .where(eq(localCredentials.userId, currentUserId));
 
-      return c.json({ ok: true }, 200);
-    } catch (err) {
-      console.error(
-        '[me/POST /password] Unexpected error:',
-        err instanceof Error ? err.message : String(err),
-      );
-      return c.json({ error: 'Service unavailable' }, 503);
-    }
-  },
-);
+    return c.json({ ok: true }, 200);
+  } catch (err) {
+    console.error(
+      '[me/POST /password] Unexpected error:',
+      err instanceof Error ? err.message : String(err),
+    );
+    return c.json({ error: 'Service unavailable' }, 503);
+  }
+});
 
 // ---------------------------------------------------------------------------
 // POST /api/me/link-oidc — initiate OIDC identity-link flow (AUTH-LOCAL-10, T-19-09)

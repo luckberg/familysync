@@ -500,10 +500,7 @@ export function SettingsSheet({ isOpen, onClose }: SettingsSheetProps) {
 
       {/* Surface 13 — Link OIDC confirmation sheet (hasLocalCredential + oidcEnabled gate) */}
       {linkOidcOpen && (
-        <LinkOidcSheet
-          isOpen={linkOidcOpen}
-          onClose={() => setLinkOidcOpen(false)}
-        />
+        <LinkOidcSheet isOpen={linkOidcOpen} onClose={() => setLinkOidcOpen(false)} />
       )}
     </>
   );
@@ -935,7 +932,9 @@ function LinkOidcSheet({ isOpen, onClose }: LinkOidcSheetProps) {
             color: 'var(--color-text-secondary, #6b7280)',
           }}
         >
-          {"After linking, you'll sign in with your OIDC provider instead of a username and password. Your local password will be removed."}
+          {
+            "After linking, you'll sign in with your OIDC provider instead of a username and password. Your local password will be removed."
+          }
         </p>
 
         {/* Secondary note */}

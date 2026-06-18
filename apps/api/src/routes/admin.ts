@@ -140,77 +140,73 @@ const createMemberSchema = z.object({
   initialPassword: z.string().min(8),
 });
 
-adminRouter.post(
-  '/members',
-  zValidator('json', createMemberSchema, noEchoHook),
-  async (c) => {
-    const { displayName, username, initialPassword } = c.req.valid('json');
-    // T-19-06: NEVER log request body, displayName, username, or initialPassword here
+adminRouter.post('/members', zValidator('json', createMemberSchema, noEchoHook), async (c) => {
+  const { displayName, username, initialPassword } = c.req.valid('json');
+  // T-19-06: NEVER log request body, displayName, username, or initialPassword here
 
-    // Assign the first palette color not already in use (mirrors upsertUser color logic)
-    const usedRows = await db.select({ color: users.color }).from(users);
-    const usedColors = new Set(usedRows.map((r) => r.color));
-    const color =
-      COLOR_PALETTE.find((c) => !usedColors.has(c)) ??
-      COLOR_PALETTE[usedColors.size % COLOR_PALETTE.length];
+  // Assign the first palette color not already in use (mirrors upsertUser color logic)
+  const usedRows = await db.select({ color: users.color }).from(users);
+  const usedColors = new Set(usedRows.map((r) => r.color));
+  const color =
+    COLOR_PALETTE.find((c) => !usedColors.has(c)) ??
+    COLOR_PALETTE[usedColors.size % COLOR_PALETTE.length];
 
-    // WR-03: hash the initial password BEFORE opening the transaction so the (now async,
-    // threadpool) scrypt work does not hold the DB transaction open for its duration.
-    const initialPasswordHash = await hashPassword(initialPassword);
+  // WR-03: hash the initial password BEFORE opening the transaction so the (now async,
+  // threadpool) scrypt work does not hold the DB transaction open for its duration.
+  const initialPasswordHash = await hashPassword(initialPassword);
 
-    try {
-      let newUserId: number;
+  try {
+    let newUserId: number;
 
-      // T-19-10: atomic transaction — both inserts succeed or both roll back
-      await db.transaction(async (tx) => {
-        // Insert the new users row (no oidcIss/oidcSub — local-only member)
-        const [inserted] = await tx
-          .insert(users)
-          .values({
-            displayName,
-            color,
-            isAdmin: false,
-            claimed: false, // no OIDC identity bound yet
-          })
-          .$returningId();
-        newUserId = inserted.id;
+    // T-19-10: atomic transaction — both inserts succeed or both roll back
+    await db.transaction(async (tx) => {
+      // Insert the new users row (no oidcIss/oidcSub — local-only member)
+      const [inserted] = await tx
+        .insert(users)
+        .values({
+          displayName,
+          color,
+          isAdmin: false,
+          claimed: false, // no OIDC identity bound yet
+        })
+        .$returningId();
+      newUserId = inserted.id;
 
-        // Insert local_credentials row with hashed initial password
-        // If username is already in use, the UNIQUE constraint fires here and rolls back
-        await tx.insert(localCredentials).values({
-          userId: newUserId,
-          username,
-          passwordHash: initialPasswordHash,
-        });
+      // Insert local_credentials row with hashed initial password
+      // If username is already in use, the UNIQUE constraint fires here and rolls back
+      await tx.insert(localCredentials).values({
+        userId: newUserId,
+        username,
+        passwordHash: initialPasswordHash,
       });
+    });
 
-      // Return the new user's id (the PWA uses it to navigate to the member)
-      return c.json({ id: newUserId! }, 201);
-    } catch (err) {
-      // Username uniqueness violation — UNIQUE constraint on local_credentials.username.
-      // Drizzle wraps the mysql2 error; check the cause chain or the message for ER_DUP_ENTRY.
-      const isDup =
-        (err instanceof Error && err.message.includes('ER_DUP_ENTRY')) ||
-        (err != null &&
-          typeof err === 'object' &&
-          'code' in err &&
-          (err as { code?: string }).code === 'ER_DUP_ENTRY') ||
-        (err != null &&
-          typeof err === 'object' &&
-          'cause' in err &&
-          (err as { cause?: { code?: string } }).cause?.code === 'ER_DUP_ENTRY');
-      if (isDup) {
-        return c.json({ error: 'Username already in use' }, 409);
-      }
-      // Unexpected errors — log message only, never the body or password
-      console.error(
-        '[admin/POST /members] Unexpected error:',
-        err instanceof Error ? err.message : String(err),
-      );
-      return c.json({ error: 'Service unavailable' }, 503);
+    // Return the new user's id (the PWA uses it to navigate to the member)
+    return c.json({ id: newUserId! }, 201);
+  } catch (err) {
+    // Username uniqueness violation — UNIQUE constraint on local_credentials.username.
+    // Drizzle wraps the mysql2 error; check the cause chain or the message for ER_DUP_ENTRY.
+    const isDup =
+      (err instanceof Error && err.message.includes('ER_DUP_ENTRY')) ||
+      (err != null &&
+        typeof err === 'object' &&
+        'code' in err &&
+        (err as { code?: string }).code === 'ER_DUP_ENTRY') ||
+      (err != null &&
+        typeof err === 'object' &&
+        'cause' in err &&
+        (err as { cause?: { code?: string } }).cause?.code === 'ER_DUP_ENTRY');
+    if (isDup) {
+      return c.json({ error: 'Username already in use' }, 409);
     }
-  },
-);
+    // Unexpected errors — log message only, never the body or password
+    console.error(
+      '[admin/POST /members] Unexpected error:',
+      err instanceof Error ? err.message : String(err),
+    );
+    return c.json({ error: 'Service unavailable' }, 503);
+  }
+});
 
 // ---------------------------------------------------------------------------
 // POST /api/admin/members/:id/password

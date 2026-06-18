@@ -103,10 +103,7 @@ export async function fetchAuthMode(): Promise<{ localEnabled: boolean; oidcEnab
  *
  * Throws nothing on 200 OK — the local-session cookie is set by the server.
  */
-export async function fetchLocalLogin(body: {
-  username: string;
-  password: string;
-}): Promise<void> {
+export async function fetchLocalLogin(body: { username: string; password: string }): Promise<void> {
   const res = await fetch('/api/auth/local/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

@@ -146,10 +146,7 @@ export function LoginPage({ authMode }: LoginPageProps) {
   const isLoading = loginMutation.isPending;
   const bothNonEmpty = username.trim().length > 0 && password.length > 0;
   const submitDisabled =
-    isLoading ||
-    !bothNonEmpty ||
-    loginError === 'rate-limit' ||
-    loginError === 'locked';
+    isLoading || !bothNonEmpty || loginError === 'rate-limit' || loginError === 'locked';
 
   // Derive whether inputs should show error state
   const inputHasError = loginError === 'invalid';

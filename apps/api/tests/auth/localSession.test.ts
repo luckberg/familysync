@@ -18,33 +18,6 @@ import { Hono } from 'hono';
 const TEST_SECRET = 'test-secret-that-is-at-least-32-characters-long-for-jwt';
 const TEST_USER_ID = 42;
 
-// ── Helpers ────────────────────────────────────────────────────────────────────
-
-/** Create a minimal Hono test app with an issue route and a verify route. */
-function makeTestApp(secret: string | undefined) {
-  return {
-    setup: async () => {
-      // Import inside function to pick up modified env
-      const { issueLocalSessionCookie, verifyLocalSessionCookie } = await import(
-        '../../src/auth/localSession.js'
-      );
-      const app = new Hono();
-
-      app.post('/issue', async (c) => {
-        await issueLocalSessionCookie(c, TEST_USER_ID);
-        return c.json({ ok: true });
-      });
-
-      app.get('/verify', async (c) => {
-        const userId = await verifyLocalSessionCookie(c);
-        return c.json({ userId });
-      });
-
-      return app;
-    },
-  };
-}
-
 describe('issueLocalSessionCookie / verifyLocalSessionCookie', () => {
   let originalEnv: NodeJS.ProcessEnv;
 
@@ -60,9 +33,8 @@ describe('issueLocalSessionCookie / verifyLocalSessionCookie', () => {
   });
 
   it('Test 1: issue then verify round-trips userId', async () => {
-    const { issueLocalSessionCookie, verifyLocalSessionCookie } = await import(
-      '../../src/auth/localSession.js'
-    );
+    const { issueLocalSessionCookie, verifyLocalSessionCookie } =
+      await import('../../src/auth/localSession.js');
     const app = new Hono();
 
     app.post('/issue', async (c) => {

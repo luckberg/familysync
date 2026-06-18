@@ -73,7 +73,6 @@ function makeApp(middleware: ReturnType<typeof vi.fn>, presetUser?: unknown) {
     });
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-call
   app.use('/api/*', middleware());
 
   let capturedUser: unknown = 'NOT_SET_SENTINEL';
@@ -147,7 +146,13 @@ describe('localAuthMiddleware', () => {
     const res = await app.request('/api/test');
     expect(res.status).toBe(200);
     expect(capturedUser).toBeDefined();
-    const u = capturedUser as { id: number; oidcIss: string; oidcSub: string; displayName: string | null; color: string };
+    const u = capturedUser as {
+      id: number;
+      oidcIss: string;
+      oidcSub: string;
+      displayName: string | null;
+      color: string;
+    };
     expect(u.id).toBe(7);
     expect(u.oidcIss).toBe('https://auth.example.com');
     expect(u.oidcSub).toBe('sub-abc');

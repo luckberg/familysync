@@ -1241,8 +1241,7 @@ function ResetPasswordSheet({ isOpen, onClose, member }: ResetPasswordSheetProps
   });
 
   const isPending = resetMutation.isPending;
-  const submitDisabled =
-    isPending || newPassword.length === 0 || confirmPassword.length === 0;
+  const submitDisabled = isPending || newPassword.length === 0 || confirmPassword.length === 0;
 
   if (!isOpen) return null;
 

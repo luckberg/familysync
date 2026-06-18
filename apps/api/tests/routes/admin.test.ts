@@ -30,7 +30,13 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { db } from '../../src/db/client.js';
-import { users, memberCredentials, calendars, appConfig, localCredentials } from '../../src/db/schema.js';
+import {
+  users,
+  memberCredentials,
+  calendars,
+  appConfig,
+  localCredentials,
+} from '../../src/db/schema.js';
 import { verifyPassword } from '../../src/auth/localCredentials.js';
 
 // ---------------------------------------------------------------------------
@@ -949,7 +955,8 @@ describe('POST /api/admin/members', () => {
 
   it('Test 3: admin can reset any member password without knowing the current one', async () => {
     const adminId = await seedUser('admin-reset-pw', true);
-    const memberId = await seedUser('member-reset-target', false);
+    // Seeded for DB-state parity; this test creates its own member via the admin API below.
+    await seedUser('member-reset-target', false);
     currentDevUserId = adminId;
     const app = await getApp();
 
@@ -1025,7 +1032,9 @@ describe('POST /api/admin/members', () => {
     // GET /members should show hasLocalCredential:true for this member
     const getRes = await app.fetch(jsonRequest('GET', '/api/admin/members'));
     expect(getRes.status).toBe(200);
-    const body = (await getRes.json()) as { members: Array<{ id: number; hasLocalCredential: boolean }> };
+    const body = (await getRes.json()) as {
+      members: Array<{ id: number; hasLocalCredential: boolean }>;
+    };
 
     const memberRow = body.members.find((m) => m.id === newMemberId);
     expect(memberRow).toBeDefined();

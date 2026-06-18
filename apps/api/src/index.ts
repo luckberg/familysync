@@ -128,7 +128,10 @@ app.get('/callback', async (c) => {
         return c.redirect('/?error=oidc-link-conflict');
       }
       // Unexpected error during link binding — log and continue with normal redirect.
-      console.error('[callback] linkOidcToUser unexpected error:', err instanceof Error ? err.message : String(err));
+      console.error(
+        '[callback] linkOidcToUser unexpected error:',
+        err instanceof Error ? err.message : String(err),
+      );
     }
   }
 
@@ -193,6 +196,9 @@ if (!devBypassActive) {
       await next();
       return;
     }
+    // oidcHandler's parameter is typed as the generic Hono Context; our wrapper's c is the
+    // same runtime Context narrowed to '/api/*' — the structural mismatch is type-only.
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
     await oidcHandler(c, next);
   });
   // Re-issues the session-scoped oidc-auth cookie as persistent so PWA sessions survive close (AUTH-02).
