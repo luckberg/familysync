@@ -38,7 +38,7 @@
    * 10% accent band — ONLY for event chip fills and color legend swatches.
    * ───────────────────────────────────────────────────────────────────────── */
 
-  --color-member-0: #4a90d9;
+  --color-member-0: #e8915a; /* brand accent — warm amber (approved 17-02 checkpoint) */
   --color-member-1: #50c878;
   --color-member-2: #f5a623;
   --color-member-3: #9b59b6;
