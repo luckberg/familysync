@@ -497,6 +497,7 @@ export function MemberEditorSheet({
                 <input
                   id="editor-display-name"
                   type="text"
+                  maxLength={256}
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   aria-describedby={profileError ? 'profile-error' : undefined}
@@ -822,6 +823,7 @@ export function MemberEditorSheet({
               <input
                 id="create-display-name"
                 type="text"
+                maxLength={256}
                 value={createDisplayName}
                 onChange={(e) => setCreateDisplayName(e.target.value)}
                 aria-describedby={createError ? 'create-error' : undefined}
@@ -837,6 +839,7 @@ export function MemberEditorSheet({
               <input
                 id="create-username"
                 type="text"
+                maxLength={128}
                 autoComplete="off"
                 spellCheck={false}
                 autoCapitalize="none"
