@@ -540,6 +540,7 @@ export function MemberEditorSheet({
                   role="switch"
                   aria-checked={isAdmin}
                   aria-label="Admin"
+                  aria-describedby={profileError ? 'profile-error' : undefined}
                   onClick={() => {
                     setProfileError(null);
                     setIsAdmin((prev) => !prev);
