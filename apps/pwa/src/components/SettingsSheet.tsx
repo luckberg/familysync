@@ -27,6 +27,7 @@ import { useQuery, useMutation } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
 import { usePushSubscription } from '../hooks/usePushSubscription.js';
 import { useIsPhone } from '../hooks/useIsPhone.js';
+import { useFocusTrap } from '../hooks/useFocusTrap.js';
 import { InstructionSheet } from './InstructionSheet.js';
 import { fetchMe, fetchAuthMode, fetchChangePassword, fetchLinkOidc, fetchLocalLogout } from '../api/client.js';
 
@@ -89,6 +90,9 @@ export function SettingsSheet({ isOpen, onClose }: SettingsSheetProps) {
   // tap handler has ZERO awaits between the user gesture and pushManager.subscribe().
   const [swRegistration, setSwRegistration] = useState<ServiceWorkerRegistration | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  // WR-01: trap Tab/Shift+Tab inside the dialog (matches aria-modal="true").
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const handleDialogKeyDown = useFocusTrap(dialogRef);
 
   // Compute initial toggle on/off state per UI-SPEC toggle initial state rule:
   // on when notificationsEnabled !== '0' AND permission === 'granted' AND isSubscribed
@@ -198,9 +202,11 @@ export function SettingsSheet({ isOpen, onClose }: SettingsSheetProps) {
 
       {/* Sheet */}
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label="Settings"
+        onKeyDown={handleDialogKeyDown}
         style={
           phone
             ? {
@@ -596,6 +602,9 @@ function ChangePasswordSheet({ isOpen, onClose }: ChangePasswordSheetProps) {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  // WR-01: trap Tab/Shift+Tab inside the dialog (matches aria-modal="true").
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const handleDialogKeyDown = useFocusTrap(dialogRef);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -665,9 +674,11 @@ function ChangePasswordSheet({ isOpen, onClose }: ChangePasswordSheetProps) {
 
       {/* Sheet */}
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label="Change password"
+        onKeyDown={handleDialogKeyDown}
         style={
           phone
             ? {
@@ -924,6 +935,9 @@ function LinkOidcSheet({ isOpen, onClose }: LinkOidcSheetProps) {
   const phone = useIsPhone();
   const [error, setError] = useState<string | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  // WR-01: trap Tab/Shift+Tab inside the dialog (matches aria-modal="true").
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const handleDialogKeyDown = useFocusTrap(dialogRef);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -976,9 +990,11 @@ function LinkOidcSheet({ isOpen, onClose }: LinkOidcSheetProps) {
 
       {/* Sheet */}
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label="Link OIDC identity"
+        onKeyDown={handleDialogKeyDown}
         style={
           phone
             ? {

@@ -32,6 +32,7 @@ import {
   type SaveMyCredentialPayload,
 } from '../api/client.js';
 import { useIsPhone } from '../hooks/useIsPhone.js';
+import { useFocusTrap } from '../hooks/useFocusTrap.js';
 
 export type CredentialSheetMode = 'admin-rotate' | 'admin-add' | 'self-service';
 
@@ -83,6 +84,9 @@ export function CredentialSheet({
   const [validationError, setValidationError] = useState<string | null>(null);
   // Focus the heading/first focusable element on open (a11y)
   const headingRef = useRef<HTMLHeadingElement>(null);
+  // WR-01: trap Tab/Shift+Tab inside the dialog (matches aria-modal="true").
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const handleDialogKeyDown = useFocusTrap(dialogRef);
 
   // Escape key closes the sheet (SettingsSheet pattern)
   useEffect(() => {
@@ -172,9 +176,11 @@ export function CredentialSheet({
 
       {/* Sheet */}
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={heading}
+        onKeyDown={handleDialogKeyDown}
         style={
           phone
             ? {
