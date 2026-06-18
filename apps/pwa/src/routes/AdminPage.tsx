@@ -55,6 +55,22 @@ const sectionLabelStyle: React.CSSProperties = {
 export function AdminPage() {
   const queryClient = useQueryClient();
 
+  // Phone detection for toast bottom offset
+  const phone = typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
+
+  // Success toast state (D-08)
+  const [toast, setToast] = useState<string | null>(null);
+
+  // Auto-dismiss toast after 3000ms — mirrors SyncStateToast lines 72-79
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 3000);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
+  // Two-tab navigation state (D-10)
+  const [activeTab, setActiveTab] = useState<'members' | 'settings'>('members');
+
   // Credential sheet state
   const [sheetOpen, setSheetOpen] = useState(false);
   const [sheetMode, setSheetMode] = useState<CredentialSheetMode>('admin-add');
@@ -185,6 +201,29 @@ export function AdminPage() {
     },
   });
 
+  // Roving tabindex keyboard handler for the two-tab strip (D-10)
+  function handleTabKeyDown(e: React.KeyboardEvent, current: 'members' | 'settings') {
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      const next = current === 'members' ? 'settings' : 'members';
+      setActiveTab(next);
+      (
+        e.currentTarget.parentElement?.querySelector(
+          `[id="admin-tab-${next}"]`,
+        ) as HTMLElement | null
+      )?.focus();
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      const prev = current === 'settings' ? 'members' : 'settings';
+      setActiveTab(prev);
+      (
+        e.currentTarget.parentElement?.querySelector(
+          `[id="admin-tab-${prev}"]`,
+        ) as HTMLElement | null
+      )?.focus();
+    }
+  }
+
   // Open credential sheet for a member
   function openSheet(member: AdminMember, buttonRef: React.RefObject<HTMLButtonElement | null>) {
     // Capture the button so focus can return on close
@@ -219,6 +258,7 @@ export function AdminPage() {
       setCreateError(null);
       void queryClient.invalidateQueries({ queryKey: ['admin', 'members'] });
       void queryClient.invalidateQueries({ queryKey: ['me'] });
+      setToast('Member added.');
     },
     onError: (err) => {
       const msg = err instanceof Error ? err.message : 'server';
@@ -266,7 +306,7 @@ export function AdminPage() {
         {/* Page heading */}
         <h1
           style={{
-            margin: '0 0 var(--space-8, 32px) 0',
+            margin: '0 0 var(--space-6, 24px) 0',
             fontSize: 'var(--text-heading-size, 18px)',
             fontWeight: 600,
             lineHeight: 'var(--text-heading-line-height, 1.25)',
@@ -276,8 +316,61 @@ export function AdminPage() {
           Admin Settings
         </h1>
 
-        {/* ── MEMBERS section ─────────────────────────────────────────────── */}
-        <section aria-label="Members" style={{ marginBottom: 'var(--space-8, 32px)' }}>
+        {/* ── Two-tab strip (D-10) ──────────────────────────────────────────── */}
+        <div
+          role="tablist"
+          style={{
+            display: 'flex',
+            borderBottom: '1px solid var(--color-border-subtle, var(--color-border))',
+            marginBottom: 'var(--space-6, 24px)',
+          }}
+        >
+          {(['members', 'settings'] as const).map((id) => (
+            <button
+              key={id}
+              role="tab"
+              id={`admin-tab-${id}`}
+              aria-selected={activeTab === id}
+              aria-controls={`admin-panel-${id}`}
+              tabIndex={activeTab === id ? 0 : -1}
+              onClick={() => setActiveTab(id)}
+              onKeyDown={(e) => handleTabKeyDown(e, id)}
+              style={{
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
+                padding: 'var(--space-3, 12px) var(--space-4, 16px)',
+                minHeight: '44px',
+                fontSize: 'var(--text-label-size, 13px)',
+                fontWeight: activeTab === id ? 600 : 400,
+                color:
+                  activeTab === id
+                    ? 'var(--color-text-primary)'
+                    : 'var(--color-text-secondary)',
+                borderBottom:
+                  activeTab === id
+                    ? '2px solid var(--color-member-0)'
+                    : '2px solid transparent',
+                transition: 'color 0.1s ease, border-color 0.1s ease',
+                fontFamily: 'var(--font-family-base)',
+              }}
+            >
+              {id === 'members' ? 'Members & Accounts' : 'Settings'}
+            </button>
+          ))}
+        </div>
+
+        {/* ── Tab panel: Members & Accounts ────────────────────────────────── */}
+        <div
+          role="tabpanel"
+          id="admin-panel-members"
+          aria-labelledby="admin-tab-members"
+          tabIndex={0}
+          hidden={activeTab !== 'members'}
+        >
+
+          {/* ── MEMBERS section ───────────────────────────────────────────── */}
+          <section aria-label="Members" style={{ marginBottom: 'var(--space-8, 32px)' }}>
           <div style={sectionLabelStyle}>Members</div>
 
           {membersQuery.isLoading && (
@@ -324,373 +417,9 @@ export function AdminPage() {
           )}
         </section>
 
-        {/* ── SHARED CALENDAR section ──────────────────────────────────────── */}
-        <section aria-label="Shared Calendar" style={{ marginBottom: 'var(--space-8, 32px)' }}>
-          <div style={sectionLabelStyle}>Shared Calendar</div>
-
-          <p
-            style={{
-              margin: '0 0 var(--space-4, 16px) 0',
-              fontSize: 'var(--text-body-size, 15px)',
-              fontWeight: 400,
-              color: 'var(--color-text-secondary)',
-              lineHeight: 1.5,
-            }}
-          >
-            The shared family calendar is visible to all members in the same color lane.
-          </p>
-
-          {calendarsQuery.isLoading && (
-            <div
-              style={{
-                color: 'var(--color-text-muted)',
-                fontSize: 'var(--text-body-size, 15px)',
-                padding: 'var(--space-2, 8px) 0',
-              }}
-            >
-              Loading calendars…
-            </div>
-          )}
-
-          {calendarsQuery.isError && (
-            <div
-              style={{
-                color: 'var(--color-destructive)',
-                fontSize: 'var(--text-body-size, 15px)',
-                padding: 'var(--space-2, 8px) 0',
-              }}
-            >
-              Could not load calendars.
-            </div>
-          )}
-
-          {calendarsQuery.data && calendarsQuery.data.calendars.length === 0 && (
-            <EmptyCalendarsState />
-          )}
-
-          {calendarsQuery.data && calendarsQuery.data.calendars.length > 0 && (
-            <>
-              <div
-                role="radiogroup"
-                aria-label="Select shared calendar"
-                style={{ marginBottom: 'var(--space-4, 16px)' }}
-              >
-                {calendarsQuery.data.calendars.map((cal) => (
-                  <CalendarRadioRow
-                    key={cal.id}
-                    calendar={cal}
-                    isSelected={effectiveSelected === cal.id}
-                    onSelect={() => setSelectedCalendarId(cal.id)}
-                  />
-                ))}
-              </div>
-
-              {/* Two-tap Save button */}
-              <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                <button
-                  type="button"
-                  disabled={saveDisabled}
-                  onClick={() => {
-                    if (effectiveSelected !== null) {
-                      sharedCalMutation.mutate(effectiveSelected);
-                    }
-                  }}
-                  style={{
-                    background: saveDisabled
-                      ? 'var(--color-border, #E2E4E9)'
-                      : 'var(--color-member-0, #4A90D9)',
-                    color: '#ffffff',
-                    border: 'none',
-                    cursor: saveDisabled ? 'default' : 'pointer',
-                    fontSize: 'var(--text-label-size, 13px)',
-                    fontWeight: 600,
-                    minHeight: '44px',
-                    minWidth: '44px',
-                    padding: '0 var(--space-6, 24px)',
-                    borderRadius: 'var(--space-1, 4px)',
-                    fontFamily: 'var(--font-family-base)',
-                    transition: 'background 0.15s ease',
-                  }}
-                >
-                  {sharedCalMutation.isPending ? 'Saving…' : 'Save'}
-                </button>
-              </div>
-
-              {sharedCalMutation.isError && (
-                <div
-                  style={{
-                    color: 'var(--color-destructive)',
-                    fontSize: 'var(--text-label-size, 13px)',
-                    marginTop: 'var(--space-2, 8px)',
-                    textAlign: 'right',
-                  }}
-                >
-                  Something went wrong. Please try again.
-                </div>
-              )}
-            </>
-          )}
-        </section>
-
-        {/* ── TIMEZONE section ─────────────────────────────────────────────── */}
-        <section aria-label="Timezone">
-          <div style={sectionLabelStyle}>Timezone</div>
-
-          {timezoneQuery.isLoading && (
-            <div
-              style={{
-                color: 'var(--color-text-muted)',
-                fontSize: 'var(--text-body-size, 15px)',
-                padding: 'var(--space-2, 8px) 0',
-              }}
-            >
-              Loading timezone…
-            </div>
-          )}
-
-          {timezoneQuery.isError && (
-            <div
-              style={{
-                color: 'var(--color-destructive)',
-                fontSize: 'var(--text-body-size, 15px)',
-                padding: 'var(--space-2, 8px) 0',
-              }}
-            >
-              Could not load timezone setting.
-            </div>
-          )}
-
-          {timezoneQuery.data && (
-            <>
-              {/* System-default notice (D-06) */}
-              {!timezoneQuery.data.isExplicitlySet && (
-                <div
-                  style={{
-                    fontSize: 'var(--text-label-size, 13px)',
-                    color: 'var(--color-text-muted)',
-                    marginBottom: 'var(--space-3, 12px)',
-                    fontStyle: 'italic',
-                  }}
-                >
-                  Using system default — save a timezone to make it explicit.
-                </div>
-              )}
-
-              {/* IANA picker — searchable combobox. Focusing shows the full list
-                  (no typing/erasing needed); typing filters it case-insensitively
-                  (underscores ignored, so "new york" matches America/New_York). */}
-              <div style={{ position: 'relative', marginBottom: 'var(--space-3, 12px)' }}>
-                <input
-                  type="text"
-                  role="combobox"
-                  aria-label="Household timezone"
-                  aria-expanded={tzOpen}
-                  aria-controls="tz-listbox"
-                  aria-autocomplete="list"
-                  aria-activedescendant={
-                    tzOpen && filteredZones.length ? `tz-opt-${tzActiveIndex}` : undefined
-                  }
-                  autoComplete="off"
-                  value={tzOpen ? (tzSearch ?? '') : effectiveTimezoneInput}
-                  placeholder={
-                    tzOpen ? effectiveTimezoneInput || 'Search timezones…' : 'Search timezones…'
-                  }
-                  onFocus={() => {
-                    if (tzBlurTimer.current) clearTimeout(tzBlurTimer.current);
-                    setTzOpen(true);
-                    setTzSearch('');
-                    setTzActiveIndex(0);
-                  }}
-                  onChange={(e) => {
-                    setTzSearch(e.target.value);
-                    setTzOpen(true);
-                    setTzActiveIndex(0);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'ArrowDown') {
-                      e.preventDefault();
-                      if (!tzOpen) {
-                        setTzOpen(true);
-                        setTzSearch('');
-                      }
-                      setTzActiveIndex((i) => Math.min(i + 1, filteredZones.length - 1));
-                    } else if (e.key === 'ArrowUp') {
-                      e.preventDefault();
-                      setTzActiveIndex((i) => Math.max(i - 1, 0));
-                    } else if (e.key === 'Enter') {
-                      if (tzOpen && filteredZones[tzActiveIndex]) {
-                        e.preventDefault();
-                        selectTimezone(filteredZones[tzActiveIndex]);
-                      }
-                    } else if (e.key === 'Escape') {
-                      setTzOpen(false);
-                      setTzSearch(null);
-                    }
-                  }}
-                  onBlur={() => {
-                    // Delay so an option's onClick fires before the list unmounts.
-                    tzBlurTimer.current = setTimeout(() => {
-                      setTzOpen(false);
-                      setTzSearch(null);
-                    }, 120);
-                  }}
-                  style={{
-                    width: '100%',
-                    boxSizing: 'border-box',
-                    padding: 'var(--space-2, 8px) var(--space-3, 12px)',
-                    fontSize: 'var(--text-body-size, 15px)',
-                    fontFamily: 'var(--font-family-base)',
-                    border: '1px solid var(--color-border)',
-                    borderRadius: 'var(--space-1, 4px)',
-                    color: 'var(--color-text-primary)',
-                    background: 'var(--color-surface, #ffffff)',
-                    minHeight: '44px',
-                  }}
-                />
-                {tzOpen && (
-                  <ul
-                    id="tz-listbox"
-                    role="listbox"
-                    aria-label="Timezones"
-                    style={{
-                      position: 'absolute',
-                      zIndex: 10,
-                      top: 'calc(100% + 4px)',
-                      left: 0,
-                      right: 0,
-                      margin: 0,
-                      padding: 'var(--space-1, 4px)',
-                      listStyle: 'none',
-                      maxHeight: '260px',
-                      overflowY: 'auto',
-                      background: 'var(--color-surface, #ffffff)',
-                      border: '1px solid var(--color-border)',
-                      borderRadius: 'var(--space-1, 4px)',
-                      boxShadow: '0 6px 20px rgba(0,0,0,0.12)',
-                    }}
-                  >
-                    {filteredZones.length === 0 && (
-                      <li
-                        style={{
-                          padding: 'var(--space-2, 8px) var(--space-3, 12px)',
-                          color: 'var(--color-text-muted)',
-                          fontSize: 'var(--text-body-size, 15px)',
-                        }}
-                      >
-                        No matching timezones
-                      </li>
-                    )}
-                    {filteredZones.map((tz, i) => {
-                      const active = i === tzActiveIndex;
-                      return (
-                        <li
-                          key={tz}
-                          id={`tz-opt-${i}`}
-                          role="option"
-                          aria-selected={tz === effectiveTimezoneInput}
-                          ref={
-                            active
-                              ? (el) => {
-                                  el?.scrollIntoView({ block: 'nearest' });
-                                }
-                              : undefined
-                          }
-                          onMouseDown={(e) => e.preventDefault()}
-                          onMouseEnter={() => setTzActiveIndex(i)}
-                          onClick={() => selectTimezone(tz)}
-                          style={{
-                            padding: 'var(--space-2, 8px) var(--space-3, 12px)',
-                            fontSize: 'var(--text-body-size, 15px)',
-                            fontFamily: 'var(--font-family-base)',
-                            color: 'var(--color-text-primary)',
-                            borderRadius: 'var(--space-1, 4px)',
-                            cursor: 'pointer',
-                            background: active ? 'var(--color-member-0, #4A90D9)' : 'transparent',
-                            ...(active ? { color: '#ffffff' } : null),
-                            minHeight: '44px',
-                            display: 'flex',
-                            alignItems: 'center',
-                          }}
-                        >
-                          {tz}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-              </div>
-
-              {/* Use detected zone affordance (D-02) */}
-              {detectedTz && detectedTz !== effectiveTimezoneInput && (
-                <div style={{ marginBottom: 'var(--space-3, 12px)' }}>
-                  <button
-                    type="button"
-                    onClick={() => setTimezoneInput(detectedTz)}
-                    style={{
-                      background: 'none',
-                      border: 'none',
-                      padding: 0,
-                      cursor: 'pointer',
-                      fontSize: 'var(--text-label-size, 13px)',
-                      color: 'var(--color-member-0, #4A90D9)',
-                      fontFamily: 'var(--font-family-base)',
-                      textDecoration: 'underline',
-                    }}
-                  >
-                    Use detected: {detectedTz}
-                  </button>
-                </div>
-              )}
-
-              {/* Save button */}
-              <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                <button
-                  type="button"
-                  disabled={timezoneSaveDisabled}
-                  onClick={() => {
-                    if (effectiveTimezoneInput) {
-                      timezoneMutation.mutate(effectiveTimezoneInput);
-                    }
-                  }}
-                  style={{
-                    background: timezoneSaveDisabled
-                      ? 'var(--color-border, #E2E4E9)'
-                      : 'var(--color-member-0, #4A90D9)',
-                    color: '#ffffff',
-                    border: 'none',
-                    cursor: timezoneSaveDisabled ? 'default' : 'pointer',
-                    fontSize: 'var(--text-label-size, 13px)',
-                    fontWeight: 600,
-                    minHeight: '44px',
-                    minWidth: '44px',
-                    padding: '0 var(--space-6, 24px)',
-                    borderRadius: 'var(--space-1, 4px)',
-                    fontFamily: 'var(--font-family-base)',
-                    transition: 'background 0.15s ease',
-                  }}
-                >
-                  {timezoneMutation.isPending ? 'Saving…' : 'Save'}
-                </button>
-              </div>
-
-              {timezoneMutation.isError && (
-                <div
-                  style={{
-                    color: 'var(--color-destructive)',
-                    fontSize: 'var(--text-label-size, 13px)',
-                    marginTop: 'var(--space-2, 8px)',
-                    textAlign: 'right',
-                  }}
-                >
-                  Could not save timezone. Please check the value and try again.
-                </div>
-              )}
-            </>
-          )}
-        </section>
-        {/* ── LOCAL ACCOUNTS section ──────────────────────────────────────── */}
-        <section aria-label="Local Accounts" style={{ marginBottom: 'var(--space-8, 32px)' }}>
-          <div style={sectionLabelStyle}>Local Accounts</div>
+          {/* ── LOCAL ACCOUNTS section ──────────────────────────────────────── */}
+          <section aria-label="Local Accounts" style={{ marginBottom: 'var(--space-8, 32px)' }}>
+            <div style={sectionLabelStyle}>Local Accounts</div>
 
           {/* Surface 11A — Add member inline form */}
           <div
@@ -911,8 +640,429 @@ export function AdminPage() {
               </button>
             </div>
           </div>
-        </section>
-      </div>
+          </section>
+
+        </div>{/* end admin-panel-members */}
+
+        {/* ── Tab panel: Settings ───────────────────────────────────────────── */}
+        <div
+          role="tabpanel"
+          id="admin-panel-settings"
+          aria-labelledby="admin-tab-settings"
+          tabIndex={0}
+          hidden={activeTab !== 'settings'}
+        >
+
+          {/* ── SHARED CALENDAR section ──────────────────────────────────────── */}
+          <section aria-label="Shared Calendar" style={{ marginBottom: 'var(--space-8, 32px)' }}>
+            <div style={sectionLabelStyle}>Shared Calendar</div>
+
+            <p
+              style={{
+                margin: '0 0 var(--space-4, 16px) 0',
+                fontSize: 'var(--text-body-size, 15px)',
+                fontWeight: 400,
+                color: 'var(--color-text-secondary)',
+                lineHeight: 1.5,
+              }}
+            >
+              The shared family calendar is visible to all members in the same color lane.
+            </p>
+
+            {calendarsQuery.isLoading && (
+              <div
+                style={{
+                  color: 'var(--color-text-muted)',
+                  fontSize: 'var(--text-body-size, 15px)',
+                  padding: 'var(--space-2, 8px) 0',
+                }}
+              >
+                Loading calendars…
+              </div>
+            )}
+
+            {calendarsQuery.isError && (
+              <div
+                style={{
+                  color: 'var(--color-destructive)',
+                  fontSize: 'var(--text-body-size, 15px)',
+                  padding: 'var(--space-2, 8px) 0',
+                }}
+              >
+                Could not load calendars.
+              </div>
+            )}
+
+            {calendarsQuery.data && calendarsQuery.data.calendars.length === 0 && (
+              <EmptyCalendarsState />
+            )}
+
+            {calendarsQuery.data && calendarsQuery.data.calendars.length > 0 && (
+              <>
+                <div
+                  role="radiogroup"
+                  aria-label="Select shared calendar"
+                  style={{ marginBottom: 'var(--space-4, 16px)' }}
+                >
+                  {calendarsQuery.data.calendars.map((cal) => (
+                    <CalendarRadioRow
+                      key={cal.id}
+                      calendar={cal}
+                      isSelected={effectiveSelected === cal.id}
+                      onSelect={() => setSelectedCalendarId(cal.id)}
+                    />
+                  ))}
+                </div>
+
+                {/* Two-tap Save button */}
+                <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                  <button
+                    type="button"
+                    disabled={saveDisabled}
+                    onClick={() => {
+                      if (effectiveSelected !== null) {
+                        sharedCalMutation.mutate(effectiveSelected);
+                      }
+                    }}
+                    style={{
+                      background: saveDisabled
+                        ? 'var(--color-border, #E2E4E9)'
+                        : 'var(--color-member-0, #4A90D9)',
+                      color: '#ffffff',
+                      border: 'none',
+                      cursor: saveDisabled ? 'default' : 'pointer',
+                      fontSize: 'var(--text-label-size, 13px)',
+                      fontWeight: 600,
+                      minHeight: '44px',
+                      minWidth: '44px',
+                      padding: '0 var(--space-6, 24px)',
+                      borderRadius: 'var(--space-1, 4px)',
+                      fontFamily: 'var(--font-family-base)',
+                      transition: 'background 0.15s ease',
+                    }}
+                  >
+                    {sharedCalMutation.isPending ? 'Saving…' : 'Save'}
+                  </button>
+                </div>
+
+                {sharedCalMutation.isError && (
+                  <div
+                    style={{
+                      color: 'var(--color-destructive)',
+                      fontSize: 'var(--text-label-size, 13px)',
+                      marginTop: 'var(--space-2, 8px)',
+                      textAlign: 'right',
+                    }}
+                  >
+                    Something went wrong. Please try again.
+                  </div>
+                )}
+              </>
+            )}
+          </section>
+
+          {/* ── TIMEZONE section ─────────────────────────────────────────────── */}
+          <section aria-label="Timezone">
+            <div style={sectionLabelStyle}>Timezone</div>
+
+            {timezoneQuery.isLoading && (
+              <div
+                style={{
+                  color: 'var(--color-text-muted)',
+                  fontSize: 'var(--text-body-size, 15px)',
+                  padding: 'var(--space-2, 8px) 0',
+                }}
+              >
+                Loading timezone…
+              </div>
+            )}
+
+            {timezoneQuery.isError && (
+              <div
+                style={{
+                  color: 'var(--color-destructive)',
+                  fontSize: 'var(--text-body-size, 15px)',
+                  padding: 'var(--space-2, 8px) 0',
+                }}
+              >
+                Could not load timezone setting.
+              </div>
+            )}
+
+            {timezoneQuery.data && (
+              <>
+                {/* System-default notice (D-06) */}
+                {!timezoneQuery.data.isExplicitlySet && (
+                  <div
+                    style={{
+                      fontSize: 'var(--text-label-size, 13px)',
+                      color: 'var(--color-text-muted)',
+                      marginBottom: 'var(--space-3, 12px)',
+                      fontStyle: 'italic',
+                    }}
+                  >
+                    Using system default — save a timezone to make it explicit.
+                  </div>
+                )}
+
+                {/* IANA picker — searchable combobox. Focusing shows the full list
+                    (no typing/erasing needed); typing filters it case-insensitively
+                    (underscores ignored, so "new york" matches America/New_York). */}
+                <div style={{ position: 'relative', marginBottom: 'var(--space-3, 12px)' }}>
+                  <input
+                    type="text"
+                    role="combobox"
+                    aria-label="Household timezone"
+                    aria-expanded={tzOpen}
+                    aria-controls="tz-listbox"
+                    aria-autocomplete="list"
+                    aria-activedescendant={
+                      tzOpen && filteredZones.length ? `tz-opt-${tzActiveIndex}` : undefined
+                    }
+                    autoComplete="off"
+                    value={tzOpen ? (tzSearch ?? '') : effectiveTimezoneInput}
+                    placeholder={
+                      tzOpen ? effectiveTimezoneInput || 'Search timezones…' : 'Search timezones…'
+                    }
+                    onFocus={() => {
+                      if (tzBlurTimer.current) clearTimeout(tzBlurTimer.current);
+                      setTzOpen(true);
+                      setTzSearch('');
+                      setTzActiveIndex(0);
+                    }}
+                    onChange={(e) => {
+                      setTzSearch(e.target.value);
+                      setTzOpen(true);
+                      setTzActiveIndex(0);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        if (!tzOpen) {
+                          setTzOpen(true);
+                          setTzSearch('');
+                        }
+                        setTzActiveIndex((i) => Math.min(i + 1, filteredZones.length - 1));
+                      } else if (e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        setTzActiveIndex((i) => Math.max(i - 1, 0));
+                      } else if (e.key === 'Enter') {
+                        if (tzOpen && filteredZones[tzActiveIndex]) {
+                          e.preventDefault();
+                          selectTimezone(filteredZones[tzActiveIndex]);
+                        }
+                      } else if (e.key === 'Escape') {
+                        setTzOpen(false);
+                        setTzSearch(null);
+                      }
+                    }}
+                    onBlur={() => {
+                      // Delay so an option's onClick fires before the list unmounts.
+                      tzBlurTimer.current = setTimeout(() => {
+                        setTzOpen(false);
+                        setTzSearch(null);
+                      }, 120);
+                    }}
+                    style={{
+                      width: '100%',
+                      boxSizing: 'border-box',
+                      padding: 'var(--space-2, 8px) var(--space-3, 12px)',
+                      fontSize: 'var(--text-body-size, 15px)',
+                      fontFamily: 'var(--font-family-base)',
+                      border: '1px solid var(--color-border)',
+                      borderRadius: 'var(--space-1, 4px)',
+                      color: 'var(--color-text-primary)',
+                      background: 'var(--color-surface, #ffffff)',
+                      minHeight: '44px',
+                    }}
+                  />
+                  {tzOpen && (
+                    <ul
+                      id="tz-listbox"
+                      role="listbox"
+                      aria-label="Timezones"
+                      style={{
+                        position: 'absolute',
+                        zIndex: 10,
+                        top: 'calc(100% + 4px)',
+                        left: 0,
+                        right: 0,
+                        margin: 0,
+                        padding: 'var(--space-1, 4px)',
+                        listStyle: 'none',
+                        maxHeight: '260px',
+                        overflowY: 'auto',
+                        background: 'var(--color-surface, #ffffff)',
+                        border: '1px solid var(--color-border)',
+                        borderRadius: 'var(--space-1, 4px)',
+                        boxShadow: '0 6px 20px rgba(0,0,0,0.12)',
+                      }}
+                    >
+                      {filteredZones.length === 0 && (
+                        <li
+                          style={{
+                            padding: 'var(--space-2, 8px) var(--space-3, 12px)',
+                            color: 'var(--color-text-muted)',
+                            fontSize: 'var(--text-body-size, 15px)',
+                          }}
+                        >
+                          No matching timezones
+                        </li>
+                      )}
+                      {filteredZones.map((tz, i) => {
+                        const active = i === tzActiveIndex;
+                        return (
+                          <li
+                            key={tz}
+                            id={`tz-opt-${i}`}
+                            role="option"
+                            aria-selected={tz === effectiveTimezoneInput}
+                            ref={
+                              active
+                                ? (el) => {
+                                    el?.scrollIntoView({ block: 'nearest' });
+                                  }
+                                : undefined
+                            }
+                            onMouseDown={(e) => e.preventDefault()}
+                            onMouseEnter={() => setTzActiveIndex(i)}
+                            onClick={() => selectTimezone(tz)}
+                            style={{
+                              padding: 'var(--space-2, 8px) var(--space-3, 12px)',
+                              fontSize: 'var(--text-body-size, 15px)',
+                              fontFamily: 'var(--font-family-base)',
+                              color: 'var(--color-text-primary)',
+                              borderRadius: 'var(--space-1, 4px)',
+                              cursor: 'pointer',
+                              background: active
+                                ? 'var(--color-member-0, #4A90D9)'
+                                : 'transparent',
+                              ...(active ? { color: '#ffffff' } : null),
+                              minHeight: '44px',
+                              display: 'flex',
+                              alignItems: 'center',
+                            }}
+                          >
+                            {tz}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </div>
+
+                {/* Use detected zone affordance (D-02) */}
+                {detectedTz && detectedTz !== effectiveTimezoneInput && (
+                  <div style={{ marginBottom: 'var(--space-3, 12px)' }}>
+                    <button
+                      type="button"
+                      onClick={() => setTimezoneInput(detectedTz)}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        padding: 0,
+                        cursor: 'pointer',
+                        fontSize: 'var(--text-label-size, 13px)',
+                        color: 'var(--color-member-0, #4A90D9)',
+                        fontFamily: 'var(--font-family-base)',
+                        textDecoration: 'underline',
+                      }}
+                    >
+                      Use detected: {detectedTz}
+                    </button>
+                  </div>
+                )}
+
+                {/* Save button */}
+                <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                  <button
+                    type="button"
+                    disabled={timezoneSaveDisabled}
+                    onClick={() => {
+                      if (effectiveTimezoneInput) {
+                        timezoneMutation.mutate(effectiveTimezoneInput);
+                      }
+                    }}
+                    style={{
+                      background: timezoneSaveDisabled
+                        ? 'var(--color-border, #E2E4E9)'
+                        : 'var(--color-member-0, #4A90D9)',
+                      color: '#ffffff',
+                      border: 'none',
+                      cursor: timezoneSaveDisabled ? 'default' : 'pointer',
+                      fontSize: 'var(--text-label-size, 13px)',
+                      fontWeight: 600,
+                      minHeight: '44px',
+                      minWidth: '44px',
+                      padding: '0 var(--space-6, 24px)',
+                      borderRadius: 'var(--space-1, 4px)',
+                      fontFamily: 'var(--font-family-base)',
+                      transition: 'background 0.15s ease',
+                    }}
+                  >
+                    {timezoneMutation.isPending ? 'Saving…' : 'Save'}
+                  </button>
+                </div>
+
+                {timezoneMutation.isError && (
+                  <div
+                    style={{
+                      color: 'var(--color-destructive)',
+                      fontSize: 'var(--text-label-size, 13px)',
+                      marginTop: 'var(--space-2, 8px)',
+                      textAlign: 'right',
+                    }}
+                  >
+                    Could not save timezone. Please check the value and try again.
+                  </div>
+                )}
+              </>
+            )}
+          </section>
+
+        </div>{/* end admin-panel-settings */}
+
+      </div>{/* end centered content column */}
+
+      {/* ── Success toast (D-08) ──────────────────────────────────────────────── */}
+      {toast && (
+        <div
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          style={{
+            position: 'fixed',
+            bottom: phone
+              ? 'calc(var(--bottom-chrome-h) + var(--space-4, 16px))'
+              : 'var(--space-6, 24px)',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            zIndex: 300,
+            background: 'var(--color-surface-raised, #ffffff)',
+            border: '1px solid var(--color-border)',
+            borderRadius: 'var(--space-2, 8px)',
+            boxShadow: '0 2px 8px rgba(0,0,0,0.12)',
+            padding: 'var(--space-3, 12px) var(--space-4, 16px)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 'var(--space-2, 8px)',
+            fontSize: 'var(--text-label-size, 13px)',
+            fontWeight: 'var(--text-label-weight, 400)' as React.CSSProperties['fontWeight'],
+            lineHeight: 'var(--text-label-line-height, 1.4)',
+            fontFamily: 'var(--font-family-base)',
+            color: 'var(--color-text-primary)',
+            whiteSpace: 'nowrap' as React.CSSProperties['whiteSpace'],
+            maxWidth: '90vw',
+          }}
+        >
+          <CheckCircle
+            size={16}
+            aria-hidden="true"
+            style={{ color: 'var(--color-member-0)', flexShrink: 0 }}
+          />
+          <span>{toast}</span>
+        </div>
+      )}
 
       {/* Credential sheet — admin-rotate or admin-add */}
       {sheetMember && (
@@ -937,6 +1087,7 @@ export function AdminPage() {
               resetTriggerRef.current.focus();
             }
           }}
+          onSuccess={() => setToast('Password reset.')}
           member={resetTargetMember}
         />
       )}
@@ -1189,10 +1340,11 @@ function CalendarRadioRow({ calendar, isSelected, onSelect }: CalendarRadioRowPr
 interface ResetPasswordSheetProps {
   isOpen: boolean;
   onClose: () => void;
+  onSuccess?: () => void;
   member: AdminMember;
 }
 
-function ResetPasswordSheet({ isOpen, onClose, member }: ResetPasswordSheetProps) {
+function ResetPasswordSheet({ isOpen, onClose, onSuccess, member }: ResetPasswordSheetProps) {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -1222,6 +1374,10 @@ function ResetPasswordSheet({ isOpen, onClose, member }: ResetPasswordSheetProps
     onClose();
   }
 
+  // Phone detection for desktop centering
+  const sheetPhone =
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
+
   const resetMutation = useMutation({
     mutationFn: async () => {
       if (newPassword !== confirmPassword) throw new Error('mismatch');
@@ -1229,6 +1385,7 @@ function ResetPasswordSheet({ isOpen, onClose, member }: ResetPasswordSheetProps
     },
     onSuccess: () => {
       handleClose();
+      onSuccess?.();
     },
     onError: (err) => {
       const msg = err instanceof Error ? err.message : 'server';
@@ -1259,25 +1416,42 @@ function ResetPasswordSheet({ isOpen, onClose, member }: ResetPasswordSheetProps
         }}
       />
 
-      {/* Sheet */}
+      {/* Sheet — phone: bottom-sheet / desktop: centered modal (D-09) */}
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Reset password"
-        style={{
-          position: 'fixed',
-          bottom: 0,
-          left: 0,
-          right: 0,
-          background: 'var(--color-surface, #ffffff)',
-          borderRadius: '12px 12px 0 0',
-          boxShadow: '0 -4px 24px rgba(0,0,0,0.15)',
-          padding: 'var(--space-6, 24px)',
-          zIndex: 301,
-          fontFamily: 'var(--font-family-base)',
-          maxWidth: '480px',
-          margin: '0 auto',
-        }}
+        style={
+          sheetPhone
+            ? {
+                position: 'fixed',
+                bottom: 0,
+                left: 0,
+                right: 0,
+                background: 'var(--color-surface, #ffffff)',
+                borderRadius: '12px 12px 0 0',
+                boxShadow: '0 -4px 24px rgba(0,0,0,0.15)',
+                padding: 'var(--space-6, 24px)',
+                zIndex: 301,
+                fontFamily: 'var(--font-family-base)',
+              }
+            : {
+                position: 'fixed',
+                top: '50%',
+                left: '50%',
+                transform: 'translate(-50%, -50%)',
+                maxWidth: '480px',
+                width: 'calc(100% - var(--space-8, 32px))',
+                maxHeight: 'calc(100dvh - var(--space-8, 32px))',
+                overflowY: 'auto',
+                background: 'var(--color-surface, #ffffff)',
+                borderRadius: '12px',
+                boxShadow: '0 8px 32px rgba(0,0,0,0.18)',
+                padding: 'var(--space-6, 24px)',
+                zIndex: 301,
+                fontFamily: 'var(--font-family-base)',
+              }
+        }
       >
         <h2
           ref={headingRef}
