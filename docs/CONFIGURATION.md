@@ -10,14 +10,14 @@ All runtime configuration is supplied via environment variables. There are no JS
 
 ### Database
 
-| Variable           | Required     | Default      | Description                                                                                                              |
-| ------------------ | ------------ | ------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| `DB_HOST`          | Yes          | `localhost`  | MariaDB hostname. Use `mariadb` inside Docker Compose; use `localhost` (or `127.0.0.1`) for host-side dev runs.          |
-| `DB_PORT`          | No           | `3306`       | MariaDB port.                                                                                                            |
-| `DB_USER`          | No           | `familysync` | Database user.                                                                                                           |
-| `DB_PASSWORD`      | **Required** | _(none)_     | Database password. Also used by the `mariadb` service as `MARIADB_PASSWORD`.                                             |
-| `DB_NAME`          | No           | `familysync` | Database name.                                                                                                           |
-| `DB_ROOT_PASSWORD` | **Required** | _(none)_     | MariaDB root password. Used only by the `mariadb` Docker service (`MARIADB_ROOT_PASSWORD`). Not read by the API process. |
+| Variable           | Required     | Default      | Description                                                                                                                                                |
+| ------------------ | ------------ | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DB_HOST`          | Yes          | `localhost`  | MariaDB hostname. Use `mariadb` inside Docker Compose; use `localhost` (or `127.0.0.1`) for host-side dev runs.                                            |
+| `DB_PORT`          | No           | `3306`       | MariaDB port.                                                                                                                                              |
+| `DB_USER`          | No           | `familysync` | Database user.                                                                                                                                             |
+| `DB_PASSWORD`      | **Required** | _(none)_     | Database password. Also used by the `mariadb` service as `MARIADB_PASSWORD`.                                                                               |
+| `DB_NAME`          | No           | `familysync` | Database name.                                                                                                                                             |
+| `DB_ROOT_PASSWORD` | **Required** | _(none)_     | MariaDB root password. Used only by the `mariadb` Docker service (`MARIADB_ROOT_PASSWORD`). Not read by the API process.                                   |
 | `DB_ROOT_USER`     | No           | `root`       | MariaDB root username. Read only by `apps/api/test/global-setup.ts` during local test provisioning. Never used by the API or Docker Compose in production. |
 
 Five of these variables — `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_PORT` — are read by `drizzle.config.ts` when running migrations (`db:generate` / `db:migrate`) and by the API process to build its connection pool. `DB_ROOT_PASSWORD` is **not** read by either; it is consumed only by the `mariadb` Docker service. `DB_ROOT_USER` is only used by the local Vitest global setup to create and grant the `familysync_test` database.
@@ -55,10 +55,10 @@ Five of these variables — `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_
 
 These variables govern the stateless local-auth path introduced in Phase 19. Local auth issues a separate `local-session` JWT cookie (distinct from `oidc-auth`) signed with `LOCAL_SESSION_SECRET`.
 
-| Variable                | Required                 | Default  | Description                                                                                                                                                                                                                                    |
-| ----------------------- | ------------------------ | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Variable                | Required                  | Default  | Description                                                                                                                                                                                                                                            |
+| ----------------------- | ------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `LOCAL_SESSION_SECRET`  | **Required** (non-bypass) | _(none)_ | 32+ character secret used to sign and verify `local-session` JWT cookies (HS256). Generate with `openssl rand -base64 32`. The API refuses to start with a fatal error if this is absent or shorter than 32 characters, unless `DEV_AUTH_BYPASS=true`. |
-| `LOCAL_SESSION_EXPIRES` | No                       | `86400`  | `local-session` cookie `Max-Age` in seconds (default 1 day). Mirrors `OIDC_AUTH_EXPIRES` but applies to the local-auth cookie. Malformed (non-numeric) values silently fall back to the default. Source: `apps/api/src/auth/localSession.ts`. |
+| `LOCAL_SESSION_EXPIRES` | No                        | `86400`  | `local-session` cookie `Max-Age` in seconds (default 1 day). Mirrors `OIDC_AUTH_EXPIRES` but applies to the local-auth cookie. Malformed (non-numeric) values silently fall back to the default. Source: `apps/api/src/auth/localSession.ts`.          |
 
 **Security note:** `LOCAL_SESSION_SECRET` must be a distinct value from `OIDC_AUTH_SECRET`. Both are JWT signing keys, but they govern different cookies and must not be shared.
 
@@ -90,10 +90,10 @@ npx web-push generate-vapid-keys --json
 
 ### Runtime Mode
 
-| Variable          | Required | Default     | Description                                                                                                                                                                                                                 |
-| ----------------- | -------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `NODE_ENV`        | No       | _(not set)_ | Set to `production` in the production Docker Compose. When `production`, the dev-auth bypass is unconditionally disabled regardless of `DEV_AUTH_BYPASS`.                                                                   |
-| `DEV_AUTH_BYPASS` | No       | _(not set)_ | Set to `true` to bypass OIDC authentication for local development without a live Authelia instance. **Only active when `NODE_ENV !== 'production'`.** The production `docker-compose.yml` must never include this variable. |
+| Variable          | Required | Default     | Description                                                                                                                                                                                                                                                                                                                                                  |
+| ----------------- | -------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `NODE_ENV`        | No       | _(not set)_ | Set to `production` in the production Docker Compose. When `production`, the dev-auth bypass is unconditionally disabled regardless of `DEV_AUTH_BYPASS`.                                                                                                                                                                                                    |
+| `DEV_AUTH_BYPASS` | No       | _(not set)_ | Set to `true` to bypass OIDC authentication for local development without a live Authelia instance. **Only active when `NODE_ENV !== 'production'`.** The production `docker-compose.yml` must never include this variable.                                                                                                                                  |
 | `TZ`              | No       | _(not set)_ | IANA timezone identifier (e.g. `America/Toronto`) used as the server-side fallback for the household timezone when no value is stored in `app_config`. The full fallback chain is: stored DB value → `TZ` env → `Intl.DateTimeFormat().resolvedOptions().timeZone`. Empty or whitespace values are ignored. Source: `apps/api/src/lib/householdTimezone.ts`. |
 
 ---
@@ -102,11 +102,11 @@ npx web-push generate-vapid-keys --json
 
 These variables are never needed in production and should not appear in the production `.env`.
 
-| Variable                | Scope                  | Default                  | Description                                                                                                                                                              |
-| ----------------------- | ---------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `FASTMAIL_EMAIL`        | Dev spike script only  | _(none)_                 | Fastmail account email. Read only by `apps/api/src/broker/spike.ts`, a standalone dev script for enumerating CalDAV collections. Not imported by the API or Docker image. |
-| `FASTMAIL_APP_PASSWORD` | Dev spike script only  | _(none)_                 | Fastmail app password. Read only by `apps/api/src/broker/spike.ts`. **Never logged.** Not used by the API in any environment.                                            |
-| `PLAYWRIGHT_BASE_URL`   | E2E tests only         | `http://localhost:5173`  | Base URL for Playwright e2e tests. Overridden to `http://127.0.0.1:5173` in CI to avoid IPv6 resolution failures. Source: `apps/pwa/playwright.config.ts`.               |
+| Variable                | Scope                 | Default                 | Description                                                                                                                                                               |
+| ----------------------- | --------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `FASTMAIL_EMAIL`        | Dev spike script only | _(none)_                | Fastmail account email. Read only by `apps/api/src/broker/spike.ts`, a standalone dev script for enumerating CalDAV collections. Not imported by the API or Docker image. |
+| `FASTMAIL_APP_PASSWORD` | Dev spike script only | _(none)_                | Fastmail app password. Read only by `apps/api/src/broker/spike.ts`. **Never logged.** Not used by the API in any environment.                                             |
+| `PLAYWRIGHT_BASE_URL`   | E2E tests only        | `http://localhost:5173` | Base URL for Playwright e2e tests. Overridden to `http://127.0.0.1:5173` in CI to avoid IPv6 resolution failures. Source: `apps/pwa/playwright.config.ts`.                |
 
 ---
 

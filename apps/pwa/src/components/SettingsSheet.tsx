@@ -21,12 +21,21 @@
  * Security: T-05-24 — all copy is plain-text JSX children, no dangerouslySetInnerHTML.
  */
 
-import { useEffect, useRef, useState } from 'react';
-import { X, Bell, AlertCircle, Loader2 } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { X, Bell, AlertCircle, Loader2, LogOut } from 'lucide-react';
 import { useQuery, useMutation } from '@tanstack/react-query';
+import { useNavigate } from 'react-router';
 import { usePushSubscription } from '../hooks/usePushSubscription.js';
+import { useIsPhone } from '../hooks/useIsPhone.js';
+import { useFocusTrap } from '../hooks/useFocusTrap.js';
 import { InstructionSheet } from './InstructionSheet.js';
-import { fetchMe, fetchAuthMode, fetchChangePassword, fetchLinkOidc } from '../api/client.js';
+import {
+  fetchMe,
+  fetchAuthMode,
+  fetchChangePassword,
+  fetchLinkOidc,
+  fetchLocalLogout,
+} from '../api/client.js';
 
 // CR-04: fetch VAPID key (from sessionStorage cache if available) for the
 // tap-gated subscribe() path.  Same logic as PushPermissionPrompt.
@@ -53,6 +62,9 @@ interface SettingsSheetProps {
 
 export function SettingsSheet({ isOpen, onClose }: SettingsSheetProps) {
   const { subscribe, permission, isSubscribed, setEnabled } = usePushSubscription();
+  const navigate = useNavigate();
+  // WR-05: resize-aware so an iPad rotation across 767px reflows the sheet.
+  const phone = useIsPhone();
   const [isTogglingOn, setIsTogglingOn] = useState(false);
   const [instructionsOpen, setInstructionsOpen] = useState(false);
 
@@ -84,6 +96,9 @@ export function SettingsSheet({ isOpen, onClose }: SettingsSheetProps) {
   // tap handler has ZERO awaits between the user gesture and pushManager.subscribe().
   const [swRegistration, setSwRegistration] = useState<ServiceWorkerRegistration | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  // WR-01: trap Tab/Shift+Tab inside the dialog (matches aria-modal="true").
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const handleDialogKeyDown = useFocusTrap(dialogRef);
 
   // Compute initial toggle on/off state per UI-SPEC toggle initial state rule:
   // on when notificationsEnabled !== '0' AND permission === 'granted' AND isSubscribed
@@ -129,6 +144,17 @@ export function SettingsSheet({ isOpen, onClose }: SettingsSheetProps) {
   }, [isOpen, permission]);
 
   if (!isOpen) return null;
+
+  // D-07: fire-and-best-effort logout — navigate to /login regardless of API success/failure
+  const handleSignOut = async () => {
+    try {
+      await fetchLocalLogout();
+    } catch {
+      // API failure does not block navigation — server cookie was cleared or already expired
+    }
+    onClose();
+    void navigate('/login');
+  };
 
   const handleToggle = async () => {
     if (permission === 'denied') return; // no-op — show hint below
@@ -182,23 +208,42 @@ export function SettingsSheet({ isOpen, onClose }: SettingsSheetProps) {
 
       {/* Sheet */}
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label="Settings"
-        style={{
-          position: 'fixed',
-          bottom: 0,
-          left: 0,
-          right: 0,
-          background: 'var(--color-surface-raised, #ffffff)',
-          borderRadius: '12px 12px 0 0',
-          boxShadow: '0 -4px 24px rgba(0,0,0,0.15)',
-          padding: 'var(--space-6, 24px)',
-          zIndex: 301,
-          fontFamily: 'var(--font-family-base, system-ui, sans-serif)',
-          maxWidth: '480px',
-          margin: '0 auto',
-        }}
+        onKeyDown={handleDialogKeyDown}
+        style={
+          phone
+            ? {
+                position: 'fixed',
+                bottom: 0,
+                left: 0,
+                right: 0,
+                background: 'var(--color-surface-raised, #ffffff)',
+                borderRadius: '12px 12px 0 0',
+                boxShadow: '0 -4px 24px rgba(0,0,0,0.15)',
+                padding: 'var(--space-6, 24px)',
+                zIndex: 301,
+                fontFamily: 'var(--font-family-base, system-ui, sans-serif)',
+              }
+            : {
+                position: 'fixed',
+                top: '50%',
+                left: '50%',
+                transform: 'translate(-50%, -50%)',
+                maxWidth: '480px',
+                width: 'calc(100% - var(--space-8, 32px))',
+                maxHeight: 'calc(100dvh - var(--space-8, 32px))',
+                overflowY: 'auto',
+                background: 'var(--color-surface-raised, #ffffff)',
+                borderRadius: '12px',
+                boxShadow: '0 8px 32px rgba(0,0,0,0.18)',
+                padding: 'var(--space-6, 24px)',
+                zIndex: 301,
+                fontFamily: 'var(--font-family-base, system-ui, sans-serif)',
+              }
+        }
       >
         {/* Heading row */}
         <div
@@ -486,6 +531,41 @@ export function SettingsSheet({ isOpen, onClose }: SettingsSheetProps) {
             </div>
           </div>
         )}
+
+        {/* D-07: Sign out — always visible at the bottom of the sheet */}
+        <div
+          style={{
+            height: '1px',
+            background: 'var(--color-border-subtle, var(--color-border))',
+            margin: 'var(--space-4, 16px) 0',
+          }}
+        />
+        <button
+          type="button"
+          onClick={() => {
+            void handleSignOut();
+          }}
+          aria-label="Sign out"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 'var(--space-2, 8px)',
+            width: '100%',
+            minHeight: '44px',
+            background: 'none',
+            border: 'none',
+            cursor: 'pointer',
+            padding: 'var(--space-2, 8px) 0',
+            fontSize: 'var(--text-body-size, 15px)',
+            fontWeight: 400,
+            color: 'var(--color-destructive, #dc2626)',
+            fontFamily: 'var(--font-family-base)',
+            textAlign: 'left',
+          }}
+        >
+          <LogOut size={16} aria-hidden="true" />
+          Sign out
+        </button>
       </div>
 
       {instructionsOpen && <InstructionSheet onClose={() => setInstructionsOpen(false)} />}
@@ -522,11 +602,24 @@ interface ChangePasswordSheetProps {
 }
 
 function ChangePasswordSheet({ isOpen, onClose }: ChangePasswordSheetProps) {
+  const phone = useIsPhone();
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  // WR-01: trap Tab/Shift+Tab inside the dialog (matches aria-modal="true").
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const handleDialogKeyDown = useFocusTrap(dialogRef);
+
+  // IN-02: useCallback so handleClose is a real dependency of the Escape effect.
+  const handleClose = useCallback(() => {
+    setCurrentPassword('');
+    setNewPassword('');
+    setConfirmPassword('');
+    setError(null);
+    onClose();
+  }, [onClose]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -535,21 +628,13 @@ function ChangePasswordSheet({ isOpen, onClose }: ChangePasswordSheetProps) {
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isOpen, handleClose]);
 
   useEffect(() => {
     if (isOpen && headingRef.current) {
       headingRef.current.focus();
     }
   }, [isOpen]);
-
-  function handleClose() {
-    setCurrentPassword('');
-    setNewPassword('');
-    setConfirmPassword('');
-    setError(null);
-    onClose();
-  }
 
   const changeMutation = useMutation({
     mutationFn: async () => {
@@ -596,23 +681,42 @@ function ChangePasswordSheet({ isOpen, onClose }: ChangePasswordSheetProps) {
 
       {/* Sheet */}
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label="Change password"
-        style={{
-          position: 'fixed',
-          bottom: 0,
-          left: 0,
-          right: 0,
-          background: 'var(--color-surface-raised, #ffffff)',
-          borderRadius: '12px 12px 0 0',
-          boxShadow: '0 -4px 24px rgba(0,0,0,0.15)',
-          padding: 'var(--space-6, 24px)',
-          zIndex: 303,
-          fontFamily: 'var(--font-family-base, system-ui, sans-serif)',
-          maxWidth: '480px',
-          margin: '0 auto',
-        }}
+        onKeyDown={handleDialogKeyDown}
+        style={
+          phone
+            ? {
+                position: 'fixed',
+                bottom: 0,
+                left: 0,
+                right: 0,
+                background: 'var(--color-surface-raised, #ffffff)',
+                borderRadius: '12px 12px 0 0',
+                boxShadow: '0 -4px 24px rgba(0,0,0,0.15)',
+                padding: 'var(--space-6, 24px)',
+                zIndex: 303,
+                fontFamily: 'var(--font-family-base, system-ui, sans-serif)',
+              }
+            : {
+                position: 'fixed',
+                top: '50%',
+                left: '50%',
+                transform: 'translate(-50%, -50%)',
+                maxWidth: '480px',
+                width: 'calc(100% - var(--space-8, 32px))',
+                maxHeight: 'calc(100dvh - var(--space-8, 32px))',
+                overflowY: 'auto',
+                background: 'var(--color-surface-raised, #ffffff)',
+                borderRadius: '12px',
+                boxShadow: '0 8px 32px rgba(0,0,0,0.18)',
+                padding: 'var(--space-6, 24px)',
+                zIndex: 303,
+                fontFamily: 'var(--font-family-base, system-ui, sans-serif)',
+              }
+        }
       >
         <h2
           ref={headingRef}
@@ -835,8 +939,12 @@ interface LinkOidcSheetProps {
 }
 
 function LinkOidcSheet({ isOpen, onClose }: LinkOidcSheetProps) {
+  const phone = useIsPhone();
   const [error, setError] = useState<string | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  // WR-01: trap Tab/Shift+Tab inside the dialog (matches aria-modal="true").
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const handleDialogKeyDown = useFocusTrap(dialogRef);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -889,23 +997,42 @@ function LinkOidcSheet({ isOpen, onClose }: LinkOidcSheetProps) {
 
       {/* Sheet */}
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label="Link OIDC identity"
-        style={{
-          position: 'fixed',
-          bottom: 0,
-          left: 0,
-          right: 0,
-          background: 'var(--color-surface-raised, #ffffff)',
-          borderRadius: '12px 12px 0 0',
-          boxShadow: '0 -4px 24px rgba(0,0,0,0.15)',
-          padding: 'var(--space-6, 24px)',
-          zIndex: 303,
-          fontFamily: 'var(--font-family-base, system-ui, sans-serif)',
-          maxWidth: '480px',
-          margin: '0 auto',
-        }}
+        onKeyDown={handleDialogKeyDown}
+        style={
+          phone
+            ? {
+                position: 'fixed',
+                bottom: 0,
+                left: 0,
+                right: 0,
+                background: 'var(--color-surface-raised, #ffffff)',
+                borderRadius: '12px 12px 0 0',
+                boxShadow: '0 -4px 24px rgba(0,0,0,0.15)',
+                padding: 'var(--space-6, 24px)',
+                zIndex: 303,
+                fontFamily: 'var(--font-family-base, system-ui, sans-serif)',
+              }
+            : {
+                position: 'fixed',
+                top: '50%',
+                left: '50%',
+                transform: 'translate(-50%, -50%)',
+                maxWidth: '480px',
+                width: 'calc(100% - var(--space-8, 32px))',
+                maxHeight: 'calc(100dvh - var(--space-8, 32px))',
+                overflowY: 'auto',
+                background: 'var(--color-surface-raised, #ffffff)',
+                borderRadius: '12px',
+                boxShadow: '0 8px 32px rgba(0,0,0,0.18)',
+                padding: 'var(--space-6, 24px)',
+                zIndex: 303,
+                fontFamily: 'var(--font-family-base, system-ui, sans-serif)',
+              }
+        }
       >
         <h2
           ref={headingRef}

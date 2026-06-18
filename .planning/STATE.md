@@ -2,17 +2,17 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Operability & Polish
-current_phase: 999.1
-current_phase_name: BACKLOG
-status: "Phase 19 shipped — PR #23"
-stopped_at: Phase 19 UI-SPEC approved
-last_updated: "2026-06-18T02:49:37.775Z"
-last_activity: 2026-06-17
+current_phase: 18
+current_phase_name: Auto timezone detection and ability to change timezone
+status: "Phase 17 shipped — PR #24"
+stopped_at: Phase 17 UI-SPEC approved
+last_updated: "2026-06-18T19:19:22.951Z"
+last_activity: 2026-06-18
 progress:
-  total_phases: 24
-  completed_phases: 11
-  total_plans: 49
-  completed_plans: 48
+  total_phases: 26
+  completed_phases: 12
+  total_plans: 55
+  completed_plans: 54
   percent: 46
 ---
 
@@ -23,14 +23,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-16)
 
 **Core value:** One color-coded family calendar (shared + personal) and shared lists from a single low-friction PWA — cross-ecosystem, no app store
-**Current focus:** Phase 19 — local-auth-no-oidc-mode
+**Current focus:** Phase 17 — ui-optimization-polish
 
 ## Current Position
 
-Phase: 999.1 — Treat Fastmail as one calendar provider; framework supports adding more providers (BACKLOG)
+Phase: 18 — Auto timezone detection and ability to change timezone
 Plan: Not started
-Status: Phase 19 shipped — PR #23
-Last activity: 2026-06-17
+Status: Phase 17 shipped — PR #24
+Last activity: 2026-06-18
 
 ### ✅ Resolved Checkpoint — Phase 15 Plan 15-03 Task 2 (human-action)
 
@@ -40,7 +40,7 @@ Done 2026-06-12. Gitea branch protection on `main` now requires EXACTLY `CI / fa
 
 **Velocity:**
 
-- Total plans completed: 60
+- Total plans completed: 66
 - Average duration: -
 - Total execution time: 0 hours
 
@@ -60,6 +60,7 @@ Done 2026-06-12. Gitea branch protection on `main` now requires EXACTLY `CI / fa
 | 11 | 5 | - | - |
 | 12 | 7 | - | - |
 | 19 | 5 | - | - |
+| 17 | 6 | - | - |
 
 **Recent Trend:**
 
@@ -271,9 +272,9 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-17T01:20:23.179Z
-Stopped at: Phase 19 UI-SPEC approved
-Resume file: .planning/phases/19-local-auth-no-oidc-mode/19-UI-SPEC.md
+Last session: 2026-06-18T15:00:30.986Z
+Stopped at: Phase 17 UI-SPEC approved
+Resume file: .planning/phases/17-ui-optimization-polish/17-UI-SPEC.md
 
 ## Operator Next Steps
 

@@ -55,6 +55,7 @@ import { SyncStateToast } from './SyncStateToast.js';
 import { ColorLegend } from './ColorLegend.js';
 import { SkeletonCalendar } from './SkeletonCalendar.js';
 import { InstallPrompt } from './InstallPrompt.js';
+import { useIsPhone } from '../hooks/useIsPhone.js';
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
@@ -69,10 +70,6 @@ import { InstallPrompt } from './InstallPrompt.js';
 function resolveDefaultView(persistedView: string): string {
   if (typeof window === 'undefined') return 'month-grid';
   return persistedView;
-}
-
-function isPhone(): boolean {
-  return typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
 }
 
 // ── Component ──────────────────────────────────────────────────────────────
@@ -156,7 +153,12 @@ export function CalendarShell() {
   // IANATimezone (the config's timezone type) is declared but not exported by @schedule-x/calendar,
   // so derive it from useCalendarApp's config parameter rather than importing it.
   type SxTimeZone = NonNullable<Parameters<typeof useCalendarApp>[0]['timezone']>;
-  const displayTimeZone: SxTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  // IN-07: memoize so this stable value never changes identity across renders —
+  // it feeds the useCalendarApp config the file works hard to keep stable.
+  const displayTimeZone = useMemo<SxTimeZone>(
+    () => Intl.DateTimeFormat().resolvedOptions().timeZone,
+    [],
+  );
 
   // useCalendarApp — config is stable; plugins passed as second argument
   const calendar = useCalendarApp(
@@ -249,7 +251,7 @@ export function CalendarShell() {
   const isInitialLoading = eventsQuery.isLoading && !eventsQuery.data;
   const isEventsError = eventsQuery.isError;
 
-  const phone = isPhone();
+  const phone = useIsPhone();
 
   // ── Auth splash (D-10) ────────────────────────────────────────────────────
   // Gate the calendar render on auth state so no calendar shell, skeleton, or
@@ -467,7 +469,7 @@ export function CalendarShell() {
           onClick={() => setEventForm(true, 'create')}
           style={{
             position: 'fixed',
-            bottom: 'var(--space-6)',
+            bottom: 'calc(var(--bottom-chrome-h) + var(--space-6))',
             right: 'var(--space-6)',
             width: '56px',
             height: '56px',

@@ -22,7 +22,7 @@
  *   T-10-16: autoComplete="new-password" prevents autofill of stored credential
  */
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 import {
@@ -31,6 +31,8 @@ import {
   type SaveCredentialPayload,
   type SaveMyCredentialPayload,
 } from '../api/client.js';
+import { useIsPhone } from '../hooks/useIsPhone.js';
+import { useFocusTrap } from '../hooks/useFocusTrap.js';
 
 export type CredentialSheetMode = 'admin-rotate' | 'admin-add' | 'self-service';
 
@@ -76,11 +78,29 @@ export function CredentialSheet({
   triggerRef,
 }: CredentialSheetProps) {
   const queryClient = useQueryClient();
+  const phone = useIsPhone();
   const [password, setPassword] = useState('');
   const [email, setEmail] = useState('');
   const [validationError, setValidationError] = useState<string | null>(null);
   // Focus the heading/first focusable element on open (a11y)
   const headingRef = useRef<HTMLHeadingElement>(null);
+  // WR-01: trap Tab/Shift+Tab inside the dialog (matches aria-modal="true").
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const handleDialogKeyDown = useFocusTrap(dialogRef);
+
+  // IN-02: useCallback so handleClose can be a real dependency of the Escape
+  // effect (no blanket exhaustive-deps disable), matching the LinkOidc/Reset
+  // sheets' pattern.
+  const handleClose = useCallback(() => {
+    setPassword('');
+    setEmail('');
+    setValidationError(null);
+    onClose();
+    // Return focus to trigger element (a11y)
+    if (triggerRef?.current) {
+      triggerRef.current.focus();
+    }
+  }, [onClose, triggerRef]);
 
   // Escape key closes the sheet (SettingsSheet pattern)
   useEffect(() => {
@@ -92,7 +112,7 @@ export function CredentialSheet({
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isOpen, handleClose]);
 
   // Focus heading on open (a11y)
   useEffect(() => {
@@ -100,17 +120,6 @@ export function CredentialSheet({
       headingRef.current.focus();
     }
   }, [isOpen]);
-
-  function handleClose() {
-    setPassword('');
-    setEmail('');
-    setValidationError(null);
-    onClose();
-    // Return focus to trigger element (a11y)
-    if (triggerRef?.current) {
-      triggerRef.current.focus();
-    }
-  }
 
   const credentialMutation = useMutation({
     mutationFn: async () => {
@@ -170,23 +179,42 @@ export function CredentialSheet({
 
       {/* Sheet */}
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={heading}
-        style={{
-          position: 'fixed',
-          bottom: 0,
-          left: 0,
-          right: 0,
-          background: 'var(--color-surface)',
-          borderRadius: '12px 12px 0 0',
-          boxShadow: '0 -4px 24px rgba(0,0,0,0.15)',
-          padding: 'var(--space-6, 24px)',
-          zIndex: 301,
-          fontFamily: 'var(--font-family-base)',
-          maxWidth: '480px',
-          margin: '0 auto',
-        }}
+        onKeyDown={handleDialogKeyDown}
+        style={
+          phone
+            ? {
+                position: 'fixed',
+                bottom: 0,
+                left: 0,
+                right: 0,
+                background: 'var(--color-surface)',
+                borderRadius: '12px 12px 0 0',
+                boxShadow: '0 -4px 24px rgba(0,0,0,0.15)',
+                padding: 'var(--space-6, 24px)',
+                zIndex: 301,
+                fontFamily: 'var(--font-family-base)',
+              }
+            : {
+                position: 'fixed',
+                top: '50%',
+                left: '50%',
+                transform: 'translate(-50%, -50%)',
+                maxWidth: '480px',
+                width: 'calc(100% - var(--space-8, 32px))',
+                maxHeight: 'calc(100dvh - var(--space-8, 32px))',
+                overflowY: 'auto',
+                background: 'var(--color-surface)',
+                borderRadius: '12px',
+                boxShadow: '0 8px 32px rgba(0,0,0,0.18)',
+                padding: 'var(--space-6, 24px)',
+                zIndex: 301,
+                fontFamily: 'var(--font-family-base)',
+              }
+        }
       >
         {/* Heading */}
         <h2

@@ -132,13 +132,13 @@ See [`docs/deployment.md`](docs/deployment.md) for Unraid/Docker Compose deploym
 
 Every PR to `main` must pass four jobs before it can merge:
 
-| Job                  | What it runs                                                               |
-| -------------------- | -------------------------------------------------------------------------- |
-| `CI / fast-checks`   | `pnpm lint`, `pnpm format:check`, `pnpm md:lint`, `pnpm typecheck`, PWA unit tests |
-| `CI / api`           | DB migrations + API test suite against a real MariaDB 11 service container |
-| `CI / harness`       | Playwright end-to-end harness (WebKit iPhone + Chromium Pixel)             |
-| `CI / security`      | Gitleaks secret scan (all PRs) + `pnpm audit` + outdated report (code PRs) |
-| `CI / gate`          | Aggregate: asserts all jobs above passed or were legitimately skipped      |
+| Job                | What it runs                                                                       |
+| ------------------ | ---------------------------------------------------------------------------------- |
+| `CI / fast-checks` | `pnpm lint`, `pnpm format:check`, `pnpm md:lint`, `pnpm typecheck`, PWA unit tests |
+| `CI / api`         | DB migrations + API test suite against a real MariaDB 11 service container         |
+| `CI / harness`     | Playwright end-to-end harness (WebKit iPhone + Chromium Pixel)                     |
+| `CI / security`    | Gitleaks secret scan (all PRs) + `pnpm audit` + outdated report (code PRs)         |
+| `CI / gate`        | Aggregate: asserts all jobs above passed or were legitimately skipped              |
 
 `fast-checks` and `security` always run. `api` and `harness` are skipped for doc-only PRs (no changes outside `.gitea/`, `.planning/`, or `*.md`). The `gate` job is the single required check for merge. Defined in `.gitea/workflows/ci.yml`.
 

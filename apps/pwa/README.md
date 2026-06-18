@@ -32,17 +32,17 @@ The API backend must also be running for most features. See [GETTING-STARTED.md]
 
 ## Scripts
 
-| Command                                          | What it does                                                              |
-| ------------------------------------------------ | ------------------------------------------------------------------------- |
-| `pnpm --filter @familysync/pwa dev`              | Start Vite dev server (HMR)                                               |
-| `pnpm --filter @familysync/pwa build`            | Type-check then build production bundle (`tsc && vite build`)             |
-| `pnpm --filter @familysync/pwa preview`          | Serve the production build locally                                        |
-| `pnpm --filter @familysync/pwa lint`             | Run ESLint over `src/` and `e2e/` with zero warnings allowed              |
-| `pnpm --filter @familysync/pwa typecheck`        | Run `tsc --noEmit` for both `src/` and `e2e/` tsconfigs                   |
-| `pnpm --filter @familysync/pwa test`             | Run Vitest unit/integration suite once (`vitest run`)                     |
-| `pnpm --filter @familysync/pwa test:e2e`         | Run Playwright end-to-end tests headlessly                                |
-| `pnpm --filter @familysync/pwa test:e2e:ui`      | Open the Playwright UI runner                                             |
-| `pnpm --filter @familysync/pwa test:e2e:headed`  | Run Playwright tests in a headed browser                                  |
+| Command                                         | What it does                                                  |
+| ----------------------------------------------- | ------------------------------------------------------------- |
+| `pnpm --filter @familysync/pwa dev`             | Start Vite dev server (HMR)                                   |
+| `pnpm --filter @familysync/pwa build`           | Type-check then build production bundle (`tsc && vite build`) |
+| `pnpm --filter @familysync/pwa preview`         | Serve the production build locally                            |
+| `pnpm --filter @familysync/pwa lint`            | Run ESLint over `src/` and `e2e/` with zero warnings allowed  |
+| `pnpm --filter @familysync/pwa typecheck`       | Run `tsc --noEmit` for both `src/` and `e2e/` tsconfigs       |
+| `pnpm --filter @familysync/pwa test`            | Run Vitest unit/integration suite once (`vitest run`)         |
+| `pnpm --filter @familysync/pwa test:e2e`        | Run Playwright end-to-end tests headlessly                    |
+| `pnpm --filter @familysync/pwa test:e2e:ui`     | Open the Playwright UI runner                                 |
+| `pnpm --filter @familysync/pwa test:e2e:headed` | Run Playwright tests in a headed browser                      |
 
 ## Source layout
 
