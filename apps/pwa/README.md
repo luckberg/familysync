@@ -32,13 +32,17 @@ The API backend must also be running for most features. See [GETTING-STARTED.md]
 
 ## Scripts
 
-| Command                                   | What it does                                                  |
-| ----------------------------------------- | ------------------------------------------------------------- |
-| `pnpm --filter @familysync/pwa dev`       | Start Vite dev server (HMR)                                   |
-| `pnpm --filter @familysync/pwa build`     | Type-check then build production bundle (`tsc && vite build`) |
-| `pnpm --filter @familysync/pwa preview`   | Serve the production build locally                            |
-| `pnpm --filter @familysync/pwa typecheck` | Run `tsc --noEmit` without emitting files                     |
-| `pnpm --filter @familysync/pwa test`      | Run Vitest test suite once (`vitest run`)                     |
+| Command                                          | What it does                                                              |
+| ------------------------------------------------ | ------------------------------------------------------------------------- |
+| `pnpm --filter @familysync/pwa dev`              | Start Vite dev server (HMR)                                               |
+| `pnpm --filter @familysync/pwa build`            | Type-check then build production bundle (`tsc && vite build`)             |
+| `pnpm --filter @familysync/pwa preview`          | Serve the production build locally                                        |
+| `pnpm --filter @familysync/pwa lint`             | Run ESLint over `src/` and `e2e/` with zero warnings allowed              |
+| `pnpm --filter @familysync/pwa typecheck`        | Run `tsc --noEmit` for both `src/` and `e2e/` tsconfigs                   |
+| `pnpm --filter @familysync/pwa test`             | Run Vitest unit/integration suite once (`vitest run`)                     |
+| `pnpm --filter @familysync/pwa test:e2e`         | Run Playwright end-to-end tests headlessly                                |
+| `pnpm --filter @familysync/pwa test:e2e:ui`      | Open the Playwright UI runner                                             |
+| `pnpm --filter @familysync/pwa test:e2e:headed`  | Run Playwright tests in a headed browser                                  |
 
 ## Source layout
 
@@ -48,7 +52,7 @@ src/
   components/   # Shared UI components co-located with their *.test.tsx files
   hooks/        # Custom React hooks (useListSSE, usePushSubscription, useFocusTrap)
   lib/          # Pure helpers: calendarConfig, colorUtils, eventDateTime, hydrateEvents, loginRedirect
-  routes/       # React Router route components with co-located tests (ListDetail, ListsIndex)
+  routes/       # React Router route components with co-located tests (AdminPage, ListDetail, ListsIndex, LoginPage, SetupPage)
   store/        # Zustand stores: calendarStore, listsStore
   styles/       # Global CSS
   main.tsx      # App entry point — React Query client, router, global error handlers
@@ -72,7 +76,7 @@ In development the Vite proxy routes `/api` requests to the API server on port 3
 
 ## Testing
 
-Tests are co-located with their source files (`*.test.tsx` / `*.test.ts`) and use React Testing Library + `@testing-library/jest-dom`. The test environment is `jsdom`.
+Unit and integration tests are co-located with their source files (`*.test.tsx` / `*.test.ts`) and use React Testing Library + `@testing-library/jest-dom`. The test environment is `jsdom`.
 
 ```bash
 # run once
@@ -80,6 +84,16 @@ pnpm --filter @familysync/pwa test
 
 # watch mode (during development)
 pnpm --filter @familysync/pwa exec vitest
+```
+
+End-to-end tests live in the `e2e/` directory and run with Playwright (`@playwright/test` 1.60.0). They cover login, calendar, lists, layout, admin, and timezone verification flows.
+
+```bash
+# headless
+pnpm --filter @familysync/pwa test:e2e
+
+# with Playwright UI
+pnpm --filter @familysync/pwa test:e2e:ui
 ```
 
 No coverage threshold is configured. Run `pnpm --filter @familysync/pwa typecheck` separately — Vitest uses esbuild and will not surface TypeScript errors.
