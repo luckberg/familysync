@@ -92,5 +92,9 @@
   "graphify": {
     "enabled": true,
     "auto_update": true
+  },
+  "mempalace": {
+    "enabled": true,
+    "wing": "familysync"
   }
 }

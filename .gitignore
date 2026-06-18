@@ -62,3 +62,7 @@ graphify-out/
 apps/pwa/test-results/
 apps/pwa/playwright-report/
 apps/pwa/blob-report/
+
+# MemPalace per-project files (issue #185)
+mempalace.yaml
+entities.json
