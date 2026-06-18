@@ -26,6 +26,7 @@ import { X, Bell, AlertCircle, Loader2, LogOut } from 'lucide-react';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
 import { usePushSubscription } from '../hooks/usePushSubscription.js';
+import { useIsPhone } from '../hooks/useIsPhone.js';
 import { InstructionSheet } from './InstructionSheet.js';
 import { fetchMe, fetchAuthMode, fetchChangePassword, fetchLinkOidc, fetchLocalLogout } from '../api/client.js';
 
@@ -55,6 +56,8 @@ interface SettingsSheetProps {
 export function SettingsSheet({ isOpen, onClose }: SettingsSheetProps) {
   const { subscribe, permission, isSubscribed, setEnabled } = usePushSubscription();
   const navigate = useNavigate();
+  // WR-05: resize-aware so an iPad rotation across 767px reflows the sheet.
+  const phone = useIsPhone();
   const [isTogglingOn, setIsTogglingOn] = useState(false);
   const [instructionsOpen, setInstructionsOpen] = useState(false);
 
@@ -131,8 +134,6 @@ export function SettingsSheet({ isOpen, onClose }: SettingsSheetProps) {
   }, [isOpen, permission]);
 
   if (!isOpen) return null;
-
-  const phone = window.matchMedia('(max-width: 767px)').matches;
 
   // D-07: fire-and-best-effort logout — navigate to /login regardless of API success/failure
   const handleSignOut = async () => {
@@ -589,6 +590,7 @@ interface ChangePasswordSheetProps {
 }
 
 function ChangePasswordSheet({ isOpen, onClose }: ChangePasswordSheetProps) {
+  const phone = useIsPhone();
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -646,8 +648,6 @@ function ChangePasswordSheet({ isOpen, onClose }: ChangePasswordSheetProps) {
     confirmPassword.length === 0;
 
   if (!isOpen) return null;
-
-  const phone = window.matchMedia('(max-width: 767px)').matches;
 
   return (
     <>
@@ -921,6 +921,7 @@ interface LinkOidcSheetProps {
 }
 
 function LinkOidcSheet({ isOpen, onClose }: LinkOidcSheetProps) {
+  const phone = useIsPhone();
   const [error, setError] = useState<string | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
@@ -958,8 +959,6 @@ function LinkOidcSheet({ isOpen, onClose }: LinkOidcSheetProps) {
   });
 
   if (!isOpen) return null;
-
-  const phone = window.matchMedia('(max-width: 767px)').matches;
 
   return (
     <>

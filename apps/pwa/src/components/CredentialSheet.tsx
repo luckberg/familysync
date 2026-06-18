@@ -31,6 +31,7 @@ import {
   type SaveCredentialPayload,
   type SaveMyCredentialPayload,
 } from '../api/client.js';
+import { useIsPhone } from '../hooks/useIsPhone.js';
 
 export type CredentialSheetMode = 'admin-rotate' | 'admin-add' | 'self-service';
 
@@ -76,6 +77,7 @@ export function CredentialSheet({
   triggerRef,
 }: CredentialSheetProps) {
   const queryClient = useQueryClient();
+  const phone = useIsPhone();
   const [password, setPassword] = useState('');
   const [email, setEmail] = useState('');
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -153,7 +155,6 @@ export function CredentialSheet({
   const heading = headingFor(mode);
   const isPending = credentialMutation.isPending;
   const saveDisabled = isPending || password.trim().length === 0 || email.trim().length === 0;
-  const phone = window.matchMedia('(max-width: 767px)').matches;
 
   return (
     <>
