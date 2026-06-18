@@ -134,6 +134,7 @@ Or set `DB_HOST=localhost` directly in your `.env` for host-side dev.
 
 **`[FATAL] LOCAL_SESSION_SECRET is not set or is shorter than 32 characters`**
 The API refuses to start in non-bypass mode without a valid `LOCAL_SESSION_SECRET`. Either:
+
 - Set `DEV_AUTH_BYPASS=true` in `.env` for local dev (bypass mode exempts the requirement), or
 - Run `pnpm generate-secrets` and add the generated `LOCAL_SESSION_SECRET` value to `.env`.
 

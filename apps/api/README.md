@@ -125,27 +125,27 @@ Migration files are written to `src/db/migrations/` and checked into source cont
 
 ## Environment variables
 
-| Variable                      | Required            | Description                                                                        |
-| ----------------------------- | ------------------- | ---------------------------------------------------------------------------------- |
-| `DB_HOST`                     | Yes                 | MariaDB host                                                                       |
-| `DB_USER`                     | Yes                 | MariaDB user                                                                       |
-| `DB_PASSWORD`                 | Yes                 | MariaDB password                                                                   |
-| `DB_NAME`                     | Yes                 | MariaDB database name                                                              |
-| `DB_PORT`                     | No (default `3306`) | MariaDB port                                                                       |
-| `OIDC_ISSUER`                 | Yes (production)    | Authelia issuer URL                                                                |
-| `OIDC_CLIENT_ID`              | Yes (production)    | OIDC client ID                                                                     |
-| `OIDC_CLIENT_SECRET`          | Yes (production)    | OIDC client secret                                                                 |
-| `OIDC_AUTH_EXTERNAL_URL`      | Yes (production)    | External-facing URL for redirect_uri behind Pangolin tunnel                        |
-| `OIDC_REDIRECT_URI`           | No                  | Explicit redirect URI (overrides the `${OIDC_AUTH_EXTERNAL_URL}/callback` default) |
-| `VAPID_SUBJECT`               | Yes (push)          | `mailto:` or `https:` operator identifier                                          |
-| `VAPID_PUBLIC_KEY`            | Yes (push)          | VAPID public key                                                                   |
-| `VAPID_PRIVATE_KEY`           | Yes (push)          | VAPID private key                                                                  |
-| `APP_PASSWORD_ENCRYPTION_KEY` | Yes                 | AES-256-GCM key (64-char hex) for stored Fastmail app passwords                    |
-| `LOCAL_SESSION_SECRET`        | Yes (local auth)    | HS256 signing key for local-session JWT cookies (min 32 chars)                     |
-| `LOCAL_SESSION_EXPIRES`       | No (default `86400`)| Local session lifetime in seconds                                                  |
-| `DEV_AUTH_BYPASS`             | No                  | Set to `true` (non-production only) to skip OIDC and inject a dev user             |
-| `NODE_ENV`                    | No                  | Set to `production` to enforce OIDC unconditionally                                |
-| `TZ`                          | No                  | IANA timezone fallback when household_timezone is not set in app_config            |
+| Variable                      | Required             | Description                                                                        |
+| ----------------------------- | -------------------- | ---------------------------------------------------------------------------------- |
+| `DB_HOST`                     | Yes                  | MariaDB host                                                                       |
+| `DB_USER`                     | Yes                  | MariaDB user                                                                       |
+| `DB_PASSWORD`                 | Yes                  | MariaDB password                                                                   |
+| `DB_NAME`                     | Yes                  | MariaDB database name                                                              |
+| `DB_PORT`                     | No (default `3306`)  | MariaDB port                                                                       |
+| `OIDC_ISSUER`                 | Yes (production)     | Authelia issuer URL                                                                |
+| `OIDC_CLIENT_ID`              | Yes (production)     | OIDC client ID                                                                     |
+| `OIDC_CLIENT_SECRET`          | Yes (production)     | OIDC client secret                                                                 |
+| `OIDC_AUTH_EXTERNAL_URL`      | Yes (production)     | External-facing URL for redirect_uri behind Pangolin tunnel                        |
+| `OIDC_REDIRECT_URI`           | No                   | Explicit redirect URI (overrides the `${OIDC_AUTH_EXTERNAL_URL}/callback` default) |
+| `VAPID_SUBJECT`               | Yes (push)           | `mailto:` or `https:` operator identifier                                          |
+| `VAPID_PUBLIC_KEY`            | Yes (push)           | VAPID public key                                                                   |
+| `VAPID_PRIVATE_KEY`           | Yes (push)           | VAPID private key                                                                  |
+| `APP_PASSWORD_ENCRYPTION_KEY` | Yes                  | AES-256-GCM key (64-char hex) for stored Fastmail app passwords                    |
+| `LOCAL_SESSION_SECRET`        | Yes (local auth)     | HS256 signing key for local-session JWT cookies (min 32 chars)                     |
+| `LOCAL_SESSION_EXPIRES`       | No (default `86400`) | Local session lifetime in seconds                                                  |
+| `DEV_AUTH_BYPASS`             | No                   | Set to `true` (non-production only) to skip OIDC and inject a dev user             |
+| `NODE_ENV`                    | No                   | Set to `production` to enforce OIDC unconditionally                                |
+| `TZ`                          | No                   | IANA timezone fallback when household_timezone is not set in app_config            |
 
 > **Note:** `CREDENTIAL_ENCRYPTION_KEY` was renamed to `APP_PASSWORD_ENCRYPTION_KEY`. Update any existing `.env` files if upgrading from an earlier phase.
 
@@ -155,11 +155,11 @@ See [../../docs/CONFIGURATION.md](../../docs/CONFIGURATION.md) for the full refe
 
 The API supports two non-exclusive auth modes, determined at startup:
 
-| Mode | When active | How it works |
-| ---- | ----------- | ------------ |
-| **Local** | Always (default) | `POST /api/auth/local/login` with username + password; issues an HS256 JWT `local-session` cookie. Requires `LOCAL_SESSION_SECRET`. |
-| **OIDC** | When `OIDC_ISSUER` + `OIDC_CLIENT_ID` are set (env or app_config) | `@hono/oidc-auth` authorization-code + PKCE against Authelia. Local users can upgrade to OIDC via `POST /api/me/link-oidc`. |
-| **Dev bypass** | `DEV_AUTH_BYPASS=true` in non-production | Skips both guards and injects a synthetic dev user. Blocked in `NODE_ENV=production` by boot guard. |
+| Mode           | When active                                                       | How it works                                                                                                                        |
+| -------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| **Local**      | Always (default)                                                  | `POST /api/auth/local/login` with username + password; issues an HS256 JWT `local-session` cookie. Requires `LOCAL_SESSION_SECRET`. |
+| **OIDC**       | When `OIDC_ISSUER` + `OIDC_CLIENT_ID` are set (env or app_config) | `@hono/oidc-auth` authorization-code + PKCE against Authelia. Local users can upgrade to OIDC via `POST /api/me/link-oidc`.         |
+| **Dev bypass** | `DEV_AUTH_BYPASS=true` in non-production                          | Skips both guards and injects a synthetic dev user. Blocked in `NODE_ENV=production` by boot guard.                                 |
 
 `GET /api/auth/mode` returns `{ localEnabled, oidcEnabled }` before authentication — the PWA uses this to decide which login form to show.
 

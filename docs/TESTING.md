@@ -6,10 +6,10 @@
 
 Both apps use **Vitest** (`^4.1.8`).
 
-| App        | Environment | Global setup                        | Per-file setup               |
-| ---------- | ----------- | ----------------------------------- | ---------------------------- |
-| `apps/api` | `node`      | `apps/api/test/global-setup.ts`     | `apps/api/test/setup.ts`     |
-| `apps/pwa` | `jsdom`     | —                                   | `apps/pwa/src/test-setup.ts` |
+| App        | Environment | Global setup                    | Per-file setup               |
+| ---------- | ----------- | ------------------------------- | ---------------------------- |
+| `apps/api` | `node`      | `apps/api/test/global-setup.ts` | `apps/api/test/setup.ts`     |
+| `apps/pwa` | `jsdom`     | —                               | `apps/pwa/src/test-setup.ts` |
 
 **apps/api global setup** (`test/global-setup.ts`) runs once before any test file. Locally it provisions an isolated `familysync_test` database (root connection → `CREATE DATABASE IF NOT EXISTS familysync_test` → GRANT → `drizzle migrate`) and then truncates every table to give each run a clean slate. Under CI (`process.env.CI` truthy) it returns immediately — the CI `api` job provisions its own `familysync` service container via `db:migrate`.
 
@@ -53,11 +53,11 @@ pnpm --filter @familysync/api exec vitest run tests/routes/lists.test.ts
 
 The PWA has a Playwright harness configured in `apps/pwa/playwright.config.ts` with three device profiles:
 
-| Profile   | Viewport  | Engine   | User-Agent                |
-| --------- | --------- | -------- | ------------------------- |
-| `iphone`  | 390×844   | WebKit   | Mobile Safari (iPhone 14) |
-| `pixel`   | 412×915   | Chromium | Chrome Android (Pixel 7)  |
-| `desktop` | 1280×720  | Chromium | Desktop Chrome            |
+| Profile   | Viewport | Engine   | User-Agent                |
+| --------- | -------- | -------- | ------------------------- |
+| `iphone`  | 390×844  | WebKit   | Mobile Safari (iPhone 14) |
+| `pixel`   | 412×915  | Chromium | Chrome Android (Pixel 7)  |
+| `desktop` | 1280×720 | Chromium | Desktop Chrome            |
 
 All profiles block the service worker (`serviceWorkers: 'block'`) so the Workbox SW does not intercept requests during tests. Auth is handled via `DEV_AUTH_BYPASS=true` on the API — never via stored browser state.
 
@@ -232,17 +232,17 @@ The throwaway credentials (`DB_USER=familysync`, `DB_PASSWORD=testpass`) are sco
 
 Runs the Playwright mobile and desktop e2e harness (iphone + pixel + desktop) against a runner-hosted dev stack. Skipped for doc-only PRs.
 
-| Step                         | Detail                                                                                                                                                    |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MariaDB service              | Same `mariadb:11` setup as the `api` job                                                                                                                  |
-| Schema migrations            | `pnpm --filter @familysync/api db:migrate`                                                                                                                |
-| Dev user seed                | Inserts `users` row id=1 (`INSERT IGNORE`) for `DEV_AUTH_BYPASS`                                                                                          |
-| Local credentials seed       | Inserts `local_credentials` row for dev user (username: `devuser`, password: `devpass`) via inline scrypt hash — Phase 19 requirement                     |
-| API build                    | `pnpm --filter @familysync/api build` (dist/ is gitignored)                                                                                               |
-| Playwright install           | `npx playwright install --with-deps webkit chromium` (no cache)                                                                                           |
-| API start + tests            | API started as a background process in the same step as `playwright test` to survive the step boundary; `DEV_AUTH_BYPASS=true`, `NODE_ENV=development`    |
-| Base URL                     | `http://127.0.0.1:5173` (not `localhost` — runner resolves `localhost` to `::1` but Vite binds IPv4-only)                                                 |
-| Artifacts on fail            | Traces, screenshots, videos, and HTML report uploaded via `ChristopherHX/gitea-upload-artifact@v4` (standard `upload-artifact` aborts on Gitea)           |
+| Step                   | Detail                                                                                                                                                 |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| MariaDB service        | Same `mariadb:11` setup as the `api` job                                                                                                               |
+| Schema migrations      | `pnpm --filter @familysync/api db:migrate`                                                                                                             |
+| Dev user seed          | Inserts `users` row id=1 (`INSERT IGNORE`) for `DEV_AUTH_BYPASS`                                                                                       |
+| Local credentials seed | Inserts `local_credentials` row for dev user (username: `devuser`, password: `devpass`) via inline scrypt hash — Phase 19 requirement                  |
+| API build              | `pnpm --filter @familysync/api build` (dist/ is gitignored)                                                                                            |
+| Playwright install     | `npx playwright install --with-deps webkit chromium` (no cache)                                                                                        |
+| API start + tests      | API started as a background process in the same step as `playwright test` to survive the step boundary; `DEV_AUTH_BYPASS=true`, `NODE_ENV=development` |
+| Base URL               | `http://127.0.0.1:5173` (not `localhost` — runner resolves `localhost` to `::1` but Vite binds IPv4-only)                                              |
+| Artifacts on fail      | Traces, screenshots, videos, and HTML report uploaded via `ChristopherHX/gitea-upload-artifact@v4` (standard `upload-artifact` aborts on Gitea)        |
 
 The API process is started and the Playwright suite invoked within a single CI step. Starting the API in an earlier step causes it to be reaped at the step boundary before Playwright runs.
 
@@ -250,11 +250,11 @@ The API process is started and the Playwright suite invoked within a single CI s
 
 Runs secret scanning and dependency audits. Always runs regardless of the `changes` filter (secrets can appear in doc-only commits). Dependency audit and outdated checks run only when code changes are detected.
 
-| Step                | Tool/Command                    | Detail                                                         |
-| ------------------- | ------------------------------- | -------------------------------------------------------------- |
-| Secret scan         | `gitleaks` (v8.30.1)            | Scans the PR diff range; blocks on any finding                 |
-| Dependency audit    | `node scripts/check-audit.mjs`  | Blocks on High or Critical severity vulnerabilities            |
-| Outdated report     | `node scripts/check-outdated.mjs` | Advisory only — always exits 0, logged but never gates       |
+| Step             | Tool/Command                      | Detail                                                 |
+| ---------------- | --------------------------------- | ------------------------------------------------------ |
+| Secret scan      | `gitleaks` (v8.30.1)              | Scans the PR diff range; blocks on any finding         |
+| Dependency audit | `node scripts/check-audit.mjs`    | Blocks on High or Critical severity vulnerabilities    |
+| Outdated report  | `node scripts/check-outdated.mjs` | Advisory only — always exits 0, logged but never gates |
 
 ### `gate`
 

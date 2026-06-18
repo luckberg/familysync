@@ -1094,7 +1094,9 @@ describe('PATCH /api/admin/members/:id', () => {
     // GET /members should reflect the updated displayName
     const getRes = await app.fetch(jsonRequest('GET', '/api/admin/members'));
     expect(getRes.status).toBe(200);
-    const getBody = (await getRes.json()) as { members: Array<{ id: number; displayName: string }> };
+    const getBody = (await getRes.json()) as {
+      members: Array<{ id: number; displayName: string }>;
+    };
     const updated = getBody.members.find((m) => m.id === memberId);
     expect(updated).toBeDefined();
     expect(updated!.displayName).toBe('New Name');
