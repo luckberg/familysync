@@ -13,7 +13,7 @@ FamilySync is a self-hosted, Dockerized family organization hub for a two-person
 - **Tech stack**: MariaDB for the database — PostgreSQL is not available in the stack
 - **Tech stack**: Redis available (optional, for live list sync / push)
 - **Infrastructure**: Unraid host running Docker + Docker Compose
-- **Auth**: Authelia (already deployed) — OIDC/OAuth2 for the custom app; all members authenticate through it
+- **Auth**: Authelia (already deployed) + Local Auth — OIDC/OAuth2 for the custom app; all members authenticate through it
 - **Calendar backend**: Fastmail (paid, existing) is the single source for all calendars via JMAP/CalDAV
 - **Frontend**: React PWA only — no React Native, no App Store
 - **Networking**: Split-DNS internal domain, private IPs internally; public exposure via Pangolin/Newt tunnel, no open ports
@@ -186,13 +186,46 @@ FamilySync is a self-hosted, Dockerized family organization hub for a two-person
 - **Use the `playwright-cli` skill (`.claude/skills/playwright-cli/`) to validate UI and workflows instead of asking the operator to check manually.** When a change touches the PWA, or a UI/UX decision needs grounding in real behavior, drive a real browser with `playwright-cli` and observe — don't prompt the human to do it. This applies to executors and verifiers too: prefer an automated `playwright-cli` check over a `checkpoint:human-verify` task whenever the check runs in a desktop/Chromium browser.
 - **Exception — genuinely device-only checks still need a human.** iOS-Safari standalone-PWA behavior (Home-Screen install, standalone-mode OIDC redirect, iOS push) cannot be driven by `playwright-cli`; keep those as human checkpoints (e.g. Phase 3 Gate 2 iOS items).
 - The `playwright-cli` binary is global (`/usr/local/bin/playwright-cli`). `@playwright/test` is not a repo dependency — install it in `apps/pwa` only if you need the spec-driven test-generation references.
+
 <!-- GSD:conventions-end -->
 
 <!-- GSD:architecture-start source:ARCHITECTURE.md -->
 
 ## Architecture
 
-Architecture not yet mapped. Follow existing patterns found in the codebase.
+FamilySync is a pnpm monorepo with two apps: `apps/api` (Hono 4.x on Node 22 LTS, Drizzle ORM + MariaDB 11, TypeScript) and `apps/pwa` (React 19 + Vite 8 + vite-plugin-pwa). A single Docker Compose stack runs the API container (which also serves the PWA static build) and a MariaDB container, exposed through a Pangolin/Newt tunnel.
+
+The backend handles two auth paths: local username/password (scrypt + HS256 JWT `local-session` cookie) and Authelia OIDC (authorization code + PKCE via `@hono/oidc-auth`). Both populate `c.get('user')`; the OIDC guard is skipped when a valid local session is present. A local user may link an OIDC identity later.
+
+Calendar data lives exclusively in Fastmail CalDAV. The broker layer (`apps/api/src/broker/`) uses `tsdav` for PROPFIND/REPORT/PUT/DELETE, `ical.js` for VCALENDAR parsing, and `rrule` for server-side recurrence expansion. Writes are enqueued in a `calendarOutbox` table and drained asynchronously every 15 seconds; a ctag-based poller re-syncs calendars every 5 minutes.
+
+Lists are persisted in MariaDB. Live list updates flow over SSE (`text/event-stream`) via an in-process Node.js `EventEmitter`; a 30-second polling fallback is always active. Push notifications (reminders + calendar change alerts) are dispatched via `web-push` (VAPID) to APNs/FCM. Redis is present in the stack but not yet used at runtime (reserved for future multi-process pub/sub).
+
+The PWA uses TanStack Query for all server state (events, lists, user, sync status, auth mode) and Zustand for UI-only state (selected date, open panels, active tab).
+
+```text
+familysync/
+├── apps/
+│   ├── api/src/
+│   │   ├── index.ts        # App entry: mounts routes, starts background workers
+│   │   ├── routes/         # HTTP handlers (events, lists, me, push, sse, auth, admin, setup)
+│   │   ├── auth/           # Local session + OIDC middleware + dev-bypass + OIDC-link
+│   │   ├── broker/         # CalDAV client, sync, poller, outbox worker, RRULE expand, write
+│   │   ├── db/             # Drizzle schema, mysql2 pool, migrations
+│   │   └── lib/            # List/event emitters, push dispatcher, rank, guards, admin/setup helpers
+│   └── pwa/src/
+│       ├── App.tsx          # BrowserRouter shell
+│       ├── routes/          # Page-level components
+│       ├── components/      # Shared UI components
+│       ├── api/             # Typed fetch wrappers (client.ts, listsClient.ts)
+│       ├── hooks/           # useListSSE, usePushSubscription
+│       ├── store/           # Zustand stores (calendarStore, listsStore)
+│       └── sw.ts            # Custom Workbox service worker
+├── docker-compose.yml       # Production stack (api + mariadb + redis)
+└── docker-compose.dev.yml   # Dev overrides
+```
+
+See `docs/ARCHITECTURE.md` for the full Mermaid component diagram, data-flow walkthroughs, and key abstractions table.
 
 <!-- GSD:architecture-end -->
 
@@ -224,7 +257,28 @@ Do not make direct repo edits outside a GSD workflow unless the user explicitly 
 
 ## Developer Profile
 
-> Profile not yet configured. Run `/gsd-profile-user` to generate your developer profile.
-> This section is managed by `generate-claude-profile` -- do not edit manually.
+> Generated by GSD from session_analysis. Run `/gsd-profile-user` to update.
+
+| Dimension | Rating | Confidence |
+|-----------|--------|------------|
+| Communication | conversational | MEDIUM |
+| Decisions | fast-intuitive | MEDIUM |
+| Explanations | concise | MEDIUM |
+| Debugging | diagnostic | MEDIUM |
+| UX Philosophy | design-conscious | MEDIUM |
+| Vendor Choices | opinionated | LOW |
+| Frustrations | instruction-adherence | MEDIUM |
+| Learning | self-directed | MEDIUM |
+
+**Directives:**
+
+- **Communication:** Respond in a natural, conversational register. Expect messages that bundle multiple observations and a directive together -- address each point. Match brevity for short imperative confirmations, but engage the reasoning when the developer thinks aloud.
+- **Decisions:** Present options concisely and expect a fast decision. Use clearly enumerated choices so the developer can triage them in one pass. Do not over-deliberate or request repeated confirmation -- move forward once a disposition is given.
+- **Explanations:** Give brief explanations focused on the key decision or the 'why this is expected', then the change. Assume the developer reads and understands the implementation. When they ask 'is this fine/correct', answer the specific concern directly rather than expanding into a full tutorial.
+- **Debugging:** When debugging, diagnose the root cause before patching and explain what caused the behavior. The developer supplies reproduction detail and often a partial theory -- confirm or refute it directly and pull real evidence (logs, actual config) rather than guessing.
+- **UX Philosophy:** Treat UI/UX polish as first-class work, not deferred cleanup. Get layout, copy, placement, and visual feel right during implementation. Aim for a warm, friendly, low-friction aesthetic (rounded, comfortable, 'at home'). Flag and fix UI bugs (centering, navigation, missing controls) proactively.
+- **Vendor Choices:** Respect the already-decided stack and the developer's stated infrastructure choices -- do not propose swapping established tools. When a new library or API is in question, expect the developer to want it validated rather than taken on faith. Confirm whether this matches their general tool-selection preference.
+- **Frustrations:** Follow standing requirements exactly, especially passing local CI gates (prettier, eslint, gitleaks/secret scan, typecheck) BEFORE pushing -- this is a recurring pain point. When the developer states a fact about their environment, accept it and do not argue from an outdated model. Apply the instructed fix directly rather than re-litigating causes already understood.
+- **Learning:** Assume the developer experiments and investigates independently. Answer specific targeted questions precisely rather than offering unsolicited walkthroughs. When introducing something new, point to the concrete thing to check or run so they can verify it hands-on themselves.
 
 <!-- GSD:profile-end -->

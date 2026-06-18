@@ -20,6 +20,8 @@ import {
 } from './auth/middleware.js';
 import { devAuthBypass, devSessionCookieMiddleware } from './auth/devBypass.js';
 import { localAuthMiddleware } from './auth/localAuthMiddleware.js';
+import { verifyLocalSessionCookie } from './auth/localSession.js';
+import { consumeLinkNonce } from './auth/linkNonceStore.js';
 import { persistSessionCookie } from './auth/persistSessionCookie.js';
 import { startBrokerPoller } from './broker/poller.js';
 import { startOutboxWorker, initOutboxTrigger } from './broker/outboxWorker.js';
@@ -58,6 +60,7 @@ app.get('/callback', async (c) => {
   // Attempt to extract linkUserId from the signed state param BEFORE processOAuthCallback
   // consumes it. The state param may be our signed JWT (link mode) or a random string (normal).
   let linkUserId: number | null = null;
+  let linkNonce: string | null = null;
   const rawState = c.req.query('state');
   if (rawState) {
     const secret = process.env.LOCAL_SESSION_SECRET;
@@ -66,6 +69,7 @@ app.get('/callback', async (c) => {
         const payload = await Jwt.verify(rawState, secret, 'HS256');
         if (typeof payload.linkUserId === 'number') {
           linkUserId = payload.linkUserId;
+          linkNonce = typeof payload.nonce === 'string' ? payload.nonce : null;
         }
       } catch {
         // Not our signed link state — normal OIDC callback, proceed normally.
@@ -79,10 +83,41 @@ app.get('/callback', async (c) => {
   // Link mode: after session is established, bind the OIDC identity to the local user.
   if (linkUserId !== null) {
     try {
+      // IN-04: enforce SINGLE USE of the link nonce. The signed state JWT is otherwise
+      // replayable for its full 10-minute signature lifetime; consuming the nonce here means
+      // a captured state can be used at most once. A replay (already-consumed), unknown, or
+      // expired nonce is rejected before any binding occurs.
+      if (!linkNonce || !consumeLinkNonce(linkNonce)) {
+        console.warn('[callback] OIDC-link rejected: link nonce missing, replayed, or expired.');
+        return c.redirect('/?error=oidc-link-conflict');
+      }
+
+      // BL-03: cross-check that the local session completing this callback is the SAME
+      // user the link flow was initiated for. The signed `state` JWT proves the state was
+      // minted by POST /api/me/link-oidc, but NOT that the person finishing the OIDC login
+      // is that user. Without this check, an attacker who gets a victim to complete an OIDC
+      // login while replaying a still-valid (10-min) captured link state would bind the
+      // ATTACKER's OIDC identity onto the VICTIM's account (account takeover). Require the
+      // initiating local session to still be present and to match linkUserId.
+      const sessionUserId = await verifyLocalSessionCookie(c);
+      if (sessionUserId !== linkUserId) {
+        console.warn(
+          '[callback] OIDC-link rejected: local session does not match link state (possible replay).',
+        );
+        return c.redirect('/?error=oidc-link-conflict');
+      }
+
       const auth = await getAuth(c);
       if (auth) {
         const iss = (auth.iss as string | undefined) ?? '';
         const sub = auth.sub ?? '';
+        // BL-03: never bind on a blank/partial identity. linkOidcToUser writes oidc_iss/
+        // oidc_sub AND deletes the user's local_credentials — binding empty iss/sub would
+        // both corrupt identity and lock the user out of BOTH auth methods. Reject instead.
+        if (!iss || !sub) {
+          console.warn('[callback] OIDC-link rejected: empty iss/sub from getAuth.');
+          return c.redirect('/?error=oidc-link-conflict');
+        }
         await linkOidcToUser(linkUserId, iss, sub);
         // On success: user is now OIDC-only; normal redirect via callbackResponse proceeds.
       }
@@ -93,7 +128,10 @@ app.get('/callback', async (c) => {
         return c.redirect('/?error=oidc-link-conflict');
       }
       // Unexpected error during link binding — log and continue with normal redirect.
-      console.error('[callback] linkOidcToUser unexpected error:', err instanceof Error ? err.message : String(err));
+      console.error(
+        '[callback] linkOidcToUser unexpected error:',
+        err instanceof Error ? err.message : String(err),
+      );
     }
   }
 
@@ -158,6 +196,9 @@ if (!devBypassActive) {
       await next();
       return;
     }
+    // oidcHandler's parameter is typed as the generic Hono Context; our wrapper's c is the
+    // same runtime Context narrowed to '/api/*' — the structural mismatch is type-only.
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
     await oidcHandler(c, next);
   });
   // Re-issues the session-scoped oidc-auth cookie as persistent so PWA sessions survive close (AUTH-02).

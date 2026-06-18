@@ -45,22 +45,54 @@ const KEY_LEN = 32;
 function hashPassword(password: string): string {
   const salt = randomBytes(16);
   const hash = scryptSync(password, salt, KEY_LEN, { N: SCRYPT_N, r: SCRYPT_R, p: SCRYPT_P });
-  return ['scrypt', SCRYPT_N, SCRYPT_R, SCRYPT_P, salt.toString('base64url'), hash.toString('base64url')].join(
-    '$',
-  );
+  return [
+    'scrypt',
+    SCRYPT_N,
+    SCRYPT_R,
+    SCRYPT_P,
+    salt.toString('base64url'),
+    hash.toString('base64url'),
+  ].join('$');
 }
 
 // ── CLI arg parsing (no new deps — process.argv only) ───────────────────────────────────
-function parseArgs(argv: string[]): Record<string, string> {
-  const result: Record<string, string> = {};
+// WR-01: support both `--key=value` and `--key value`, and parse values EXPLICITLY rather
+// than inferring an empty string whenever the next token starts with '--'. The old heuristic
+// coerced `--password --foo` (and a legitimately `--`-prefixed or empty password) silently to
+// ''. Here, known value-taking flags (--username, --password) always consume the next token
+// verbatim as their value; the only boolean flag (--dry-run) takes no value. This keeps a
+// password that begins with '--', or an intentionally empty password, intact.
+const VALUE_FLAGS = new Set(['username', 'password']);
+const BOOLEAN_FLAGS = new Set(['dry-run']);
+
+function parseArgs(argv: string[]): Record<string, string | undefined> {
+  const result: Record<string, string | undefined> = {};
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
-    if (arg.startsWith('--')) {
-      const key = arg.slice(2);
-      const value = argv[i + 1] !== undefined && !argv[i + 1].startsWith('--') ? argv[i + 1] : '';
-      result[key] = value;
-      if (value) i++; // skip the value token
+    if (!arg.startsWith('--')) continue;
+
+    const eq = arg.indexOf('=');
+    if (eq !== -1) {
+      // `--key=value` form — value is everything after the first '=', taken verbatim
+      // (so `--password=--weird` and `--password=` both work correctly).
+      result[arg.slice(2, eq)] = arg.slice(eq + 1);
+      continue;
     }
+
+    const key = arg.slice(2);
+    if (BOOLEAN_FLAGS.has(key)) {
+      result[key] = ''; // presence-only flag; detected via hasOwnProperty
+      continue;
+    }
+    if (VALUE_FLAGS.has(key)) {
+      // Consume the NEXT token verbatim as the value — even if it starts with '--' or is
+      // empty. If there is no next token, record undefined (genuinely absent, not '').
+      result[key] = argv[i + 1];
+      if (i + 1 < argv.length) i++; // skip the consumed value token
+      continue;
+    }
+    // Unknown flag — record presence with no value (forward-compatible, no crash).
+    result[key] = '';
   }
   return result;
 }
@@ -82,7 +114,9 @@ if (!dryRun && (!password || password.trim() === '')) {
 }
 if (dryRun && !password) {
   // In dry-run mode a placeholder password is acceptable — skip real validation
-  console.log('[dry-run] Args validated: --username present, --dry-run active (no write will occur)');
+  console.log(
+    '[dry-run] Args validated: --username present, --dry-run active (no write will occur)',
+  );
 }
 
 // ── DB connection ─────────────────────────────────────────────────────────────────────────
@@ -120,7 +154,8 @@ try {
     // Existing local_credentials row — update password and ensure is_admin
     userId = lcRows[0].user_id;
     await conn.execute('UPDATE users SET is_admin = true, claimed = true WHERE id = ?', [userId]);
-    console.log(`[reset-admin] Found existing user id=${userId} for username="${username}"`);
+    // WR-01: do not echo the username — log only the resolved user id (no credential data).
+    console.log(`[reset-admin] Found existing user id=${userId}`);
   } else {
     // No existing row — insert a new user
     const displayName = username;
@@ -130,7 +165,8 @@ try {
       [displayName],
     );
     userId = (insertResult as unknown as { insertId: number }).insertId;
-    console.log(`[reset-admin] Created new user id=${userId} for username="${username}"`);
+    // WR-01: do not echo the username — log only the resolved user id.
+    console.log(`[reset-admin] Created new user id=${userId}`);
   }
 
   // ── Upsert local_credentials row ─────────────────────────────────────────────────────
@@ -142,7 +178,7 @@ try {
     [userId, username, passwordHash],
   );
 
-  console.log(`[reset-admin] Local credential upserted for user id=${userId} username="${username}"`);
+  console.log(`[reset-admin] Local credential upserted for user id=${userId}`);
   console.log(`[reset-admin] Done. User id=${userId} is now a local admin.`);
 } finally {
   await conn.end();

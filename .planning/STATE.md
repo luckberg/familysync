@@ -30,8 +30,8 @@ See: .planning/PROJECT.md (updated 2026-06-16)
 
 Phase: 999.1 — Treat Fastmail as one calendar provider; framework supports adding more providers (BACKLOG)
 Plan: Not started
-Status: Executing Phase 19
-Last activity: 2026-06-18 — Phase 19 complete, transitioned to Phase 999.1
+Status: Phase 19 shipped — PR #23
+Last activity: 2026-06-17
 
 ### ✅ Resolved Checkpoint — Phase 15 Plan 15-03 Task 2 (human-action)
 

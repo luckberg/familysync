@@ -24,7 +24,13 @@
 
 import { afterEach } from 'vitest';
 import { db } from '../src/db/client.js';
-import { lists, listItems, listShares, pushSubscriptions, localCredentials } from '../src/db/schema.js';
+import {
+  lists,
+  listItems,
+  listShares,
+  pushSubscriptions,
+  localCredentials,
+} from '../src/db/schema.js';
 
 /**
  * Truncate list and push tables in FK-safe order after each test.

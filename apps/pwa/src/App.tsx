@@ -195,10 +195,7 @@ export default function App() {
             Phase 19: shown when the user is unauthenticated AND localEnabled === true.
             The route itself always renders LoginPage (authMode gating is in the `*` route gate below).
             LoginPage receives authMode so it can show the optional OIDC button when oidcEnabled. */}
-        <Route
-          path="/login"
-          element={<LoginPage authMode={authModeQuery.data} />}
-        />
+        <Route path="/login" element={<LoginPage authMode={authModeQuery.data} />} />
 
         {/* All other routes are gated on setup completion */}
         <Route
@@ -213,7 +210,10 @@ export default function App() {
             ) : meQuery.isError && !meQuery.isLoading && authModeQuery.data?.localEnabled ? (
               // Unauthenticated + localEnabled: redirect to /login
               <Navigate to="/login" replace />
-            ) : meQuery.isError && !meQuery.isLoading && !authModeQuery.data?.localEnabled && authModeQuery.data?.oidcEnabled ? (
+            ) : meQuery.isError &&
+              !meQuery.isLoading &&
+              !authModeQuery.data?.localEnabled &&
+              authModeQuery.data?.oidcEnabled ? (
               // Unauthenticated + OIDC-only mode: top-level redirect to /api/login (today's behavior)
               // Use a render side-effect via useEffect isn't available here; use a helper element
               <OidcRedirect />

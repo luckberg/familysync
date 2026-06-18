@@ -103,10 +103,7 @@ export async function fetchAuthMode(): Promise<{ localEnabled: boolean; oidcEnab
  *
  * Throws nothing on 200 OK — the local-session cookie is set by the server.
  */
-export async function fetchLocalLogin(body: {
-  username: string;
-  password: string;
-}): Promise<void> {
+export async function fetchLocalLogin(body: { username: string; password: string }): Promise<void> {
   const res = await fetch('/api/auth/local/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -141,9 +138,14 @@ export async function fetchLocalLogout(): Promise<void> {
  * Requires the user's current password and a new password (min 8 chars).
  *
  * Status codes:
- *   401 → wrong current password (throws Error with code 'wrong-current')
- *   422 → validation failure (throws Error with code 'validation')
- *   other non-ok → generic error
+ *   403 → wrong current password (throws Error('wrong-current')) — NOT a session expiry
+ *   401 / opaqueredirect → genuine session expiry (throws SessionExpiredError)
+ *   other non-ok → generic error (throws Error('server'))
+ *
+ * CR-03: the server returns 403 (not 401) for an incorrect current password so this
+ * client can distinguish an in-app authorization failure from a real session expiry.
+ * Treating that case as 401 would route it to the global MutationCache session-expiry
+ * handler and forcibly log the user out for a simple mistyped password.
  */
 export async function fetchChangePassword(body: {
   currentPassword: string;
@@ -157,6 +159,8 @@ export async function fetchChangePassword(body: {
     body: JSON.stringify(body),
   });
 
+  // 403 → wrong current password (in-app). Check BEFORE the 401 session-expiry branch.
+  if (res.status === 403) throw new Error('wrong-current');
   if (res.type === 'opaqueredirect' || res.status === 401) throw new SessionExpiredError();
   if (!res.ok) {
     const detail = (await res.json().catch(() => ({}))) as { code?: string };
@@ -168,10 +172,14 @@ export async function fetchChangePassword(body: {
  * POST /api/admin/members — create a new local member account (Phase 19, Surface 11A).
  * Admin-only; server enforces requireAdmin.
  *
+ * Request contract: the server's createMemberSchema requires
+ *   { displayName, username, initialPassword }
+ * (see apps/api/src/routes/admin.ts). The caller-facing `password` field is mapped to
+ * `initialPassword` here so the request validates server-side.
+ *
  * Status codes:
- *   409 → username already taken
- *   422 → validation failure (short password / mismatch)
- *   other non-ok → generic error
+ *   409 → username already taken (throws Error with message 'conflict')
+ *   other non-ok → generic error (throws Error('server'))
  */
 export async function fetchCreateMember(body: {
   displayName: string;
@@ -183,10 +191,19 @@ export async function fetchCreateMember(body: {
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
     redirect: 'manual',
-    body: JSON.stringify(body),
+    // CR-02: the server expects `initialPassword`, not `password`. Send the field it
+    // validates against — otherwise Zod rejects every create with a generic 400.
+    body: JSON.stringify({
+      displayName: body.displayName,
+      username: body.username,
+      initialPassword: body.password,
+    }),
   });
 
   if (res.type === 'opaqueredirect' || res.status === 401) throw new SessionExpiredError();
+  // 409 → username conflict. The server returns { error: 'Username already in use' } (no
+  // `code` field), so map the status to the 'conflict' sentinel the AdminPage handler expects.
+  if (res.status === 409) throw new Error('conflict');
   if (!res.ok) {
     const detail = (await res.json().catch(() => ({}))) as { code?: string };
     throw new Error(detail.code ?? 'server');
@@ -219,11 +236,15 @@ export async function fetchAdminResetPassword(
 /**
  * POST /api/me/link-oidc — initiate the OIDC-link flow for the current local user (Surface 13).
  *
- * The server returns a redirect URL to begin the OIDC authorization-code flow with a
- * state parameter encoding the linkUserId claim. The caller should follow the redirect
- * via top-level navigation (window.location.href = result.redirectUrl).
+ * The server returns the OIDC authorization endpoint URL (with a signed `state` parameter
+ * encoding the linkUserId claim) to begin the authorization-code flow. The caller should
+ * follow it via top-level navigation (window.location.href = authorizationUrl) when present.
+ *
+ * authorizationUrl is null when OIDC is not configured in env (the server cannot build the
+ * URL); callers MUST handle that case and surface an error instead of navigating to null.
+ * The server contract is { signedState, authorizationUrl } (see apps/api/src/routes/me.ts).
  */
-export async function fetchLinkOidc(): Promise<{ redirectUrl: string }> {
+export async function fetchLinkOidc(): Promise<{ authorizationUrl: string | null }> {
   const res = await fetch('/api/me/link-oidc', {
     method: 'POST',
     credentials: 'include',
@@ -234,7 +255,7 @@ export async function fetchLinkOidc(): Promise<{ redirectUrl: string }> {
   if (!res.ok) {
     throw new Error(`fetchLinkOidc failed: ${res.status}`);
   }
-  return res.json() as Promise<{ redirectUrl: string }>;
+  return res.json() as Promise<{ signedState: string; authorizationUrl: string | null }>;
 }
 
 // ── /api/me ────────────────────────────────────────────────────────────────

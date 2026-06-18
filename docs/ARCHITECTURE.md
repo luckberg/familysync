@@ -8,7 +8,7 @@ FamilySync is a self-hosted family organization hub — a unified, color-coded c
 
 ## System Overview
 
-FamilySync follows a layered architecture with Fastmail CalDAV as the external calendar source of truth. The React PWA talks exclusively to a single Hono API backend. The backend handles authentication (Authelia OIDC), calendar read/write via CalDAV (Fastmail), list persistence (MariaDB), and real-time push delivery.
+FamilySync follows a layered architecture with Fastmail CalDAV as the external calendar source of truth. The React PWA talks exclusively to a single Hono API backend. The backend handles authentication (local username/password and/or Authelia OIDC), calendar read/write via CalDAV (Fastmail), list persistence (MariaDB), and real-time push delivery.
 
 ```mermaid
 graph TD
@@ -18,8 +18,8 @@ graph TD
     end
 
     subgraph "API (apps/api — Hono on Node 22)"
-        AUTH["OIDC Auth\n(@hono/oidc-auth)"]
-        ROUTES["API Routes\n/events /lists /me /push /sse"]
+        AUTH["Auth Layer\n(local session + OIDC middleware)"]
+        ROUTES["API Routes\n/events /lists /me /push /sse\n/admin /setup /auth"]
         BROKER["CalDAV Broker\n(tsdav + ical.js + rrule)"]
         OUTBOX["Outbox Worker\n(15s drain loop)"]
         POLLER["CalDAV Poller\n(5-min setInterval)"]
@@ -33,7 +33,7 @@ graph TD
     end
 
     subgraph "External Services"
-        AUTHELIA["Authelia\n(OIDC / OAuth2 IdP)"]
+        AUTHELIA["Authelia\n(OIDC / OAuth2 IdP — optional)"]
         FASTMAIL["Fastmail CalDAV\ncaldav.fastmail.com"]
         PUSH_SVC["Browser Push Services\n(APNs / FCM)"]
     end
@@ -41,7 +41,7 @@ graph TD
     PWA -- "HTTPS (same-origin via Pangolin)" --> ROUTES
     SW -- "push events" --> PWA
     ROUTES --> AUTH
-    AUTH -- "authorization-code + PKCE" --> AUTHELIA
+    AUTH -- "authorization-code + PKCE (when oidcEnabled)" --> AUTHELIA
     ROUTES --> BROKER
     ROUTES --> SSE_LIB
     ROUTES --> DB
@@ -68,7 +68,7 @@ familysync/
 │   │   └── src/
 │   │       ├── index.ts      # App entry: mounts routes, starts background workers
 │   │       ├── routes/       # HTTP route handlers
-│   │       ├── auth/         # OIDC middleware + dev-bypass + session persistence
+│   │       ├── auth/         # OIDC middleware + local auth + dev-bypass + session persistence
 │   │       ├── broker/       # CalDAV integration layer
 │   │       ├── db/           # Drizzle schema, client, migrations
 │   │       └── lib/          # Shared dispatchers and utilities
@@ -90,12 +90,12 @@ familysync/
 
 | Directory              | Purpose                                                                                                                                                                                                                                                                  |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `apps/api/src/routes/` | One file per resource — `events.ts`, `lists.ts`, `me.ts`, `push.ts`, `sse.ts`, `health.ts`                                                                                                                                                                               |
+| `apps/api/src/routes/` | One file per resource — `events.ts`, `lists.ts`, `me.ts`, `push.ts`, `sse.ts`, `health.ts`, `admin.ts`, `setup.ts`, `authMode.ts`, `localAuth.ts`                                                                                                                        |
 | `apps/api/src/broker/` | All CalDAV I/O: `client.ts` (tsdav factory), `sync.ts` (REPORT→DB), `poller.ts` (5-min ctag check), `outboxWorker.ts` (async write-back), `expand.ts` (RRULE expansion), `write.ts` (PUT/DELETE), `vevent.ts` (ICS builder), `crypto.ts` (AES-256-GCM for app passwords) |
-| `apps/api/src/auth/`   | `middleware.ts` (re-exports `@hono/oidc-auth`), `devBypass.ts` (DEV_AUTH_BYPASS inject), `persistSessionCookie.ts` (session lifetime extension), `user.ts` (upsert on first OIDC login)                                                                                  |
+| `apps/api/src/auth/`   | `middleware.ts` (re-exports `@hono/oidc-auth`), `devBypass.ts` (DEV_AUTH_BYPASS inject), `localAuthMiddleware.ts` (local-session cookie → user), `localCredentials.ts` (scrypt hash/verify), `localSession.ts` (JWT cookie issue/verify/clear), `oidcConfig.ts` (env+DB fallback for OIDC config), `linkNonceStore.ts` (single-use OIDC-link nonces), `linkOidc.ts` (bind OIDC identity to local user), `persistSessionCookie.ts` (session lifetime extension), `user.ts` (upsert on first OIDC login) |
 | `apps/api/src/db/`     | `schema.ts` (Drizzle `mysqlTable` definitions), `client.ts` (mysql2 pool), `migrations/` (drizzle-kit output)                                                                                                                                                            |
-| `apps/api/src/lib/`    | Stateless helpers: `listEmitter.ts` (EventEmitter fan-out), `listChangeDispatcher.ts`, `eventChangeDispatcher.ts`, `pushDispatcher.ts` (VAPID send), `pushCoalescer.ts`, `listAccess.ts`, `rank.ts` (fractional indexing)                                                |
-| `apps/pwa/src/api/`    | Thin typed fetch wrappers — `client.ts` (events, me, sync-status), `listsClient.ts` (lists and items)                                                                                                                                                                    |
+| `apps/api/src/lib/`    | Stateless helpers: `listEmitter.ts` (EventEmitter fan-out), `listChangeDispatcher.ts`, `eventChangeDispatcher.ts`, `pushDispatcher.ts` (VAPID send), `pushCoalescer.ts`, `listAccess.ts`, `rank.ts` (fractional indexing), `bootGuards.ts` (startup safety assertions), `requireAdmin.ts` (admin-role guard), `setupGuard.ts` (isSetupLocked check) |
+| `apps/pwa/src/api/`    | Thin typed fetch wrappers — `client.ts` (events, me, sync-status, auth-mode, local login/logout), `listsClient.ts` (lists and items)                                                                                                                                     |
 | `apps/pwa/src/store/`  | `calendarStore.ts` and `listsStore.ts` — Zustand UI-only state (no server data)                                                                                                                                                                                          |
 | `apps/pwa/src/hooks/`  | `useListSSE.ts` (bounded-backoff EventSource), `usePushSubscription.ts` (VAPID subscribe)                                                                                                                                                                                |
 
@@ -103,19 +103,25 @@ familysync/
 
 ## Key Abstractions
 
-| Abstraction                                | File                                  | Description                                                                                                                                                                               |
-| ------------------------------------------ | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `app` (Hono)                               | `apps/api/src/index.ts`               | Root Hono app; mounts all routes and serves the PWA static build                                                                                                                          |
-| Drizzle schema                             | `apps/api/src/db/schema.ts`           | Single source of truth for all table definitions (`users`, `memberCredentials`, `calendars`, `calendarEvents`, `calendarOutbox`, `lists`, `listShares`, `listItems`, `pushSubscriptions`) |
-| `syncCalendar`                             | `apps/api/src/broker/sync.ts`         | REPORT → ical.js parse → `onDuplicateKeyUpdate` upsert into MariaDB                                                                                                                       |
-| `expandOccurrences`                        | `apps/api/src/broker/expand.ts`       | Server-side RRULE expansion using `ical.js` + `rrule`; never runs in the browser                                                                                                          |
-| `CalendarOccurrence`                       | `apps/api/src/broker/expand.ts`       | Wire type for a single concrete event occurrence; mirrored in the PWA's `api/client.ts`                                                                                                   |
-| `calendarOutbox` table                     | `apps/api/src/db/schema.ts`           | Transactional outbox pattern — CalDAV writes are enqueued here and drained asynchronously                                                                                                 |
-| `runOutboxDrain`                           | `apps/api/src/broker/outboxWorker.ts` | Drains pending outbox rows every 15s; handles retry backoff, 412 conflict, dead-lettering, and edit-as-move ordering                                                                      |
-| `publishListEvent` / `subscribeListEvents` | `apps/api/src/lib/listEmitter.ts`     | In-process EventEmitter fan-out keyed per list; SSE route subscribes on open and unsubscribes on disconnect                                                                               |
-| `dispatchPush`                             | `apps/api/src/lib/pushDispatcher.ts`  | Centralised VAPID-signed push sender; handles 410/404 subscription pruning                                                                                                                |
-| `SessionExpiredError`                      | `apps/pwa/src/api/client.ts`          | Typed error thrown by all fetch wrappers on 401/opaqueredirect; global `QueryCache` handler arms the session-expiry interstitial                                                          |
-| Zustand stores                             | `apps/pwa/src/store/`                 | UI-only ephemeral state (open panels, selected date, active tab); server state always in TanStack Query                                                                                   |
+| Abstraction                                | File                                       | Description                                                                                                                                                                               |
+| ------------------------------------------ | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `app` (Hono)                               | `apps/api/src/index.ts`                    | Root Hono app; mounts all routes and serves the PWA static build                                                                                                                          |
+| Drizzle schema                             | `apps/api/src/db/schema.ts`                | Single source of truth for all table definitions (`users`, `memberCredentials`, `localCredentials`, `calendars`, `calendarEvents`, `calendarOutbox`, `lists`, `listShares`, `listItems`, `pushSubscriptions`, `appConfig`) |
+| `syncCalendar`                             | `apps/api/src/broker/sync.ts`              | REPORT → ical.js parse → `onDuplicateKeyUpdate` upsert into MariaDB                                                                                                                       |
+| `expandOccurrences`                        | `apps/api/src/broker/expand.ts`            | Server-side RRULE expansion using `ical.js` + `rrule`; never runs in the browser                                                                                                          |
+| `CalendarOccurrence`                       | `apps/api/src/broker/expand.ts`            | Wire type for a single concrete event occurrence; mirrored in the PWA's `api/client.ts`                                                                                                   |
+| `calendarOutbox` table                     | `apps/api/src/db/schema.ts`                | Transactional outbox pattern — CalDAV writes are enqueued here and drained asynchronously                                                                                                 |
+| `runOutboxDrain`                           | `apps/api/src/broker/outboxWorker.ts`      | Drains pending outbox rows every 15s; handles retry backoff, 412 conflict, dead-lettering, and edit-as-move ordering                                                                      |
+| `publishListEvent` / `subscribeListEvents` | `apps/api/src/lib/listEmitter.ts`          | In-process EventEmitter fan-out keyed per list; SSE route subscribes on open and unsubscribes on disconnect                                                                               |
+| `dispatchPush`                             | `apps/api/src/lib/pushDispatcher.ts`       | Centralised VAPID-signed push sender; handles 410/404 subscription pruning                                                                                                                |
+| `issueLocalSessionCookie` / `verifyLocalSessionCookie` | `apps/api/src/auth/localSession.ts` | Issues and verifies the `local-session` JWT cookie used by local username/password auth                                                                                               |
+| `localAuthMiddleware`                      | `apps/api/src/auth/localAuthMiddleware.ts` | Reads `local-session` cookie → populates `c.get('user')`; no-op passthrough when cookie absent (OIDC guard fires for unauthenticated requests)                                           |
+| `linkOidcToUser` / `OidcLinkConflictError` | `apps/api/src/auth/linkOidc.ts`            | Binds an OIDC iss+sub to an existing local user; throws `OidcLinkConflictError` on identity collision                                                                                    |
+| `localCredentials` table                   | `apps/api/src/db/schema.ts`                | Per-member local login credentials (scrypt PHC hash); a row exists iff the member can log in with username/password                                                                       |
+| `appConfig` table                          | `apps/api/src/db/schema.ts`                | Key/value store for setup wizard output (OIDC config, VAPID public key, setup_complete flag)                                                                                              |
+| `isSetupLocked`                            | `apps/api/src/lib/setupGuard.ts`           | Returns true when the first-run wizard is complete; setup mutation routes call this as their first guard                                                                                  |
+| `SessionExpiredError`                      | `apps/pwa/src/api/client.ts`               | Typed error thrown by all fetch wrappers on 401/opaqueredirect; global `QueryCache` handler arms the session-expiry interstitial                                                          |
+| Zustand stores                             | `apps/pwa/src/store/`                      | UI-only ephemeral state (open panels, selected date, active tab); server state always in TanStack Query                                                                                   |
 
 ---
 
@@ -156,11 +162,23 @@ familysync/
 
 ### Authentication
 
+The app supports two auth modes, selectable per-deployment and per-user. `GET /api/auth/mode` (pre-auth) tells the PWA which modes are active.
+
+**Local auth path (Phase 19):**
+
+1. The PWA fetches `GET /api/auth/mode`; when `localEnabled === true` it renders `/login` (`LoginPage`).
+2. The user submits credentials; the PWA calls `POST /api/auth/local/login`.
+3. The route verifies the scrypt hash from `local_credentials`, then calls `issueLocalSessionCookie` — a signed HS256 JWT issued as a `local-session` HttpOnly cookie.
+4. On subsequent requests, `localAuthMiddleware` reads the cookie, verifies the JWT, fetches the users row, and populates `c.get('user')`. The OIDC guard is skipped when `c.get('user')` is already set.
+5. A local user can optionally link an OIDC identity via `POST /api/me/link-oidc`; on completion `linkOidcToUser` binds `oidc_iss`/`oidc_sub` to the users row and deletes the `local_credentials` row, converting the account to OIDC-only.
+
+**OIDC path (Authelia):**
+
 1. An unauthenticated browser navigates to `/api/login`.
 2. The `oidcAuthMiddleware` (`@hono/oidc-auth`) issues a `302` to Authelia's `/authorize` endpoint with PKCE (S256).
 3. After login, Authelia posts the authorization code to `/callback`; `processOAuthCallback` exchanges it for tokens and issues a signed JWT session cookie.
 4. `persistSessionCookie` middleware re-issues the cookie as persistent on every authenticated response so the PWA session survives browser close.
-5. All `/api/*` routes require the session cookie; a missing or expired session returns a `302` which the PWA's fetch wrappers detect as `opaqueredirect` and convert to a `SessionExpiredError`.
+5. All `/api/*` routes require a session (local or OIDC); a missing or expired session returns a `302` which the PWA's fetch wrappers detect as `opaqueredirect` and convert to a `SessionExpiredError`.
 
 ---
 
@@ -185,6 +203,16 @@ routes/lists.ts   ──→  db (MariaDB)
 
 routes/sse.ts     ──→  lib/listEmitter.ts  (subscribeListEvents)
                   ──→  lib/listAccess.ts
+
+routes/localAuth.ts  ──→  auth/localCredentials.ts  (scrypt verify)
+                     ──→  auth/localSession.ts       (issue cookie)
+
+routes/admin.ts   ──→  db (MariaDB: users, local_credentials, calendars)
+                  ──→  broker/credentialSync.ts      (validate+encrypt+store)
+                  ──→  lib/requireAdmin.ts           (role guard)
+
+routes/setup.ts   ──→  db (app_config)
+                  ──→  lib/setupGuard.ts             (isSetupLocked)
 ```
 
 ### Frontend data ownership
@@ -196,6 +224,8 @@ routes/sse.ts     ──→  lib/listEmitter.ts  (subscribeListEvents)
 | Current user                  | TanStack Query `['me']`                        |
 | Writable calendars            | TanStack Query `['writableCalendars']`         |
 | Outbox sync status            | TanStack Query `['syncStatus', uid]`           |
+| Auth mode (local/OIDC flags)  | TanStack Query `['authMode']`                  |
+| Setup completion status       | TanStack Query `['setupStatus']`               |
 | Selected calendar view + date | Zustand `calendarStore`                        |
 | Event form open/mode          | Zustand `calendarStore`                        |
 | Active tab, create-list sheet | Zustand `listsStore`                           |
@@ -210,11 +240,12 @@ routes/sse.ts     ──→  lib/listEmitter.ts  (subscribeListEvents)
 | HTTP framework       | Hono 4.x (`@hono/node-server`)                                                                                      |
 | Database             | MariaDB 11 (Docker volume)                                                                                          |
 | ORM                  | Drizzle ORM 0.45.x (`mysql2` dialect)                                                                               |
-| Auth IdP             | Authelia (pre-deployed, external) — OIDC authorization code + PKCE                                                  |
-| Session middleware   | `@hono/oidc-auth` — storage-less signed JWT cookies                                                                 |
+| Auth IdP             | Authelia (pre-deployed, external) — OIDC authorization code + PKCE; optional when local auth is enabled            |
+| Session middleware   | `@hono/oidc-auth` (OIDC session — storage-less signed JWT cookies) + custom `localSession.ts` (local-auth HS256 JWT cookie) |
 | Calendar source      | Fastmail CalDAV (`caldav.fastmail.com`) — read via `tsdav`, write via transactional outbox                          |
 | Calendar parsing     | `ical.js` (VCALENDAR/VEVENT parse) + `rrule` (RRULE expansion)                                                      |
 | App password storage | AES-256-GCM encrypted in `member_credentials.encrypted_password`                                                    |
+| Local auth storage   | scrypt PHC hash in `local_credentials.password_hash`; session signed with `LOCAL_SESSION_SECRET` env var           |
 | Push notifications   | `web-push` (VAPID) → APNs (iOS) / FCM (Android)                                                                     |
 | Live list sync       | In-process Node.js `EventEmitter` → SSE (`text/event-stream`)                                                       |
 | Redis                | Present in stack (image: `redis:7-alpine`); not used in current runtime (reserved for future multi-process pub/sub) |

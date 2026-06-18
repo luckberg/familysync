@@ -146,10 +146,7 @@ export function LoginPage({ authMode }: LoginPageProps) {
   const isLoading = loginMutation.isPending;
   const bothNonEmpty = username.trim().length > 0 && password.length > 0;
   const submitDisabled =
-    isLoading ||
-    !bothNonEmpty ||
-    loginError === 'rate-limit' ||
-    loginError === 'locked';
+    isLoading || !bothNonEmpty || loginError === 'rate-limit' || loginError === 'locked';
 
   // Derive whether inputs should show error state
   const inputHasError = loginError === 'invalid';
@@ -332,7 +329,8 @@ export function LoginPage({ authMode }: LoginPageProps) {
                   }}
                 >
                   <AlertCircle size={16} aria-hidden="true" style={{ flexShrink: 0 }} />
-                  This account is temporarily locked. Contact your admin to reset access.
+                  Too many failed attempts for this account. Try again in about 15 minutes, or
+                  contact your admin to reset access.
                 </div>
               )}
 

@@ -95,6 +95,8 @@
   },
   "mempalace": {
     "enabled": true,
-    "wing": "familysync"
+    "wing": "familysync",
+    "recall_on_discuss": true,
+    "mirror_kg": true
   }
 }
