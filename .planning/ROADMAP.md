@@ -453,7 +453,7 @@ Plans:
 | 17. UI Optimization & Polish     | v1.1 | 6/6 | Complete    | 2026-06-18 |
 | 18. Auto Timezone Detection      | v1.1 | 4/4 | Complete    | 2026-06-14 |
 | 19. Local Auth (No-OIDC Mode)    | v1.1 | 5/5 | Complete    | 2026-06-17 |
-| 20. Admin Member Editor & Declutter | v1.1 | 3/3 | Complete   | 2026-06-18 |
+| 20. Admin Member Editor & Declutter | v1.1 | 3/3 | Complete    | 2026-06-18 |
 
 ## Backlog
 
