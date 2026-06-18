@@ -13,7 +13,8 @@
  * theme-default import so they win the cascade.
  */
 
-:root {
+:root,
+[data-theme="light"] {
   /* ─────────────────────────────────────────────────────────────────────────
    * BASE SURFACE / BORDER / TEXT PALETTE
    * ───────────────────────────────────────────────────────────────────────── */
@@ -61,6 +62,11 @@
   --space-6: 24px;
   --space-8: 32px;
   --space-12: 48px;
+
+  /* Layout-chrome token — single source of truth for BottomTabBar effective height.
+   * Consumed by: FAB offset (CalendarShell.tsx), content padding (App.tsx), BottomTabBar.
+   * Workstreams A and D reference this token; do not hard-code 56px elsewhere. */
+  --bottom-chrome-h: calc(56px + env(safe-area-inset-bottom, 0px));
 
   /* ─────────────────────────────────────────────────────────────────────────
    * TYPOGRAPHY
@@ -134,6 +140,15 @@
   /* Ensure internal text color (chevrons, borders) uses our primary text */
   --sx-internal-color-text: var(--color-text-primary);
 }
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * DARK THEME STUB — Phase 17 groundwork only.
+ * Values are intentionally absent. Phase 999.20 fills these values and
+ * wires prefers-color-scheme / data-theme toggle.
+ * DO NOT add a live rule here until Phase 999.20.
+ * ─────────────────────────────────────────────────────────────────────────
+ * [data-theme="dark"] { ... }
+ * ───────────────────────────────────────────────────────────────────────── */
 
 /* ─────────────────────────────────────────────────────────────────────────
  * SKELETON SHIMMER ANIMATION
