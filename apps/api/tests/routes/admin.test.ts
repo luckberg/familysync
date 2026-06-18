@@ -1151,6 +1151,7 @@ describe('PATCH /api/admin/members/:id', () => {
   it('Test D (self-demotion allowed): with two admins, PATCH { isAdmin: false } returns 200; one admin remains', async () => {
     const adminId1 = await seedUser('admin-demote-1', true);
     const adminId2 = await seedUser('admin-demote-2', true);
+    // Log in as adminId1 to perform the self-demotion
     currentDevUserId = adminId1;
     const app = await getApp();
 
@@ -1159,7 +1160,9 @@ describe('PATCH /api/admin/members/:id', () => {
     );
     expect(res.status).toBe(200);
 
-    // Only adminId2 should remain as admin
+    // Switch to adminId2 to verify the outcome — adminId1 is now non-admin
+    // and can no longer call GET /members (would 403).
+    currentDevUserId = adminId2;
     const getRes = await app.fetch(jsonRequest('GET', '/api/admin/members'));
     expect(getRes.status).toBe(200);
     const getBody = (await getRes.json()) as {
