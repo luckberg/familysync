@@ -52,8 +52,8 @@ independently confirmed 0 critical / 0 warning remain.
 
 ## Introduced during fixes (caught by iteration-2 re-review)
 
-- **IN-04 (Info, open):** The no-op profile-save path (`mutationFn` returns early on an
-  empty payload) still triggers `onSuccess`, so the "Profile saved." toast fires and the
-  `['admin','members']` query refetches even when nothing changed. Cosmetic. Fix: skip the
-  toast/refetch when the computed payload is empty. Not auto-applied — re-review returned
-  `status: clean` (no critical/warning), so the `--auto` loop exited before a third pass.
+- **IN-04 (Info, resolved):** The no-op profile-save path (`mutationFn` returns early on an
+  empty payload) triggered `onSuccess`, firing the "Profile saved." toast and refetching the
+  `['admin','members']` query even when nothing changed. Fixed in `5161bd3` — `mutationFn`
+  now returns a `changed` flag and `onSuccess` skips the toast/refetch when no write occurred.
+  Typecheck/eslint/prettier all pass.
