@@ -29,7 +29,13 @@ import { usePushSubscription } from '../hooks/usePushSubscription.js';
 import { useIsPhone } from '../hooks/useIsPhone.js';
 import { useFocusTrap } from '../hooks/useFocusTrap.js';
 import { InstructionSheet } from './InstructionSheet.js';
-import { fetchMe, fetchAuthMode, fetchChangePassword, fetchLinkOidc, fetchLocalLogout } from '../api/client.js';
+import {
+  fetchMe,
+  fetchAuthMode,
+  fetchChangePassword,
+  fetchLinkOidc,
+  fetchLocalLogout,
+} from '../api/client.js';
 
 // CR-04: fetch VAPID key (from sessionStorage cache if available) for the
 // tap-gated subscribe() path.  Same logic as PushPermissionPrompt.

@@ -32,13 +32,13 @@ FamilySync uses a self-hosted Gitea Actions runner. Two workflows govern the rel
 
 Triggered on every pull request targeting `main`. The workflow runs a `changes` filter job first, then launches the following jobs in parallel:
 
-| Job           | Runs when            | What it checks                                                                                            |
-| ------------- | -------------------- | --------------------------------------------------------------------------------------------------------- |
-| `fast-checks` | Always               | Lint (`pnpm lint`), format check (`pnpm format:check`), markdown lint (`pnpm md:lint`), typecheck, PWA unit tests |
-| `api`         | Code-changing PRs only | DB migrations + API integration tests against a live MariaDB service container                          |
-| `harness`     | Code-changing PRs only | Full Playwright E2E suite (iPhone + Pixel + desktop profiles) against the compiled API                  |
-| `security`    | Always               | Secret scan (gitleaks, PR diff); dependency audit and outdated report on code-changing PRs               |
-| `gate`        | Always               | Aggregates results — fails if any non-skipped required job did not succeed                               |
+| Job           | Runs when              | What it checks                                                                                                    |
+| ------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `fast-checks` | Always                 | Lint (`pnpm lint`), format check (`pnpm format:check`), markdown lint (`pnpm md:lint`), typecheck, PWA unit tests |
+| `api`         | Code-changing PRs only | DB migrations + API integration tests against a live MariaDB service container                                    |
+| `harness`     | Code-changing PRs only | Full Playwright E2E suite (iPhone + Pixel + desktop profiles) against the compiled API                            |
+| `security`    | Always                 | Secret scan (gitleaks, PR diff); dependency audit and outdated report on code-changing PRs                        |
+| `gate`        | Always                 | Aggregates results — fails if any non-skipped required job did not succeed                                        |
 
 The `api` and `harness` jobs are **skipped on doc-only PRs** (changes confined to `.gitea/**`, `.planning/**`, or `*.md` files). A doc-only PR must pass `fast-checks` and `security`; the heavy jobs are not required.
 
@@ -62,6 +62,7 @@ The current milestone prefix (`v1.1`) is set in the `MILESTONE` env var at the t
 The immutable `:<milestone>-<sha>` tag is pushed first. `:latest` is only moved after the immutable tag has landed, so a failed second push can never leave `:latest` advanced without a corresponding rollback tag.
 
 Before pushing, the workflow runs two image hygiene assertions:
+
 1. **Static assertions** — verifies `.dockerignore` contains all required exclusion patterns and that the build targets `--target production`.
 2. **Boot-smoke** — starts the image with `NODE_ENV=production` and `DEV_AUTH_BYPASS=true` and asserts that it refuses to start (confirming the D-08 guard fires in the shipped image).
 
