@@ -1226,6 +1226,21 @@ describe('PATCH /api/admin/members/:id', () => {
     );
     expect(res.status).toBe(404);
   });
+
+  // Test H (WR-06): empty {} body must return 400, not crash Drizzle with a 503
+  it('Test H (WR-06 empty body): PATCH with {} returns 400 { error: "Invalid request" }', async () => {
+    const adminId = await seedUser('admin-patch-empty', true);
+    const memberId = await seedUser('member-patch-empty', false);
+    currentDevUserId = adminId;
+    const app = await getApp();
+
+    const res = await app.fetch(
+      jsonRequest('PATCH', `/api/admin/members/${memberId}`, {}),
+    );
+    expect(res.status).toBe(400);
+    const body = (await res.json()) as { error: string };
+    expect(body.error).toBe('Invalid request');
+  });
 });
 
 // ===========================================================================
