@@ -63,6 +63,13 @@ apps/pwa/test-results/
 apps/pwa/playwright-report/
 apps/pwa/blob-report/
 
+# PWA icon generator intermediate output (pwa:icons renames these to canonical names)
+apps/pwa/public/pwa-64x64.png
+apps/pwa/public/pwa-192x192.png
+apps/pwa/public/pwa-512x512.png
+apps/pwa/public/maskable-icon-512x512.png
+apps/pwa/public/apple-touch-icon-180x180.png
+
 # MemPalace per-project files (issue #185)
 mempalace.yaml
 entities.json
