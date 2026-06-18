@@ -4,11 +4,10 @@ milestone: v1.1
 milestone_name: Operability & Polish
 current_phase: 999.1
 current_phase_name: BACKLOG
-status: executing
+status: "Phase 19 shipped — PR #23"
 stopped_at: Phase 19 UI-SPEC approved
-last_updated: "2026-06-18T00:00:14.867Z"
-last_activity: 2026-06-18
-last_activity_desc: Phase 19 complete, transitioned to Phase 999.1
+last_updated: "2026-06-18T02:49:37.775Z"
+last_activity: 2026-06-17
 progress:
   total_phases: 24
   completed_phases: 11
@@ -30,8 +29,8 @@ See: .planning/PROJECT.md (updated 2026-06-16)
 
 Phase: 999.1 — Treat Fastmail as one calendar provider; framework supports adding more providers (BACKLOG)
 Plan: Not started
-Status: Executing Phase 19
-Last activity: 2026-06-18 — Phase 19 complete, transitioned to Phase 999.1
+Status: Phase 19 shipped — PR #23
+Last activity: 2026-06-17
 
 ### ✅ Resolved Checkpoint — Phase 15 Plan 15-03 Task 2 (human-action)
 
