@@ -142,7 +142,7 @@ export function SettingsSheet({ isOpen, onClose }: SettingsSheetProps) {
       // API failure does not block navigation — server cookie was cleared or already expired
     }
     onClose();
-    navigate('/login');
+    void navigate('/login');
   };
 
   const handleToggle = async () => {
