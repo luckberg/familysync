@@ -2,18 +2,18 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Operability & Polish
-current_phase: 18
-current_phase_name: Auto timezone detection and ability to change timezone
-status: "Phase 17 shipped — PR #24"
-stopped_at: Phase 17 UI-SPEC approved
-last_updated: "2026-06-18T19:19:22.951Z"
+current_phase: 999.1
+current_phase_name: BACKLOG
+status: "Phase 20 shipped — PR #25"
+stopped_at: Phase 20 UI-SPEC approved
+last_updated: "2026-06-19T00:26:05.257Z"
 last_activity: 2026-06-18
 progress:
-  total_phases: 26
-  completed_phases: 12
-  total_plans: 55
-  completed_plans: 54
-  percent: 46
+  total_phases: 27
+  completed_phases: 13
+  total_plans: 58
+  completed_plans: 57
+  percent: 48
 ---
 
 # Project State
@@ -23,13 +23,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-16)
 
 **Core value:** One color-coded family calendar (shared + personal) and shared lists from a single low-friction PWA — cross-ecosystem, no app store
-**Current focus:** Phase 17 — ui-optimization-polish
+**Current focus:** Phase 20 — admin-member-editor-form-declutter
 
 ## Current Position
 
-Phase: 18 — Auto timezone detection and ability to change timezone
+Phase: 999.1 — Treat Fastmail as one calendar provider; framework supports adding more providers (BACKLOG)
 Plan: Not started
-Status: Phase 17 shipped — PR #24
+Status: Phase 20 shipped — PR #25
 Last activity: 2026-06-18
 
 ### ✅ Resolved Checkpoint — Phase 15 Plan 15-03 Task 2 (human-action)
@@ -40,7 +40,7 @@ Done 2026-06-12. Gitea branch protection on `main` now requires EXACTLY `CI / fa
 
 **Velocity:**
 
-- Total plans completed: 66
+- Total plans completed: 69
 - Average duration: -
 - Total execution time: 0 hours
 
@@ -61,6 +61,7 @@ Done 2026-06-12. Gitea branch protection on `main` now requires EXACTLY `CI / fa
 | 12 | 7 | - | - |
 | 19 | 5 | - | - |
 | 17 | 6 | - | - |
+| 20 | 3 | - | - |
 
 **Recent Trend:**
 
@@ -120,6 +121,7 @@ _Updated after each plan completion_
 | Phase 12 P02 | 15 | 3 tasks | 6 files |
 | Phase 12 P03 | 8 | 1 tasks | 2 files |
 | Phase 12 P06 | 8 | 2 tasks tasks | 3 files files |
+| Phase 20 P03 | 10 | 3 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -215,6 +217,7 @@ Recent decisions affecting current work:
 - **Phase 16 added (2026-06-12, /gsd-phase):** CI Dependency Audit, Security Checks & Image Hygiene — extend the Phase 8 Gitea CI workflow with outdated-dependency reporting (`pnpm outdated`), a vulnerability audit (`pnpm audit` at a chosen severity), and a baseline of additional security checks (secret scan / image scan). User requested a 16 integer phase (not a decimal insert) — they've been running independent/CI phases ahead of the admin chain. **Depends on Phase 8; independent of the admin chain (10–12).** Scope still needs definition — run /gsd-discuss-phase 16. Milestone window now Phases 7–16.
 - **Backlog 999.17 folded into Phase 16 + removed (2026-06-12, /gsd-phase):** the dev/prod image-boundary item (confine `DEV_AUTH_BYPASS` to dev via build/boot-time enforcement; ensure no `.env`/secrets/encryption keys/`DEV_USER` seed/family data ship in published images; CI assertion in the publish job) was pulled into Phase 16 — shared CI surface and overlapping secret/image scanning made a separate phase redundant. The 999.17 backlog entry + its phase dir were **deleted** (not retained-for-history) since the scope now lives in an active phase; this also clears the recycled-number collision with Phase 15's historical "promoted from 999.17" provenance (the markdown-lint item that became Phase 15 had reused 999.17 first).
 - **Phase 18 added (2026-06-13, /gsd-phase):** Auto timezone detection and ability to change timezone — let the app auto-detect the household timezone and allow changing it. User invoked `/gsd-phase --insert 18` but Phase 18 didn't exist (17 was the last integer phase), so after confirmation it was added as an integer phase at the end of the milestone, not a decimal insert. Motivated by the Phase 11 all-day-reminder dependency on a correct server `TZ` (all-day reminders fire at 9 AM local, computed from `process.env.TZ`). Scope still needs definition — run /gsd-discuss-phase 18. Milestone window now Phases 7–18.
+- **Phase 20 added (2026-06-18, /gsd-phase):** Admin Member Editor & Form Declutter — replace the per-member-row action buttons (Rotate/Add credential + Reset password) with a single edit affordance (click member name or an edit button) opening a member-detail editor for all of a member's details (display name, local-login password, Fastmail/CalDAV app password) with clear non-jargon labels that retire "Rotate"; and collapse the "Add member" form behind a single trigger by default. Seeded by a UX gripe during Phase 17 verification that "Rotate" for the app password is unintuitive. Client-side AdminPage + CredentialSheet rework over existing `/api/admin` endpoints; no new authorization boundary. Scope still needs definition — run /gsd-discuss-phase 20. Milestone window now Phases 7–20.
 
 ### Pending Todos
 
@@ -272,9 +275,9 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-06-18T15:00:30.986Z
-Stopped at: Phase 17 UI-SPEC approved
-Resume file: .planning/phases/17-ui-optimization-polish/17-UI-SPEC.md
+Last session: 2026-06-18T21:40:44.704Z
+Stopped at: Phase 20 UI-SPEC approved
+Resume file: .planning/phases/20-admin-member-editor-form-declutter/20-UI-SPEC.md
 
 ## Operator Next Steps
 
