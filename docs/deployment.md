@@ -16,11 +16,10 @@ Self-hosted Docker deployment on Unraid behind Authelia OIDC and a Pangolin/Newt
 
 The production compose file brings up three services:
 
-| Service   | Image                                                | Purpose                                                    |
-| --------- | ---------------------------------------------------- | ---------------------------------------------------------- |
-| `api`     | Built from `apps/api/Dockerfile` target `production` | Hono API + compiled React PWA, listens on port 3000        |
-| `mariadb` | `mariadb:11`                                         | Persistent MariaDB database                                |
-| `redis`   | `redis:7-alpine`                                     | Present for live list sync (pub/sub); unused until Phase 4 |
+| Service   | Image                                                | Purpose                                             |
+| --------- | ---------------------------------------------------- | --------------------------------------------------- |
+| `api`     | Built from `apps/api/Dockerfile` target `production` | Hono API + compiled React PWA, listens on port 3000 |
+| `mariadb` | `mariadb:11`                                         | Persistent MariaDB database                         |
 
 ---
 

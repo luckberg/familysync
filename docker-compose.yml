@@ -50,9 +50,5 @@ services:
       timeout: 5s
       retries: 5
 
-  redis:
-    image: redis:7-alpine
-    # Phase 1: present but unused; Phase 4 wires pub/sub for live list sync
-
 volumes:
   mariadb_data:

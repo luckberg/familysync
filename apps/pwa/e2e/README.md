@@ -15,7 +15,6 @@ The stack must include:
 - API on `:3000` started with `DEV_AUTH_BYPASS=true` (see Security Guardrail below)
 - PWA dev server on `:5173` (`pnpm --filter @familysync/pwa dev`)
 - Dev MariaDB on `:3306` (exposed via `docker-compose.dev.yml`)
-- Redis on `:6379`
 
 **`DEV_AUTH_BYPASS=true` MUST be set in the API's environment BEFORE the API process starts.** The harness cannot inject it at runtime — the API reads the env var once at startup. If the API is running without it, all `/api/*` requests return an auth redirect and every spec fails.
 

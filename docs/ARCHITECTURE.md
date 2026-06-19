@@ -248,7 +248,6 @@ routes/setup.ts   ──→  db (app_config)
 | Local auth storage   | scrypt PHC hash in `local_credentials.password_hash`; session signed with `LOCAL_SESSION_SECRET` env var                    |
 | Push notifications   | `web-push` (VAPID) → APNs (iOS) / FCM (Android)                                                                             |
 | Live list sync       | In-process Node.js `EventEmitter` → SSE (`text/event-stream`)                                                               |
-| Redis                | Present in stack (image: `redis:7-alpine`); not used in current runtime (reserved for future multi-process pub/sub)         |
 | PWA                  | React 19 + Vite 8 + `vite-plugin-pwa` (Workbox `injectManifest` mode)                                                       |
 | Networking           | Pangolin/Newt tunnel — no open ports; split-DNS internal domain                                                             |
 | Deployment           | Docker Compose on Unraid; single `api` container serves both the API and the PWA static build                               |

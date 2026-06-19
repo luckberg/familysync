@@ -12,7 +12,7 @@ This guide walks from a fresh clone to a running local development environment.
 | ----------------------- | ------------------ | ---------------------------------------------------------------------------------- |
 | Node.js                 | `22 LTS`           | Matches the `node:22-alpine` base in `apps/api/Dockerfile`                         |
 | pnpm                    | `11.5.1`           | Pinned in `package.json` `packageManager` field; enable via `corepack enable pnpm` |
-| Docker + Docker Compose | Any recent version | Used to run MariaDB and Redis locally                                              |
+| Docker + Docker Compose | Any recent version | Used to run MariaDB locally                                                        |
 
 **Node version management:** If you use nvm or fnm, install Node 22 LTS and set it as the default before continuing. There is no `.nvmrc` in the repo; the target version comes from the Dockerfile.
 
@@ -72,10 +72,10 @@ Open `.env` and fill in the required values. See [docs/CONFIGURATION.md](CONFIGU
 ### 5. Start the database services
 
 ```bash
-docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d mariadb redis
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d mariadb
 ```
 
-This starts MariaDB (bound to `localhost:3306`) and Redis (`localhost:6379`) using the dev override. Wait for MariaDB to pass its health check before proceeding.
+This starts MariaDB (bound to `localhost:3306`) using the dev override. Wait for MariaDB to pass its health check before proceeding.
 
 ### 6. Run database migrations
 
