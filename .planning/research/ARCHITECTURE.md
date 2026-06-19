@@ -1,598 +1,591 @@
 # Architecture Research
 
-**Domain:** FamilySync v1.1 — integration analysis for Operability & Polish milestone
-**Researched:** 2026-06-10
-**Confidence:** HIGH (grounded in actual codebase)
-
-## Standard Architecture
-
-### System Overview
-
-```
-┌──────────────────────────────────────────────────────────────────┐
-│  React PWA (apps/pwa/src/)                                        │
-│  ┌──────────────┐ ┌──────────────┐ ┌───────────────────────────┐ │
-│  │ EventForm.tsx│ │SettingsSheet │ │ [NEW] SetupWizard /        │ │
-│  │ + reminder   │ │ + Admin tab  │ │        AdminSettings       │ │
-│  │   selector   │ │              │ │                            │ │
-│  └──────┬───────┘ └──────┬───────┘ └────────────┬──────────────┘ │
-│         │    api/client.ts (typed fetch wrappers) │               │
-└─────────┼──────────────────────────────────────┬─┴───────────────┘
-          │                                       │
-          ▼  HTTP / SSE                           ▼ HTTP
-┌──────────────────────────────────────────────────────────────────┐
-│  Hono API (apps/api/src/index.ts)                                 │
-│  ┌──────────────┐ ┌────────────┐ ┌──────────────────────────────┐│
-│  │ routes/      │ │ routes/    │ │ [NEW] routes/admin.ts +       ││
-│  │ events.ts    │ │ push.ts    │ │        routes/setup.ts        ││
-│  │ (enqueue to  │ │            │ │ (role-gated credential mgmt,  ││
-│  │  outbox)     │ │            │ │  first-run wizard endpoints)  ││
-│  └──────┬───────┘ └────────────┘ └──────────────────────────────┘│
-│         │                                                         │
-│  ┌──────▼──────────────────────────────────────────────────────┐ │
-│  │ broker/                                                      │ │
-│  │  outboxWorker.ts (15s setInterval + NEW event-driven drain)  │ │
-│  │  reminderScheduler.ts (1-min setInterval, MODIFIED: per-     │ │
-│  │    event VALARM lead, variable window)                       │ │
-│  │  poller.ts (5-min setInterval, UNCHANGED)                    │ │
-│  │  vevent.ts [MODIFIED: buildVeventString adds VALARM]         │ │
-│  │  sync.ts [MODIFIED: extract VALARM -> reminder_lead_minutes] │ │
-│  │  crypto.ts (AES-256-GCM, REUSED by admin credential writes)  │ │
-│  └──────┬──────────────────────────────────────────────────────┘ │
-└─────────┼────────────────────────────────────────────────────────┘
-          │
-          ▼
-┌──────────────────────────────────────────────────────────────────┐
-│  Data layer (apps/api/src/db/)                                    │
-│  schema.ts: users (+is_admin), calendars, calendarEvents          │
-│             (+reminder_lead_minutes), calendarOutbox,             │
-│             memberCredentials, pushSubscriptions, lists, ...      │
-│  [NEW] app_config table (setup_complete flag, etc.)               │
-│                                                                   │
-│  MariaDB (mariadb:11) + Redis (7-alpine, ioredis for pub/sub)    │
-└──────────────────────────────────────────────────────────────────┘
-```
-
-### Component Responsibilities
-
-| Component            | File                                        | Responsibility                           | v1.1 Status                                         |
-| -------------------- | ------------------------------------------- | ---------------------------------------- | --------------------------------------------------- |
-| Event form           | `apps/pwa/src/components/EventForm.tsx`     | Create/edit event UI                     | MODIFY: add reminder selector                       |
-| Settings sheet       | `apps/pwa/src/components/SettingsSheet.tsx` | Notifications toggle                     | MODIFY: add Admin section                           |
-| API client           | `apps/pwa/src/api/client.ts`                | Typed fetch wrappers                     | MODIFY: admin + setup endpoints                     |
-| Events route         | `apps/api/src/routes/events.ts`             | Calendar CRUD, outbox enqueue            | MODIFY: pass reminder in payload, signal drain      |
-| Push route           | `apps/api/src/routes/push.ts`               | VAPID subscription management            | UNCHANGED                                           |
-| VEVENT builder       | `apps/api/src/broker/vevent.ts`             | iCalendar string construction            | MODIFY: add VALARM                                  |
-| CalDAV sync          | `apps/api/src/broker/sync.ts`               | Fastmail REPORT -> DB upsert             | MODIFY: extract VALARM trigger                      |
-| Outbox worker        | `apps/api/src/broker/outboxWorker.ts`       | CalDAV write-back drain                  | MODIFY: event-driven trigger subscription           |
-| Reminder scheduler   | `apps/api/src/broker/reminderScheduler.ts`  | Push reminders for events                | MODIFY: variable VALARM-based lead                  |
-| Poller               | `apps/api/src/broker/poller.ts`             | 5-min CalDAV sync                        | UNCHANGED                                           |
-| Crypto               | `apps/api/src/broker/crypto.ts`             | AES-256-GCM encrypt/decrypt              | UNCHANGED (reused by admin)                         |
-| DB schema            | `apps/api/src/db/schema.ts`                 | Drizzle table definitions                | MODIFY: is_admin, reminder_lead_minutes, app_config |
-| Index / wiring       | `apps/api/src/index.ts`                     | App bootstrap + worker startup           | MODIFY: mount admin + setup routes                  |
-| [NEW] Admin route    | `apps/api/src/routes/admin.ts`              | Role-gated credential + calendar mgmt    | NEW                                                 |
-| [NEW] Setup route    | `apps/api/src/routes/setup.ts`              | First-run wizard endpoints + validation  | NEW                                                 |
-| [NEW] Admin UI       | `apps/pwa/src/components/AdminSettings.tsx` | Member credential UI, shared-cal picker  | NEW                                                 |
-| [NEW] Setup wizard   | `apps/pwa/src/components/SetupWizard.tsx`   | First-run guided bootstrap               | NEW                                                 |
-| [NEW] Outbox trigger | `apps/api/src/lib/outboxTrigger.ts`         | In-process EventEmitter for drain signal | NEW                                                 |
-| [NEW] CI workflow    | `.gitea/workflows/ci.yml`                   | Lint/typecheck/test on PR                | NEW                                                 |
+**Domain:** v1.2 Integration Architecture — Multi-Provider, Theming & Zero-Setup
+**Researched:** 2026-06-19
+**Confidence:** HIGH (based on direct codebase inspection)
 
 ---
 
-## Feature Integration Analysis
+## Context: What This Document Covers
 
-### (a) Per-Event Reminders: VALARM Authoring + Variable-Lead Scheduling
+This file is scoped to how the v1.2 features integrate with the existing v1.1 codebase. It does not re-describe the existing architecture (see `docs/ARCHITECTURE.md`). Every component listed here is either NEW or MODIFIED; existing components that are untouched are mentioned only as integration anchor points.
 
-#### Write path — what changes
+---
 
-**`apps/pwa/src/components/EventForm.tsx`** — MODIFY
+## Feature Integration Map
 
-Add a "Reminder" `<select>` field. Values: `none | 5 | 10 | 15 | 30 | 60` (minutes before). Default `none`. Show in both create and edit modes. On submit, `executeSubmit()` includes `reminderMinutes?: number` in `CreateEventPayload`.
+### 1. Provider Abstraction
 
-The existing WR-01 "omit recurrence on edit" pattern does NOT apply here — reminder lead is user-configured per save and should always be sent explicitly. Include `reminderMinutes: 0` to mean "remove VALARM".
+**Goal:** Refactor the existing Fastmail/CalDAV broker behind a `CalendarProvider` interface so Google Calendar (and future providers) plug in without touching the poller, outbox worker, or reminder scheduler.
 
-The reminder selector should be disabled or hidden when `allDay = true` (RFC 5545: duration-form TRIGGER is semantically invalid for all-day events; see Anti-Pattern 4 below).
+#### New Component: `broker/provider.ts` (NEW)
 
-**`apps/pwa/src/api/client.ts`** — MODIFY
-
-Extend `CreateEventPayload` type:
+This is the central seam. Define a TypeScript interface that both the CalDAV broker and the Google provider implement:
 
 ```typescript
-reminderMinutes?: number  // 0 = no alarm; positive = minutes before
-```
+export interface CalendarProvider {
+  /** Discover and return all calendars this credential can access */
+  listCalendars(): Promise<ProviderCalendar[]>;
 
-**`apps/api/src/routes/events.ts`** — MODIFY
+  /** Sync events for one calendar into the DB (upsert). Returns detected changes. */
+  syncCalendar(
+    calendar: ProviderCalendar,
+    onChanges?: (changes: CalendarChange[]) => void
+  ): Promise<void>;
 
-Extend `eventFieldsSchema` (line 100) and `outboxPayloadSchema` (line 71 in `outboxWorker.ts`):
+  /** Write back one pending outbox row. Returns HTTP-like status (200=success, 412=conflict, etc.) */
+  dispatchOutboxRow(row: OutboxRow): Promise<DispatchResult>;
 
-```typescript
-reminderMinutes: z.number().int().min(0).max(10080).optional(); // max = 1 week
-```
+  /** Serialize N reminder leads into the provider's native format (VALARMs or Google overrides) */
+  serializeReminders(leads: number[], allDay: boolean): unknown;
 
-The payload is JSON-stringified into `calendar_outbox.payload` (TEXT column). No outbox schema change needed.
+  /** Parse the provider's reminder representation back into lead-minutes array */
+  parseReminders(nativePayload: unknown): number[];
+}
 
-**`apps/api/src/broker/vevent.ts`** — MODIFY
-
-Add `reminderMinutes?: number` to `NewEventParams` interface (line 21). In `buildVeventString`, after the RRULE block, add:
-
-```typescript
-if (!params.allDay && params.reminderMinutes !== undefined && params.reminderMinutes > 0) {
-  const valarm = new ICAL.Component('valarm');
-  valarm.addPropertyWithValue('action', 'DISPLAY');
-  valarm.addPropertyWithValue('description', params.summary);
-  const trigger = ICAL.Duration.fromSeconds(-(params.reminderMinutes * 60));
-  const triggerProp = new ICAL.Property('trigger');
-  triggerProp.setValue(trigger);
-  valarm.addProperty(triggerProp);
-  vevent.addSubcomponent(valarm);
+export interface ProviderCalendar {
+  url: string;          // CalDAV URL or Google calendarId -- the DB key
+  displayName: string | null;
+  color: string | null;
+  changeKey: string | null; // ctag (CalDAV) or syncToken (Google)
 }
 ```
 
-`ICAL.Duration.fromSeconds` is the correct ical.js API — same pattern as how `ICAL.Recur.fromString` is used for RRULE on line 144. Negative duration = before the event.
+**Key constraint:** The `dispatchOutboxRow` method signature must absorb all the logic currently split across `outboxWorker.ts` `dispatchRow()` + `write.ts`. The outbox worker becomes provider-agnostic: it calls `provider.dispatchOutboxRow(row)` and handles the result status uniformly.
 
-**`apps/api/src/broker/outboxWorker.ts`** — MODIFY
+#### Where Provider Selection Lives
 
-In both the `create` branch and `update` branch, pass `reminderMinutes: fields.reminderMinutes` to `buildVeventString`. One-line addition per branch. Also add `reminderMinutes` to `outboxPayloadSchema` for IN-03 re-validation.
+Provider selection is **per-member-credential**, not per-calendar. The existing `member_credentials.provider_type` column (`'caldav'` default) is already the discriminator. The poller and outbox worker load all `member_credentials` rows, read `provider_type`, and instantiate the right provider implementation.
 
-#### Scheduler path — what changes
-
-**`apps/api/src/db/schema.ts`** — MODIFY
-
-Add to `calendarEvents`:
+A factory function in `broker/providerFactory.ts` (NEW) maps `provider_type` to a `CalendarProvider`:
 
 ```typescript
-reminderLeadMinutes: int('reminder_lead_minutes'),
-// nullable: NULL = no VALARM; positive int = minutes before dtstart
-```
-
-Add `drizzle-kit generate` migration. This is a nullable column addition — safe online DDL on MariaDB 11/InnoDB.
-
-**`apps/api/src/broker/sync.ts`** — MODIFY
-
-When upserting a `calendarEvent`, extract VALARM from the parsed VEVENT:
-
-```typescript
-const valarm = vevent.getFirstSubcomponent('valarm');
-let reminderLeadMinutes: number | null = null;
-if (valarm) {
-  const trigger = valarm.getFirstPropertyValue('trigger');
-  if (trigger instanceof ICAL.Duration) {
-    reminderLeadMinutes = Math.abs(trigger.toSeconds()) / 60;
+export function createProvider(cred: MemberCredential): CalendarProvider {
+  switch (cred.providerType) {
+    case 'caldav': return new CalDavProvider(cred);
+    case 'google': return new GoogleCalendarProvider(cred);
+    case 'mock':   return new MockCalendarProvider(); // dev-bypass / tests
+    default: throw new Error(`Unknown provider type: ${cred.providerType}`);
   }
 }
 ```
 
-Store `reminderLeadMinutes` in the DB upsert. This is the ground truth — the scheduler reads from DB, not from the outbox payload.
+#### Modified: `broker/poller.ts`
 
-**`apps/api/src/broker/reminderScheduler.ts`** — MODIFY (significant rewrite of `runReminderCheck`)
+Currently calls `createFastmailClient` + `syncCalendar` directly. Must change to:
+1. Load each `memberCredentials` row with its `provider_type`.
+2. Call `createProvider(cred)` to get a `CalendarProvider`.
+3. Call `provider.listCalendars()` and compare `changeKey` (was `ctag`).
+4. On change, call `provider.syncCalendar(calendar, onChanges)`.
 
-Current behavior:
+The existing ctag/syncToken logic in `runPoll` moves into each provider's `listCalendars()` implementation. The poller loop structure stays identical.
 
-- Fixed 16-minute catch-up window: `dtstartUtc IN (now, now+16min]`
-- Fires only for `calendars.isShared = true` (D-05 constraint)
-- Dedup key: bare `uid` in `sentReminders: Map<string, number>`
+**Risk mitigation for Fastmail path:** Wrap the new `CalDavProvider` around the existing `client.ts` + `sync.ts` + `write.ts` logic verbatim -- do not refactor the internals of those files in the same phase. The provider interface is a thin delegation layer. Existing tests for `runPoll` can be updated to mock `createProvider` instead of `createFastmailClient`.
 
-New behavior:
+#### Modified: `broker/outboxWorker.ts`
 
-- Variable lead: query events where the alarm-fire-time falls in the current tick's window
-- Alarm-fire-time = `dtstartUtc - INTERVAL reminder_lead_minutes MINUTE`
-- Window: `(now - 1min, now + 1min]` gives a 2-minute catch-up on missed ticks (scheduler runs every 60s)
-- Events with `reminder_lead_minutes IS NULL` are excluded — no VALARM means no reminder
+`loadClientForUser` becomes `loadProviderForUser` (renamed, same shape). `dispatchRow` delegates to `provider.dispatchOutboxRow(row)` for the actual CalDAV/Google write. The retry/backoff/dead-letter state machine and the `isDraining` concurrency guard stay in the outbox worker -- those are provider-agnostic concerns.
 
-Drizzle raw SQL expression for the window predicate:
+The `buildVeventString` + RRULE/VALARM logic currently inlined in `dispatchRow` moves into `CalDavProvider.dispatchOutboxRow`. The outbox worker only knows about `DispatchResult`.
 
-```typescript
-sql`${calendarEvents.reminderLeadMinutes} IS NOT NULL
-  AND DATE_SUB(${calendarEvents.dtstartUtc}, INTERVAL ${calendarEvents.reminderLeadMinutes} MINUTE) > ${new Date(now.getTime() - 60_000)}
-  AND DATE_SUB(${calendarEvents.dtstartUtc}, INTERVAL ${calendarEvents.reminderLeadMinutes} MINUTE) <= ${new Date(now.getTime() + 60_000)}`;
-```
+#### Modified: `broker/reminderScheduler.ts`
 
-`isShared` restriction (D-05): this is a scope decision. D-05 was originally "shared calendar only" for the fixed-15-min reminder. With per-event VALARM, the user explicitly configured a reminder — it should fire regardless of which calendar the event is on. Recommend removing the `isShared` restriction in v1.1 for reminder-triggered notifications. Event-change notifications (via `eventChangeDispatcher.ts`) are a separate flow and unaffected.
+The reminder scheduler queries `calendarEvents` from MariaDB and calls `dispatchPush` -- it is **already provider-agnostic**. No structural change needed. The only change: the `reminderLeadMinutes` column on `calendar_events` becomes `JSON` (see Feature 4 below) and the scheduler query updates accordingly.
 
-**Catch-up guarantee is preserved.** The existing 16-min window provided catch-up by keeping missed events visible for 16 minutes. With a 2-minute window (±1min around now) and 1-min ticks, a single missed tick means the next tick has the event in window. A 2-minute outage means at most one missed reminder — acceptable for household use.
+#### Normalized Internal Event Model
 
-**Dedup stays the same.** `sentReminders: Map<uid, dtstartMs>` keyed by bare uid. This correctly prevents double-fire when the event lingers in the window across ticks. No change needed.
+The `calendarEvents` table row is the internal canonical form that all providers must write to. Providers translate their native format into this DB shape on sync:
+
+| Provider field | Internal DB column |
+|---|---|
+| VEVENT SUMMARY | `title` |
+| DTSTART (UTC) | `dtstart_utc` or `dtstart_date` + `all_day` |
+| RRULE | `has_rrule`, `raw_vevent` (full blob) |
+| VALARM DURATION (single) | `reminder_leads` JSON array |
+| Google `summary` | `title` |
+| Google `start.dateTime` | `dtstart_utc` |
+| Google `recurrence[RRULE]` | `has_rrule`, stored in `raw_vevent` as provider blob |
+| Google reminder overrides | `reminder_leads` JSON array |
+
+The `raw_vevent` column contains the full native blob for CalDAV (used for RRULE/VALARM preservation on edit). For Google, this column stores the full Google event JSON blob. Providers know their own blob format; the DB treats it as opaque text.
 
 ---
 
-### (b) Event-Driven Outbox Drain
+### 2. Google Calendar Provider
 
-#### Current state
+#### OAuth2 Token Storage
 
-`startOutboxWorker()` in `outboxWorker.ts` (line 781) runs `runOutboxDrain()` every 15 seconds. All write routes in `routes/events.ts` insert to `calendar_outbox` and return 202 with no drain trigger.
+**New table: `provider_tokens`** -- separate from `member_credentials` because Google issues two separate secrets (access_token + refresh_token) with different TTLs, and refresh is async.
 
-#### Recommended approach: in-process EventEmitter
+```sql
+CREATE TABLE provider_tokens (
+  id            INT AUTO_INCREMENT PRIMARY KEY,
+  user_id       INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  provider_type VARCHAR(64) NOT NULL,           -- 'google'
+  access_token  TEXT NOT NULL,                  -- AES-256-GCM encrypted
+  refresh_token TEXT,                           -- AES-256-GCM encrypted; nullable
+  expires_at    TIMESTAMP NOT NULL,
+  scope         VARCHAR(1024),
+  created_at    TIMESTAMP DEFAULT NOW() NOT NULL,
+  updated_at    TIMESTAMP DEFAULT NOW() ON UPDATE NOW(),
+  UNIQUE KEY uniq_provider_token_user (user_id, provider_type)
+);
+```
 
-New file `apps/api/src/lib/outboxTrigger.ts` — follows the exact pattern of `listEmitter.ts` (proven, same single-process deployment):
+`member_credentials` already has `UNIQUE(user_id)` enforcing one credential per member, which breaks multi-provider. For v1.2 (one member, one provider at a time), this constraint is fine -- a member has either CalDAV or Google, not both simultaneously. If multi-provider-per-member is ever needed (v1.3+), the unique constraint needs relaxation and the schema revisit is a separate migration.
+
+**Recommendation:** Use `member_credentials` as the "this member has provider X connected" flag (providerType + a harmless encrypted sentinel), and `provider_tokens` for the actual Google OAuth token lifecycle. This avoids a schema change to `member_credentials` while cleanly separating concerns.
+
+#### Token Refresh Worker
+
+Rather than a dedicated worker, piggyback on the `CalendarProvider` contract: `GoogleCalendarProvider` checks `expires_at` before every API call and refreshes inline if the token is expired or within 5 minutes of expiry. This is the standard pattern for single-process deployments. No separate refresh `setInterval` is needed at this scale (2 users).
+
+If a Google API call returns 401, the provider refreshes the token, retries once, then propagates the error as a `hardFail` dispatch result.
+
+#### Google Read-Sync and Write-Back Mapping
+
+| CalDAV outbox model | Google Calendar API equivalent |
+|---|---|
+| PUT .ics to collection URL | `POST/PATCH /calendar/v3/calendars/{calId}/events` |
+| DELETE object URL | `DELETE /calendar/v3/calendars/{calId}/events/{eventId}` |
+| ctag PROPFIND | `GET /calendar/v3/calendars/{calId}` -> `nextSyncToken` |
+| REPORT (fetch all) | `GET /calendar/v3/calendars/{calId}/events?syncToken=...` |
+| VEVENT `uid` | Google `event.id` (stored as `uid` in `calendar_outbox`) |
+| VEVENT `etag` | Google `event.etag` (used for conditional update) |
+
+The outbox `calendarUrl` column stores either a CalDAV collection URL (CalDAV provider) or a Google `calendarId` string (Google provider). The column name stays `calendarUrl`; the `GoogleCalendarProvider` interprets it as a calendar ID.
+
+#### Google OAuth Callback Routes (MODIFIED: `routes/` + `index.ts`)
+
+Google OAuth for calendar access is **not** the same as app login. The flow:
+
+1. Member clicks "Connect Google Calendar" on the self-service onboarding page.
+2. PWA calls `GET /api/calendar-connect/google/authorize` (NEW route, auth-guarded).
+3. The route generates an OAuth authorization URL with `scope=https://www.googleapis.com/auth/calendar` + `access_type=offline` + `state=<signed-jwt-with-userId>`.
+4. PWA redirects the browser to that URL.
+5. Google redirects back to `/api/calendar-connect/google/callback` (NEW route, pre-auth -- same pattern as `/callback` for Authelia OIDC).
+6. The callback exchanges the code for tokens, decrypts the state JWT to identify the member, and upserts `provider_tokens` + `member_credentials`.
+
+**Routing concern:** The Google OAuth callback must be mounted **before** the OIDC auth guard in `index.ts` (same as `/callback` is mounted before `oidcAuthMiddleware`). Unlike the Authelia callback which establishes app login, the Google callback is for calendar access only -- the member is already logged into the app. The callback must still verify the signed state JWT to confirm the initiating user and prevent CSRF. After token storage, it redirects back to the onboarding page.
+
+New routes file: `routes/calendarConnect.ts` (NEW) -- handles `/api/calendar-connect/google/authorize` (auth-guarded, GET) and `/api/calendar-connect/google/callback` (pre-auth, GET). Mount pre-auth in `index.ts`:
 
 ```typescript
-// apps/api/src/lib/outboxTrigger.ts
-import { EventEmitter } from 'node:events';
-const emitter = new EventEmitter();
+// Must be before OIDC guard, like /callback
+app.get('/api/calendar-connect/google/callback', googleOAuthCallbackHandler);
+// Auth-guarded
+app.route('/api/calendar-connect', calendarConnectRouter);
+```
 
-export function signalOutboxDrain(): void {
-  emitter.emit('drain');
+The Google `client_id` and `client_secret` are env vars (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`) -- never in the DB (same SC-3 rule as VAPID_PRIVATE_KEY).
+
+---
+
+### 3. Self-Service Per-Provider Onboarding
+
+#### UI Changes (MODIFIED: PWA)
+
+A new "Connect Calendar" page/sheet in the PWA, accessible from Settings or the setup flow. Conditionally renders:
+
+- **Fastmail path:** Password input field -> `POST /api/me/credential` (already exists). UI copies from `CredentialSheet.tsx` -- this component already implements the self-service flow.
+- **Google path:** "Connect Google Calendar" button -> calls `GET /api/calendar-connect/google/authorize` -> browser redirect to Google.
+
+New PWA component: `components/ProviderConnectSheet.tsx` (NEW) -- wraps both flows with provider-aware branching. `CredentialSheet.tsx` can be refactored to delegate to this, or kept as-is for the Fastmail path (lower risk).
+
+#### API Changes
+
+`GET /api/me/providers` (NEW) -- returns which providers the current member has connected (`{ providers: [{ type: 'caldav', connected: true }, { type: 'google', connected: false }] }`). PWA uses this to render the onboarding state.
+
+`DELETE /api/me/providers/:type` (NEW) -- disconnect a provider (deletes `member_credentials` + `provider_tokens` rows, removes synced calendars + events from DB).
+
+The existing `POST /api/me/credential` handles the Fastmail/CalDAV path unchanged. The admin `POST /api/admin/credentials` path also stays as-is for admin-initiated credential rotation.
+
+#### Auth Guard Coexistence
+
+The Google OAuth callback is the only new pre-auth route. All other onboarding routes are auth-guarded (`/api/me/*` pattern). No changes to the existing auth middleware stack.
+
+---
+
+### 4. Multiple Reminders Per Event
+
+This is an end-to-end schema and data-flow change.
+
+#### Schema Change
+
+Replace `calendar_events.reminder_lead_minutes INT` with `calendar_events.reminder_leads JSON` (array of integers). A `NULL` value means no reminders. An empty array `[]` is equivalent to null (no reminders set). This is a **breaking migration** for the existing single-reminder column.
+
+Migration strategy:
+- Add `reminder_leads JSON` column.
+- Migrate existing data: `UPDATE calendar_events SET reminder_leads = JSON_ARRAY(reminder_lead_minutes) WHERE reminder_lead_minutes IS NOT NULL`.
+- Drop `reminder_lead_minutes` column in the same migration.
+- Update Drizzle schema: `reminderLeads: json('reminder_leads').$type<number[] | null>()`.
+
+The `calendarOutbox` payload schema (`outboxPayloadSchema`) changes `reminderLeadMinutes: z.number().int()...` to `reminderLeads: z.array(z.number().int().min(0).max(10080)).nullable().optional()`.
+
+#### Data Flow Changes
+
+**EventForm -> API (MODIFIED: PWA + `routes/events.ts`):**
+- EventForm renders a list of reminder pickers (add/remove). Each picker = one lead time.
+- Payload changes: `reminderLeadMinutes: number | null` -> `reminderLeads: number[] | null`.
+
+**outboxWorker.ts (MODIFIED):**
+- `buildVeventString` call changes: `reminderLeadMinutes` parameter -> `reminderLeads: number[]`.
+- `vevent.ts` must emit multiple `VALARM` sub-components for each lead.
+- The preserve-on-no-change path: `extractValarms` already returns `ICAL.Component[]`; this still works verbatim.
+
+**vevent.ts (MODIFIED):**
+- `buildVeventString` params: `reminderLeadMinutes?: number | null` -> `reminderLeads?: number[] | null`.
+- Build one `VALARM` per entry in the array.
+- `buildTimedValarm` and `buildAllDayValarm` helpers are called in a loop.
+
+**reminderScheduler.ts (MODIFIED):**
+- Query changes: instead of `WHERE reminder_lead_minutes IS NOT NULL`, query `WHERE reminder_leads IS NOT NULL AND JSON_LENGTH(reminder_leads) > 0`.
+- `reminder_leads` is a JSON array; the scheduler must iterate all leads for an event and compute one fire time per lead.
+- Dedup key: `${uid}:${dtstartMs}:${leadMinutes}` -- per-lead dedup so each reminder fires independently.
+
+**Google provider serialization:**
+- `serializeReminders(leads, allDay)` -> `{ overrides: leads.map(m => ({ method: 'popup', minutes: m })), useDefault: false }`.
+- `parseReminders(googleEvent.reminders)` -> `googleEvent.reminders.overrides?.map(o => o.minutes) ?? []`.
+
+**sync.ts (MODIFIED for CalDAV path):**
+- When syncing a VEVENT, extract all VALARMs using `extractValarms`, classify each, and store the array of lead minutes as `reminder_leads` JSON.
+
+---
+
+### 5. PWA Dark Mode / Theming
+
+#### Where Theme State Lives
+
+Theme preference: `localStorage` key `'theme'` with values `'light' | 'dark' | 'system'`. Resolved theme (what's actually applied): derived from preference + `window.matchMedia('(prefers-color-scheme: dark)')`.
+
+**New Zustand store:** `store/themeStore.ts` (NEW) -- holds `{ preference, resolvedTheme }` and a `setPreference()` action that writes to localStorage and applies `data-theme` to `document.documentElement`.
+
+An effect in the store (or in `main.tsx` before React hydration) sets `data-theme` on `<html>` immediately from localStorage to prevent FOUC. The token file already has the `[data-theme='light']` selector; adding `[data-theme='dark']` with dark token values is the only CSS change.
+
+#### Avoiding FOUC
+
+The FOUC problem with theme switching is that React hydration runs after the browser paints. Solution: inject an inline `<script>` in `index.html` before any stylesheet or React bundle that reads `localStorage['theme']` and sets `document.documentElement.setAttribute('data-theme', resolved)`. This runs synchronously at parse time, before CSS is applied.
+
+```html
+<script>
+  (function(){
+    var p = localStorage.getItem('theme') || 'system';
+    var resolved = p === 'system'
+      ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      : p;
+    document.documentElement.setAttribute('data-theme', resolved);
+  })();
+</script>
+```
+
+This script goes in `apps/pwa/index.html` (MODIFIED) before the CSS `<link>` tags.
+
+#### tokens.css Changes (MODIFIED)
+
+Add `[data-theme='dark']` rule with dark palette values. The stub comment already exists in `tokens.css`. The `--sx-color-*` Schedule-X overrides must also be present inside the dark rule. The `calendarStore` color palette (`--color-member-0` through `--color-member-5`) must be defined in both light and dark rules -- same hue, adjusted brightness.
+
+#### Theme Toggle UI
+
+New component: `components/ThemeToggle.tsx` (NEW) -- renders a light/dark/system switch. Placed in `SettingsSheet.tsx` (MODIFIED).
+
+---
+
+### 6. Zero-Manual-Setup DB Bootstrap
+
+#### Where Migrate-on-Boot Runs
+
+In `index.ts` inside the `isMainModule()` guard, **before** `startBrokerPoller()` and **before** `serve()` -- but **after** the boot guards (`assertNotDevBypassInProduction`, `assertLocalSessionSecretSet`).
+
+```typescript
+if (isMainModule()) {
+  assertNotDevBypassInProduction();
+  assertLocalSessionSecretSet();
+  await runMigrationsIfNeeded();  // NEW -- runs drizzle migrate programmatically
+  // ... VAPID setup, startBrokerPoller, startOutboxWorker, serve ...
 }
-
-export function onOutboxDrainSignal(handler: () => void): () => void {
-  emitter.on('drain', handler);
-  return () => emitter.off('drain', handler);
-}
 ```
 
-**Why not Redis pub/sub:** The outbox drain is single-process by design — the `isDraining` guard in `outboxWorker.ts` (line 156) explicitly documents "SINGLE-PROCESS LIMITATION". Redis pub/sub adds a network hop and operational overhead for zero benefit. Redis is already used for SSE list fan-out — a different problem (multi-browser-tab fan-out).
+Use drizzle-orm's programmatic `migrate(db, { migrationsFolder: './src/db/migrations' })`. This is already the established pattern for drizzle-kit; the change is calling it automatically at boot instead of requiring a manual `docker exec` step.
 
-**`apps/api/src/routes/events.ts`** — MODIFY
+#### Interplay with Setup Wizard
 
-After each `db.insert(calendarOutbox)` in the three write handlers (create, edit/same-calendar, edit/move transaction), add:
+The setup wizard (`/api/setup/*`) is mounted pre-auth and checks `isSetupLocked()` on every invocation. Migrate-on-boot runs BEFORE the server starts accepting requests, so by the time the wizard receives its first request, the schema is guaranteed to exist. No race condition.
 
-```typescript
-signalOutboxDrain();
-```
+If `DB_HOST`/`DB_NAME`/`DB_USER`/`DB_PASSWORD` env vars are set but the database is empty (first boot of a fresh MariaDB instance), migrate-on-boot creates all tables. The setup wizard then runs to configure OIDC/VAPID/admin account. This is the intended "bring-your-own MariaDB" flow.
 
-Import from `'../lib/outboxTrigger.js'`. Fire-and-forget; no await.
+#### Boot Failure Behavior
 
-**`apps/api/src/broker/outboxWorker.ts`** — MODIFY
-
-In `startOutboxWorker()`:
-
-```typescript
-export function startOutboxWorker(): void {
-  // Event-driven: drain immediately after any enqueue signal
-  onOutboxDrainSignal(() => {
-    runOutboxDrain().catch((err: unknown) => {
-      console.error('[outboxWorker] Signal-triggered drain error:', err);
-    });
-  });
-  // Fallback: 15s periodic drain for recovery + startup catch-up
-  setInterval(() => {
-    runOutboxDrain().catch((err: unknown) => {
-      console.error('[outboxWorker] Interval drain error:', err);
-    });
-  }, 15 * 1000);
-}
-```
-
-**All durability guarantees are preserved.** The `isDraining` concurrency guard handles overlapping invocations from both the signal and the interval. When a signal-triggered drain is running (`isDraining = true`), any concurrent call (signal or interval) is a no-op. Create-before-delete ordering (D-04), etag re-read (WR-02), 412 conflict flow (D-08), transient backoff (D-07) — all unchanged. The trigger path only affects _when_ `runOutboxDrain()` is called.
-
-**Rapid-successive-edits behavior:** Each `signalOutboxDrain()` call may trigger a drain that processes row N while row N+1 hasn't been inserted yet. Row N+1's `nextAttemptAt = defaultNow()`, so it appears in the next drain cycle's `pending + next_attempt_at <= NOW()` query. The 15s fallback interval ensures it is drained within 15 seconds at most.
+If migration fails (DB unreachable, bad creds), `runMigrationsIfNeeded` must throw -- the server should not start with a potentially partial schema. The MariaDB healthcheck in `docker-compose.yml` already gates API startup on DB readiness, so typically this won't be reached with an unreachable DB, but the defense-in-depth catch is still correct.
 
 ---
 
-### (c) Admin Role + Setup Wizard Config Storage
+### 7. Dev-User Full-App Exercise (Mock Provider)
 
-#### Admin role flag
+#### New Component: `broker/mockProvider.ts` (NEW)
 
-**Where:** `users` table in `apps/api/src/db/schema.ts`. Add:
+Implements `CalendarProvider` with an in-memory store -- a `Map<string, ProviderCalendar[]>` for calendars and `Map<string, CalendarEvent[]>` for events. Pre-seeded with a set of realistic test events (recurring, all-day, timed, with reminders) that cover the scheduler's test surface.
 
-```typescript
-isAdmin: boolean('is_admin').default(false).notNull(),
-```
+**Activation:** When `DEV_AUTH_BYPASS=true` AND `provider_type` for the dev user is `'mock'` (or when no credential row exists for the dev user), `createProvider` returns `MockCalendarProvider`. The dev bypass already injects a `DEV_USER` -- the mock provider boots alongside it with no DB credential row required.
 
-**Why DB not env:** Admin designation is per-user, mutable, and tied to identity. Env vars cannot express "user X is admin." The first user to complete the setup wizard is auto-promoted. Subsequent changes go through an admin route action.
+**Playwright harness integration:** The existing `devBypass.ts` already gates test-only behavior on `DEV_AUTH_BYPASS`. The mock provider is the same gate. Playwright tests that exercise calendar CRUD will hit the mock provider, which returns success responses and updates its in-memory state. The outbox worker calls `provider.dispatchOutboxRow()` which the mock handles without network I/O.
 
-**Migration:** `ALTER TABLE users ADD COLUMN is_admin BOOLEAN NOT NULL DEFAULT 0` — safe online DDL on MariaDB 11/InnoDB.
+**Seed data bootstrapping:** On first call to `listCalendars()`, the mock creates:
+- One personal calendar for DEV_USER.
+- One shared calendar.
+- ~5 pre-seeded events (one recurring weekly, one all-day, one with reminder, one past, one future).
 
-**Route guard:** `requireAdmin` middleware in `apps/api/src/routes/admin.ts` calls `resolveUserId` then checks `users.isAdmin`. Applied to all `/api/admin/*` routes.
-
-**`GET /api/me` extension:** Add `isAdmin: boolean` to the response. The PWA uses this to conditionally show the Admin section in `SettingsSheet`. The `['me']` TanStack Query is already called on app load — no new query needed.
-
-#### Setup wizard config
-
-The wizard bootstraps four categories of state:
-
-| Config                     | Current Home                                        | v1.1 Approach                                                         |
-| -------------------------- | --------------------------------------------------- | --------------------------------------------------------------------- |
-| VAPID keypair              | `.env` (VAPID_PUBLIC_KEY, \_PRIVATE_KEY, \_SUBJECT) | Stays in env; wizard validates presence + offers generate-and-display |
-| AES-256 key                | `.env` (APP_PASSWORD_ENCRYPTION_KEY)                | Stays in env; wizard validates format (64-char hex)                   |
-| OIDC credentials           | `.env` (OIDC_ISSUER, \_CLIENT_ID, \_SECRET, etc.)   | Stays in env; wizard validates OIDC discovery reachability            |
-| App passwords + shared-cal | DB (member_credentials, calendars.is_shared)        | Same DB; wizard is the UI for what was previously a manual DB write   |
-
-**New `app_config` table** for app-level flags:
-
-```typescript
-export const appConfig = mysqlTable('app_config', {
-  key: varchar('key', { length: 128 }).primaryKey(),
-  value: text('value').notNull(),
-  updatedAt: timestamp('updated_at').defaultNow().onUpdateNow(),
-});
-```
-
-Initial keys: `setup_complete` (`'0'` or `'1'`), `setup_step` (resumable flow state).
-
-**Why the wizard cannot write `.env`:** Env vars are set at Docker container start via Docker Compose. A running container's process cannot mutate its own env and have those mutations persist across restarts. The correct flow: wizard detects missing env vars, provides a "Generate" button that returns a keypair for the operator to copy, then re-validates after the operator restarts the container with updated env. Alternatively, the wizard writes to a `/app/.env.local` file that the Node.js process reads via dotenv — but this requires the container to have write access to its own image layer or a mounted volume. The simplest Unraid approach: wizard shows values to copy, operator adds to Docker Compose env, restarts.
-
-**`apps/api/src/routes/setup.ts`** — NEW
-
-Endpoints (all except `/status` are admin-only after first-run completes):
-
-- `GET /api/setup/status` — **unauthenticated** (mounted before OIDC guard in `index.ts`, like `/health`); returns `{ complete: boolean }`
-- `GET /api/setup/env-status` — returns which env vars are present/missing (no values)
-- `POST /api/setup/generate-vapid` — calls `webpush.generateVAPIDKeys()`, returns `{ publicKey, privateKey, subject }` for operator to copy; does NOT store in DB
-- `GET /api/setup/validate-oidc` — pings `${OIDC_ISSUER}/.well-known/openid-configuration`, returns `{ ok: boolean, error?: string }`
-- `POST /api/setup/complete` — sets `app_config.setup_complete = '1'`; sets `users.is_admin = true` for the calling user (promotes wizard-completing user to admin)
-
-**First-run detection in PWA:** `App.tsx` adds a setup-status check before rendering the calendar shell. If `complete = false` and the user is authenticated (or the wizard must be completeable pre-auth), render `<SetupWizard>`. Simplest flow: require authentication first (Authelia protects everything), then the wizard runs as an authenticated user. The `GET /api/setup/status` route being pre-OIDC lets the PWA detect setup state before the OIDC redirect fires — render a "Setup required" splash instead of bouncing the user around.
-
-#### Shared surface: wizard vs admin Settings
-
-`POST /api/admin/credentials` is called by both the setup wizard (step: first app password) and the admin Settings page (ongoing credential management). Build this route once. The wizard in Phase D is a pure frontend consumer of the same admin API surface.
-
-`PATCH /api/admin/calendars/:id/shared` is called by both the setup wizard (step: designate shared calendar) and admin Settings. Same pattern.
-
-**Do not create `/api/setup/credentials` or `/api/setup/calendar-shared`** — these would duplicate `/api/admin/credentials` and `/api/admin/calendars/:id/shared`.
-
-**Deferred: self-service provider onboarding (999.5).** This is a member-initiated flow where each member enters their own app password. The admin credential route is admin-only and takes a `userId` parameter. Self-service onboarding is a separate concern — do not conflate with admin settings in v1.1.
+This covers all code paths the scheduler, outbox worker, and event expansion touch.
 
 ---
 
-### (d) New vs Modified Components — Dependency-Ordered Build Sequence
+## Component Map: New vs Modified
 
-#### Dependency graph
+### New Components
 
-```
-DB schema migration (users.is_admin, calendarEvents.reminder_lead_minutes, app_config)
-        │
-        ├─── Admin role + routes (admin.ts) ─────────────────────────┐
-        │         │                                                   │
-        │    routes/me.ts (extend response with isAdmin)             │
-        │         │                                                   │
-        │    AdminSettings.tsx + SettingsSheet.tsx mod               │
-        │         │                                                   │
-        │    SetupWizard.tsx (reuses admin routes)               ◄───┘
-        │    routes/setup.ts (wizard backend)
-        │    App.tsx (setup-status gate)
-        │
-        ├─── Faster write-back ─────────────────────────────────────
-        │         lib/outboxTrigger.ts (new)
-        │         outboxWorker.ts (subscribe to signal)
-        │         routes/events.ts (call signalOutboxDrain)
-        │         [no PWA changes]
-        │
-        ├─── VALARM write path ──────────────────────────────────────┐
-        │         broker/vevent.ts (add VALARM to buildVeventString)  │
-        │         outboxWorker.ts (pass reminderMinutes)              │
-        │         routes/events.ts (extend schemas)                   │
-        │         EventForm.tsx (reminder selector)                   │
-        │         api/client.ts (extend CreateEventPayload)           │
-        │         broker/sync.ts (extract VALARM -> DB)          ◄───┘
-        │         reminderScheduler.ts (variable-lead query)
-        │
-        ├─── Gitea CI (.gitea/workflows/ci.yml)
-        │         [no code dependencies; parallel]
-        │
-        └─── Mobile test harness
-                  [no new backend code; playwright-cli + DEV_AUTH_BYPASS]
-```
+| Component | Type | Purpose |
+|---|---|---|
+| `broker/provider.ts` | Interface + types | `CalendarProvider` interface, `ProviderCalendar`, `DispatchResult` |
+| `broker/providerFactory.ts` | Factory | `createProvider(cred)` -> `CalendarProvider` |
+| `broker/calDavProvider.ts` | Class | Wraps existing `client.ts` + `sync.ts` + `write.ts` |
+| `broker/googleProvider.ts` | Class | Google Calendar API v3 read/write + token refresh |
+| `broker/mockProvider.ts` | Class | In-memory provider for dev-bypass + Playwright tests |
+| `routes/calendarConnect.ts` | Route file | Google OAuth authorize + callback handlers |
+| `db/migrations/XXXX_v1.2_multi_provider.sql` | Migration | `provider_tokens` table, `reminder_leads` JSON column, drop `reminder_lead_minutes` |
+| `pwa/src/store/themeStore.ts` | Zustand store | Theme preference + resolved theme |
+| `pwa/src/components/ThemeToggle.tsx` | React component | Light/dark/system switch |
+| `pwa/src/components/ProviderConnectSheet.tsx` | React component | Provider onboarding UI (Fastmail + Google paths) |
 
-#### Recommended build order
+### Modified Components
 
-**Phase A — DB foundation (unblocks everything)**
-
-1. `apps/api/src/db/schema.ts` — add `users.isAdmin`, `calendarEvents.reminderLeadMinutes`, `appConfig` table
-2. `drizzle-kit generate` + apply migration to dev DB
-3. `apps/api/src/lib/outboxTrigger.ts` — new file, zero dependencies
-
-**Phase B — Faster write-back (low-risk, isolated)**
-
-Prerequisite: `outboxTrigger.ts` from Phase A
-
-4. `apps/api/src/broker/outboxWorker.ts` — subscribe to drain signal in `startOutboxWorker`
-5. `apps/api/src/routes/events.ts` — add `signalOutboxDrain()` after each outbox insert (3 call sites)
-
-No PWA changes. Tests: extend `tests/broker/outboxWorker.test.ts`.
-
-**Phase C — Admin role + routes**
-
-6. `apps/api/src/routes/admin.ts` — new file:
-   - `GET /api/admin/members` — list users with credential status (isAdmin flag determines who sees it)
-   - `POST /api/admin/credentials` — upsert `memberCredentials` for a given `userId`; reuses `encryptPassword` from `broker/crypto.ts`
-   - `DELETE /api/admin/credentials/:userId` — remove credential
-   - `PATCH /api/admin/calendars/:id/shared` — toggle `calendars.isShared`
-   - All routes: `requireAdmin` middleware
-7. `apps/api/src/routes/me.ts` — extend response with `isAdmin: boolean`
-8. `apps/api/src/index.ts` — mount `adminRouter` at `/api/admin`
-
-**Phase D — Setup wizard**
-
-Prerequisite: Phase C admin routes
-
-9. `apps/api/src/routes/setup.ts` — new file (wizard backend endpoints)
-10. `apps/api/src/index.ts` — mount `setupRouter` at `/api/setup`; mount `GET /api/setup/status` BEFORE the OIDC guard
-11. `apps/pwa/src/components/SetupWizard.tsx` — multi-step first-run UI
-12. `apps/pwa/src/App.tsx` — setup-status check gate
-
-**Phase E — Admin Settings UI**
-
-Prerequisite: Phase C admin routes + Phase C `isAdmin` in `/api/me`
-
-13. `apps/pwa/src/components/AdminSettings.tsx` — member list, "Set app password" flow, shared-calendar picker
-14. `apps/pwa/src/components/SettingsSheet.tsx` — add "Admin" section (shown only when `currentUser.isAdmin`)
-15. `apps/pwa/src/api/client.ts` — add admin API fetch wrappers
-
-**Phase F — VALARM authoring (event form + scheduler)**
-
-Prerequisite: Phase A (schema has `reminderLeadMinutes`)
-
-16. `apps/api/src/broker/vevent.ts` — add VALARM to `buildVeventString`; extend `NewEventParams`
-17. `apps/api/src/broker/outboxWorker.ts` — pass `reminderMinutes` in create + update branches; add to `outboxPayloadSchema`
-18. `apps/api/src/routes/events.ts` — add `reminderMinutes` to `eventFieldsSchema`
-19. `apps/api/src/broker/sync.ts` — extract VALARM trigger; store `reminderLeadMinutes` on upsert
-20. `apps/pwa/src/components/EventForm.tsx` — add reminder selector
-21. `apps/pwa/src/api/client.ts` — extend `CreateEventPayload` type
-
-Then, once sync.ts change is deployed and populating `reminder_lead_minutes`:
-
-22. `apps/api/src/broker/reminderScheduler.ts` — rewrite `runReminderCheck` to use variable lead from `reminder_lead_minutes`; update `isShared` scope per feature decision
-
-**Phase G — Gitea CI (independent, parallel)**
-
-23. `.gitea/workflows/ci.yml` — lint/typecheck/unit/API-integration on PR; MariaDB service container; secrets for `DB_HOST=127.0.0.1`, DB creds, test env vars. Tests live in `apps/api/tests/` — confirm test runner path in CI config.
-
-**Phase H — Mobile test harness (independent)**
-
-24. Playwright-cli mobile viewport configuration + authenticated entry via `DEV_AUTH_BYPASS=true`; no backend changes required.
+| Component | Change |
+|---|---|
+| `broker/poller.ts` | `createFastmailClient` -> `createProvider(cred)`; `syncCalendar` -> `provider.syncCalendar()` |
+| `broker/outboxWorker.ts` | `loadClientForUser` -> `loadProviderForUser`; `dispatchRow` -> `provider.dispatchOutboxRow(row)` |
+| `broker/reminderScheduler.ts` | Query + dedup logic for multi-lead JSON; fire one push per lead per event |
+| `broker/vevent.ts` | `buildVeventString` accepts `reminderLeads: number[]` instead of single `reminderLeadMinutes` |
+| `broker/credentialSync.ts` | `validateEncryptAndStoreCredential` becomes provider-aware (CalDAV path unchanged) |
+| `broker/sync.ts` | Parse multiple VALARMs into `reminder_leads` array on sync |
+| `db/schema.ts` | `calendarEvents.reminderLeadMinutes` -> `calendarEvents.reminderLeads`; new `providerTokens` table |
+| `routes/events.ts` | Payload schema: `reminderLeadMinutes` -> `reminderLeads` array |
+| `routes/me.ts` | New `/api/me/providers` GET + DELETE endpoints |
+| `index.ts` | Add `runMigrationsIfNeeded()` call; mount `/api/calendar-connect/google/callback` pre-auth |
+| `pwa/src/components/EventForm.tsx` | Multi-reminder picker (add/remove); payload field rename |
+| `pwa/src/components/SettingsSheet.tsx` | Add ThemeToggle; add provider connection status |
+| `pwa/src/styles/tokens.css` | Add `[data-theme='dark']` rule with dark palette |
+| `pwa/src/index.html` | FOUC-prevention inline script before CSS link tags |
 
 ---
 
-## Component Boundaries and Key Integration Notes
+## Data Flow Changes
 
-### Shared surface: wizard credential entry vs admin Settings
+### Multi-Provider Poller
 
-`POST /api/admin/credentials` is called by both the setup wizard (first app password) and the admin Settings page (ongoing management). Build once in Phase C. Do not duplicate into a `/api/setup/credentials` endpoint.
-
-### VALARM round-trip: write path vs read path
-
-These are independent flows that rendezvous through Fastmail:
-
-- **Write:** `reminderMinutes` travels as a number in the outbox JSON payload → `buildVeventString` emits VALARM TRIGGER:-PT{n}M → tsdav PUT to Fastmail
-- **Read:** After the event syncs back from Fastmail (via targeted re-sync in `outboxWorker.ts` or 5-min poll), `sync.ts` parses the VALARM TRIGGER and stores `reminderLeadMinutes` in `calendar_events`. The scheduler reads this column — never the outbox payload.
-
-This means `reminder_lead_minutes` in `calendar_events` is the ground truth. Events created before v1.1 (or by third-party clients) that have no VALARM will have `reminderLeadMinutes = NULL` and the scheduler ignores them.
-
-### `outboxPayloadSchema` vs `eventFieldsSchema` — must stay in sync
-
-`eventFieldsSchema` in `routes/events.ts` (line 100) and `outboxPayloadSchema` in `outboxWorker.ts` (line 71) are intentionally duplicated for defense-in-depth (IN-03). Adding `reminderMinutes` requires updating both. This is documented in the existing IN-03 comment — flag it explicitly when writing the phase plan.
-
-### `isAdmin` in API responses
-
-`GET /api/me` currently returns `{ id, displayName, color }`. Extend to include `isAdmin: boolean`. The PWA uses this to conditionally show the Admin section in SettingsSheet. The `['me']` TanStack Query is already called on app load — no new query, just extend the existing response and the `MeUser` type in `api/client.ts`.
-
-### First-run detection: mount `/api/setup/status` before OIDC guard
-
-In `apps/api/src/index.ts`, `/health` is already mounted before the OIDC guard (line 40). Mount `GET /api/setup/status` with the same pattern:
-
-```typescript
-app.get('/api/setup/status', setupStatusHandler); // before oidcAuthMiddleware
+```
+startBrokerPoller()
+  -> runPoll()
+    -> SELECT * FROM member_credentials
+    -> for each cred:
+        createProvider(cred)           <- NEW dispatch via providerFactory
+          -> provider.listCalendars()  <- CalDAV: PROPFIND / Google: GET /calendars
+          -> compare changeKey vs stored ctag/syncToken
+          -> on change: provider.syncCalendar(cal, onChanges)
+            -> writes calendarEvents rows (provider-specific parse -> common DB shape)
+            -> calls dispatchEventChange for push notifications
 ```
 
-This lets the PWA detect first-run state before the OIDC redirect fires and render a setup splash instead of an auth bounce loop.
+### Multi-Provider Outbox Drain
+
+```
+runOutboxDrain()
+  -> SELECT pending rows FROM calendar_outbox
+  -> for each row:
+      loadProviderForUser(row.userId)  <- replaces loadClientForUser
+        -> SELECT member_credentials WHERE userId = row.userId
+        -> createProvider(cred)
+      -> provider.dispatchOutboxRow(row)
+        CalDAV: buildVeventString + PUT/DELETE via tsdav
+        Google: build Google event JSON + POST/PATCH/DELETE via googleapis
+      -> handle DispatchResult (success/conflict/hardFail/transient)
+      -> triggerTargetedResync via provider
+```
+
+### Multiple Reminders: Form -> DB -> Scheduler -> Push
+
+```
+EventForm
+  reminderLeads: number[]            <- user adds/removes reminders
+  -> POST /api/events/create { reminderLeads: [30, 1440] }
+    -> routes/events.ts validates array
+    -> INSERT calendar_outbox { payload: JSON.stringify({ reminderLeads: [30, 1440] }) }
+    -> 202 Accepted
+  -> outboxWorker picks up row
+    -> provider.dispatchOutboxRow
+      CalDAV: buildVeventString({ reminderLeads: [30, 1440] })
+               -> two VALARM sub-components in VCALENDAR
+      Google:  { reminders: { useDefault: false, overrides: [{ method: 'popup', minutes: 30 }, ...] } }
+    -> on success: syncCalendar -> parses VALARMs/overrides back -> stores [30, 1440] in reminder_leads
+
+reminderScheduler (every 1 min)
+  -> SELECT uid, title, dtstart_utc, all_day, reminder_leads FROM calendar_events
+     CROSS JOIN push_subscriptions
+     WHERE reminder_leads IS NOT NULL AND JSON_LENGTH(reminder_leads) > 0
+  -> for each event:
+      leads = JSON.parse(reminder_leads)   // e.g. [30, 1440]
+      for each lead in leads:
+        compute fireTime = dtstartUtc - lead minutes
+        dedup key: `${uid}:${dtstartMs}:${lead}`
+        if fireTime in (catchUpStart, now] and not in sentReminders:
+          dispatchPush(sub, notification)
+          sentReminders.set(dedupKey, dtstartMs)
+```
+
+### Google OAuth + Calendar Connect
+
+```
+PWA (ProviderConnectSheet, logged-in user)
+  -> GET /api/calendar-connect/google/authorize (auth-guarded)
+    -> generate state JWT signed with LOCAL_SESSION_SECRET { userId, nonce }
+    -> store nonce in linkNonceStore (same pattern as OIDC link flow)
+    -> return { authorizationUrl: 'https://accounts.google.com/...' }
+  -> PWA redirects browser to authorizationUrl
+
+Google -> /api/calendar-connect/google/callback (pre-auth, before OIDC guard)
+  -> verify state JWT
+  -> consumeLinkNonce(nonce)
+  -> exchange code for { access_token, refresh_token, expires_in }
+  -> encrypt tokens (AES-256-GCM)
+  -> upsert provider_tokens (user_id, 'google', tokens)
+  -> upsert member_credentials (user_id, provider_type='google', placeholder)
+  -> trigger initial sync via GoogleCalendarProvider
+  -> redirect to /settings?provider=google&status=connected
+```
+
+### Migrate-on-Boot Sequence
+
+```
+isMainModule() guard:
+  1. assertNotDevBypassInProduction()
+  2. assertLocalSessionSecretSet()
+  3. await runMigrationsIfNeeded()     <- NEW: drizzle migrate(db, { migrationsFolder })
+     -> connects to DB
+     -> runs all pending migrations in order
+     -> no-op on subsequent boots when schema is current
+  4. webpush.setVapidDetails(...)
+  5. startBrokerPoller()
+  6. startOutboxWorker() + initOutboxTrigger()
+  7. startReminderScheduler()
+  8. serve({ fetch: app.fetch, port: 3000 })
+```
 
 ---
 
-## Data Flow Diagrams
+## Dependency-Ordered Build Sequence
 
-### Per-Event Reminder: Create to Notification
-
-```
-EventForm (reminder: 15min)
-    ↓ POST /api/events/create { reminderMinutes: 15, ... }
-routes/events.ts (schema validates, inserts outbox row, signalOutboxDrain())
-    ↓ [event-driven, ~0s]
-outboxWorker.ts runOutboxDrain()
-    → buildVeventString({ reminderMinutes: 15 })
-    → vevent.ts emits VCALENDAR with VALARM TRIGGER:-PT15M
-    → tsdav PUT to Fastmail (.ics)
-    → triggerTargetedResync() → sync.ts parses VALARM → stores reminder_lead_minutes=15
-    ↓ (next 1-min scheduler tick)
-reminderScheduler.ts
-    → SQL WHERE DATE_SUB(dtstart_utc, INTERVAL reminder_lead_minutes MINUTE) IN tick-window
-    → dispatchPush() to all subscribers
-    ↓
-Browser notification: "Starts in 15 min"
-```
-
-### Admin: Set Member App Password
+The phases below are ordered by dependency. Each phase is safe to start only after the listed predecessors are complete.
 
 ```
-AdminSettings.tsx (admin enters app password for member X)
-    ↓ POST /api/admin/credentials { userId: X, email: '...', password: '...' }
-routes/admin.ts (requireAdmin guard → resolveUserId → check users.isAdmin)
-    → zod validate input
-    → encryptPassword() from broker/crypto.ts (AES-256-GCM)
-    → db.insert/onDuplicateKeyUpdate on memberCredentials
-    ↓ 200 OK
-AdminSettings.tsx invalidates ['admin/members'] query
-poller.ts (next 5-min tick): picks up new credential, discovers calendars for that user
+Phase 21: Zero-Setup DB Bootstrap
+  Deliverable: runMigrationsIfNeeded() in index.ts isMainModule() guard
+  Dependencies: none (touches only index.ts startup + db/migrations)
+  Unlocks: all subsequent phases can assume schema bootstraps automatically
+  Risk: low
+
+Phase 22: Provider Abstraction (CalDAV only, Fastmail path unchanged)
+  Deliverable: broker/provider.ts interface, providerFactory.ts, calDavProvider.ts,
+               poller.ts + outboxWorker.ts updated to use createProvider
+  Dependencies: Phase 21 (schema must auto-migrate before integration tests run)
+  Unlocks: Phase 23 (vevent.ts depends on interface), Phase 25 (Google needs interface),
+           Phase 24 (mock needs factory)
+  Risk: HIGH -- must not regress the working Fastmail path; existing integration tests
+        must pass with CalDavProvider wrapper in place
+
+Phase 23: Multiple Reminders Per Event
+  Deliverable: DB migration (reminder_leads JSON), vevent.ts multi-VALARM,
+               outboxWorker.ts payload schema, reminderScheduler.ts multi-lead scan,
+               sync.ts multi-VALARM parse, routes/events.ts payload, EventForm.tsx
+  Dependencies: Phase 22 (CalDavProvider.dispatchOutboxRow must accept reminderLeads)
+  Note: Google reminder serialization/parsing is implemented in Phase 25
+  Risk: MEDIUM -- breaking migration; existing data must be migrated
+
+Phase 24: Dev-User Full-App Exercise (Mock Provider)
+  Deliverable: broker/mockProvider.ts with seed data, providerFactory.ts 'mock' case,
+               devBypass.ts sets provider_type='mock' for DEV_USER,
+               Playwright harness updated to exercise calendar CRUD
+  Dependencies: Phase 22 (CalendarProvider interface + factory)
+  Unlocks: Phase 25 (unit tests can mock GoogleCalendarProvider)
+  Risk: low -- dev-only path
+
+Phase 25: Google Calendar Provider
+  Deliverable: db/schema.ts provider_tokens table (migration), broker/googleProvider.ts,
+               routes/calendarConnect.ts, index.ts pre-auth callback mount
+  Dependencies: Phase 22 (CalendarProvider interface), Phase 23 (reminder serialization API),
+                Phase 21 (provider_tokens table exists after migrate-on-boot)
+  Risk: MEDIUM -- Google API OAuth flow has edge cases; token refresh inline logic
+
+Phase 26: Self-Service Provider Onboarding UI
+  Deliverable: GET/DELETE /api/me/providers routes, ProviderConnectSheet.tsx,
+               SettingsSheet.tsx wiring
+  Dependencies: Phase 25 (Google OAuth callback must exist before UI redirects to it)
+  Note: Fastmail/CalDAV path (CredentialSheet.tsx) already works; this phase adds Google
+  Risk: low
+
+Phase 27: PWA Dark Mode / Theming
+  Deliverable: index.html FOUC-prevention script, tokens.css dark rule,
+               themeStore.ts, ThemeToggle.tsx, SettingsSheet.tsx
+  Dependencies: none (pure frontend, no API changes)
+  Can run in parallel with Phases 22-26 if desired
+  Risk: low
 ```
 
-### Setup Wizard: First-Run Bootstrap
+---
 
-```
-App.tsx (on load)
-    ↓ GET /api/setup/status [UNAUTHENTICATED, pre-OIDC]
-    ← { complete: false }
-    → render <SetupWizard> (after OIDC login)
-        Step 1: env-var check → GET /api/setup/env-status
-        Step 2: DB/OIDC validation → GET /api/setup/validate-oidc
-        Step 3: VAPID keypair → POST /api/setup/generate-vapid (operator copies to .env, restarts)
-        Step 4: first app password → POST /api/admin/credentials
-        Step 5: shared calendar → PATCH /api/admin/calendars/:id/shared
-        Step 6: POST /api/setup/complete → app_config.setup_complete='1', user.is_admin=true
-    → redirect to /
-App.tsx (on reload): GET /api/setup/status → { complete: true } → render CalendarShell
-```
+## Integration Points Summary
+
+| Feature | Integration Point | Risk Level |
+|---|---|---|
+| Provider abstraction | `broker/poller.ts` runPoll loop | Medium |
+| Provider abstraction | `broker/outboxWorker.ts` dispatchRow | High |
+| Google OAuth callback | `index.ts` pre-auth route registration | Low |
+| Google tokens | New `provider_tokens` table | Low |
+| Multi-reminder | `calendar_events` schema (column rename to JSON) | High |
+| Multi-reminder | `reminderScheduler.ts` query + dedup key | Medium |
+| Multi-reminder | `EventForm.tsx` UI + routes/events.ts payload | Medium |
+| Migrate-on-boot | `index.ts` `isMainModule()` guard | Low |
+| Dark mode FOUC | `index.html` inline script | Low |
+| Mock provider | `devBypass.ts` + `providerFactory.ts` | Low |
 
 ---
 
 ## Anti-Patterns to Avoid
 
-### Anti-Pattern 1: Separate wizard endpoints that duplicate admin routes
+### Anti-Pattern 1: Refactoring CalDAV Internals While Adding the Interface
 
-The wizard is a frontend flow over the same admin API. Do not create `/api/setup/credentials` alongside `/api/admin/credentials`. One route, two callers (wizard + Settings page).
+Do not inline-refactor `sync.ts`, `write.ts`, `vevent.ts` internals as part of the provider abstraction phase. Wrap them as-is in `CalDavProvider`. Refactoring internals and adding the interface in the same phase doubles the risk surface. Internal cleanup is a separate concern if ever needed.
 
-### Anti-Pattern 2: Storing env-var secrets in the DB
+### Anti-Pattern 2: Storing Google OAuth Tokens in `app_config`
 
-VAPID private keys and `APP_PASSWORD_ENCRYPTION_KEY` must stay in env vars — they are the bootstrap secrets that protect everything else. The wizard generates and displays them for the operator to copy; it never writes them to the `app_config` table or any other DB table.
+The `app_config` table is a global key/value store for non-sensitive config. Google OAuth tokens are per-member secrets with a refresh lifecycle. They belong in `provider_tokens` with AES-256-GCM encryption and cascade-delete on user removal. Never put them in `app_config`.
 
-### Anti-Pattern 3: Reintroducing node-cron
+### Anti-Pattern 3: Using the Google OAuth Callback to Establish App Login
 
-The codebase uses `setInterval` throughout because node-cron 4.2.1 silently skips ticks in the long-running process (documented in every worker file's header comment). Do not use `node-cron` for any new scheduled work in v1.1. The event-driven drain replaces the need for a tighter interval; the 15s `setInterval` fallback is already correct.
+The Google OAuth callback (`/api/calendar-connect/google/callback`) is for calendar access only. The app login session is established separately via Authelia OIDC or local auth. Do not attempt to merge these two OAuth flows -- they serve different purposes and must remain independent auth paths.
 
-### Anti-Pattern 4: Adding VALARM to all-day events
+### Anti-Pattern 4: Schema Migration Without Data Migration
 
-RFC 5545 duration-form TRIGGER (`-PT15M`) is semantically valid only for timed events. For all-day events it requires `RELATED=END` or a DATE-form trigger. Fastmail may accept it regardless, but the semantics are wrong and would yield confusing reminder times. Guard in `buildVeventString`: `if (!params.allDay && params.reminderMinutes > 0)`. Disable the reminder selector in `EventForm.tsx` when `allDay = true`.
+The rename from `reminder_lead_minutes` (INT) to `reminder_leads` (JSON) is a breaking change. The migration MUST include a `UPDATE calendar_events SET reminder_leads = JSON_ARRAY(reminder_lead_minutes) WHERE reminder_lead_minutes IS NOT NULL` step before dropping the old column. Without this, existing event reminders are silently lost.
 
-### Anti-Pattern 5: Dedup key includes lead time in reminderScheduler
+### Anti-Pattern 5: Per-Provider `isDraining` Flags
 
-The existing `sentReminders: Map<uid, dtstartMs>` keyed by bare uid is correct and must not be changed to `uid:leadMinutes`. A keyed `uid:lead` would cause double-fire if the event is rescheduled (new dtstart, same uid) or if the lead changes. The bare uid key + dtstart-based pruning is the correct exactly-once guarantee — leave it intact.
-
-### Anti-Pattern 6: Concurrency guard changes in outboxWorker
-
-The `isDraining` module-level boolean guard is the correct concurrency mechanism for the single-process deployment. Do not add a second guard, change it to an async mutex, or introduce Redis-based locking for the drain. The event-driven signal adds a new call site but does not require any guard changes — the existing guard already handles simultaneous invocations.
-
----
-
-## Integration Points
-
-### External Services
-
-| Service         | Integration                                | v1.1 Notes                                                                     |
-| --------------- | ------------------------------------------ | ------------------------------------------------------------------------------ |
-| Fastmail CalDAV | tsdav PUT with VCALENDAR containing VALARM | VALARM is inert to Fastmail's CalDAV server (stored as-is); sync reads it back |
-| Authelia OIDC   | No change                                  | Setup wizard is post-OIDC; admin routes use existing OIDC session              |
-
-### Internal Module Boundaries
-
-| Boundary                                     | Communication                                           | Notes                                           |
-| -------------------------------------------- | ------------------------------------------------------- | ----------------------------------------------- |
-| `routes/events.ts` → `outboxWorker.ts`       | `signalOutboxDrain()` via EventEmitter                  | NEW: fire-and-forget, one-way                   |
-| `routes/admin.ts` → `broker/crypto.ts`       | Direct import of `encryptPassword`                      | REUSE existing module — no changes to crypto.ts |
-| `routes/setup.ts` → `db/schema.ts` appConfig | Drizzle queries                                         | NEW table, same db client and connection pool   |
-| `broker/vevent.ts` → `ical.js`               | `ICAL.Component('valarm')`, `ICAL.Duration.fromSeconds` | EXTEND existing ical.js usage                   |
-| `broker/sync.ts` → `db/schema.ts`            | Store `reminderLeadMinutes` in events upsert            | MODIFY existing upsert path in syncCalendar     |
-| `reminderScheduler.ts` → `db/schema.ts`      | Read `reminder_lead_minutes` in Drizzle query           | MODIFY existing query; raw SQL expression       |
+The outbox worker's `isDraining` module-level flag is documented as single-process-only. This remains valid for v1.2 (still single-process). Do not introduce per-provider drain locks -- the existing guard covers all rows from all providers in the same drain cycle.
 
 ---
 
 ## Sources
 
-All findings are grounded in direct codebase inspection:
-
-- `apps/api/src/broker/outboxWorker.ts` — drain loop, `isDraining` guard, durability decisions (D-04/D-07/D-08/CR-05)
-- `apps/api/src/broker/reminderScheduler.ts` — scheduler logic, dedup map, fixed-window rationale (D-05/D-06/D-12)
-- `apps/api/src/broker/vevent.ts` — `buildVeventString`, `NewEventParams`, ical.js RRULE pattern (VALARM follows same API)
-- `apps/api/src/broker/crypto.ts` — `encryptPassword`/`decryptPassword`; confirmed reusable by admin routes
-- `apps/api/src/db/schema.ts` — table definitions; migration impact analysis
-- `apps/api/src/routes/events.ts` — `eventFieldsSchema`, `outboxPayloadSchema` contract, IN-03 duplication requirement
-- `apps/api/src/lib/listEmitter.ts` — in-process EventEmitter precedent for `outboxTrigger.ts`
-- `apps/pwa/src/components/EventForm.tsx` — full form state machine; integration points for reminder selector
-- `apps/pwa/src/components/SettingsSheet.tsx` — existing Settings surface; Admin section attachment point
-- `apps/api/src/index.ts` — route mounting order, OIDC guard placement, `isMainModule` guard pattern
-- `apps/api/src/routes/me.ts` — `/api/me` response shape; where `isAdmin` is added
-- `apps/api/tests/` — test directory layout confirms tests in `tests/`, not `src/`; `helpers/db.ts` pattern
+- Direct codebase inspection: `apps/api/src/broker/`, `apps/api/src/db/schema.ts`, `apps/api/src/index.ts`, `apps/api/src/auth/`, `apps/pwa/src/styles/tokens.css`
+- `docs/ARCHITECTURE.md` -- existing component diagram and data-flow walkthroughs
+- `.planning/PROJECT.md` -- v1.2 milestone scope and key decisions
 
 ---
-
-_Architecture research for: FamilySync v1.1 Operability & Polish_
-_Researched: 2026-06-10_
+*Architecture research for: FamilySync v1.2 Multi-Provider integration*
+*Researched: 2026-06-19*
