@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1
 # Built from the REPO ROOT context (see docker-compose.yml: build.context: .)
 # so the pnpm workspace manifest + lockfile are available for a deterministic,
 # workspace-aware install. apps/api is one package in the pnpm workspace.
@@ -12,7 +13,8 @@ FROM base AS builder
 COPY pnpm-workspace.yaml pnpm-lock.yaml package.json ./
 COPY apps/api/package.json ./apps/api/
 COPY apps/pwa/package.json ./apps/pwa/
-RUN pnpm install --frozen-lockfile --filter @familysync/api...
+RUN --mount=type=cache,target=/pnpm-store,id=pnpm-store,sharing=locked \
+    pnpm install --frozen-lockfile --filter @familysync/api... --store-dir /pnpm-store
 COPY apps/api ./apps/api
 RUN pnpm --filter @familysync/api build
 
@@ -28,7 +30,8 @@ FROM base AS pwa-builder
 COPY pnpm-workspace.yaml pnpm-lock.yaml package.json ./
 COPY apps/api/package.json ./apps/api/
 COPY apps/pwa/package.json ./apps/pwa/
-RUN pnpm install --frozen-lockfile --filter @familysync/pwa...
+RUN --mount=type=cache,target=/pnpm-store,id=pnpm-store,sharing=locked \
+    pnpm install --frozen-lockfile --filter @familysync/pwa... --store-dir /pnpm-store
 COPY apps/pwa ./apps/pwa
 RUN pnpm --filter @familysync/pwa build
 
@@ -36,7 +39,8 @@ FROM base AS production
 COPY pnpm-workspace.yaml pnpm-lock.yaml package.json ./
 COPY apps/api/package.json ./apps/api/
 COPY apps/pwa/package.json ./apps/pwa/
-RUN pnpm install --frozen-lockfile --prod --filter @familysync/api...
+RUN --mount=type=cache,target=/pnpm-store,id=pnpm-store,sharing=locked \
+    pnpm install --frozen-lockfile --prod --filter @familysync/api... --store-dir /pnpm-store
 COPY --from=builder /app/apps/api/dist ./apps/api/dist
 WORKDIR /app/apps/api
 # Enforce production identity — engages the NODE_ENV=production hard guard
