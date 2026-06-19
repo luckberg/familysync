@@ -14,7 +14,7 @@ Self-hosted Docker deployment on Unraid behind Authelia OIDC and a Pangolin/Newt
 | Docker Compose (dev override) | `docker-compose.dev.yml`                                  |
 | Container image               | `apps/api/Dockerfile` (multi-stage, built from repo root) |
 
-The production compose file brings up three services:
+The production compose file brings up two services:
 
 | Service   | Image                                                | Purpose                                             |
 | --------- | ---------------------------------------------------- | --------------------------------------------------- |

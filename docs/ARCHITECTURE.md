@@ -20,7 +20,7 @@ graph TD
     subgraph "API (apps/api — Hono on Node 22)"
         AUTH["Auth Layer\n(local session + OIDC middleware)"]
         ROUTES["API Routes\n/events /lists /me /push /sse\n/admin /setup /auth"]
-        BROKER["CalDAV Broker\n(tsdav + ical.js + rrule)"]
+        BROKER["CalDAV Broker\n(tsdav + ical.js)"]
         OUTBOX["Outbox Worker\n(15s drain loop)"]
         POLLER["CalDAV Poller\n(5-min setInterval)"]
         REMINDER["Reminder Scheduler\n(1-min setInterval)"]
@@ -108,7 +108,7 @@ familysync/
 | `app` (Hono)                                           | `apps/api/src/index.ts`                    | Root Hono app; mounts all routes and serves the PWA static build                                                                                                                                                           |
 | Drizzle schema                                         | `apps/api/src/db/schema.ts`                | Single source of truth for all table definitions (`users`, `memberCredentials`, `localCredentials`, `calendars`, `calendarEvents`, `calendarOutbox`, `lists`, `listShares`, `listItems`, `pushSubscriptions`, `appConfig`) |
 | `syncCalendar`                                         | `apps/api/src/broker/sync.ts`              | REPORT → ical.js parse → `onDuplicateKeyUpdate` upsert into MariaDB                                                                                                                                                        |
-| `expandOccurrences`                                    | `apps/api/src/broker/expand.ts`            | Server-side RRULE expansion using `ical.js` + `rrule`; never runs in the browser                                                                                                                                           |
+| `expandOccurrences`                                    | `apps/api/src/broker/expand.ts`            | Server-side RRULE expansion using `ical.js` (`ICAL.RecurExpansion`); never runs in the browser                                                                                                                             |
 | `CalendarOccurrence`                                   | `apps/api/src/broker/expand.ts`            | Wire type for a single concrete event occurrence; mirrored in the PWA's `api/client.ts`                                                                                                                                    |
 | `calendarOutbox` table                                 | `apps/api/src/db/schema.ts`                | Transactional outbox pattern — CalDAV writes are enqueued here and drained asynchronously                                                                                                                                  |
 | `runOutboxDrain`                                       | `apps/api/src/broker/outboxWorker.ts`      | Drains pending outbox rows every 15s; handles retry backoff, 412 conflict, dead-lettering, and edit-as-move ordering                                                                                                       |
@@ -132,7 +132,7 @@ familysync/
 1. On mount, the PWA's `CalendarShell` computes a date window and fires `fetchEvents(start, end)` via TanStack Query.
 2. `GET /api/events?start=&end=` hits the Hono `eventsRouter`.
 3. The route queries `calendarEvents` + `calendars` from MariaDB, filtering by the authenticated user's accessible calendars.
-4. Raw `rawVevent` blobs are passed through `expandOccurrences()` (ical.js + rrule) to produce concrete `CalendarOccurrence` objects for the window.
+4. Raw `rawVevent` blobs are passed through `expandOccurrences()` (ical.js `ICAL.RecurExpansion`) to produce concrete `CalendarOccurrence` objects for the window.
 5. The JSON response is cached by TanStack Query; Schedule-X renders the events.
 
 ### Calendar write (create/edit/delete)
@@ -243,7 +243,7 @@ routes/setup.ts   ──→  db (app_config)
 | Auth IdP             | Authelia (pre-deployed, external) — OIDC authorization code + PKCE; optional when local auth is enabled                     |
 | Session middleware   | `@hono/oidc-auth` (OIDC session — storage-less signed JWT cookies) + custom `localSession.ts` (local-auth HS256 JWT cookie) |
 | Calendar source      | Fastmail CalDAV (`caldav.fastmail.com`) — read via `tsdav`, write via transactional outbox                                  |
-| Calendar parsing     | `ical.js` (VCALENDAR/VEVENT parse) + `rrule` (RRULE expansion)                                                              |
+| Calendar parsing     | `ical.js` (VCALENDAR/VEVENT parse + RRULE expansion via `ICAL.RecurExpansion`)                                              |
 | App password storage | AES-256-GCM encrypted in `member_credentials.encrypted_password`                                                            |
 | Local auth storage   | scrypt PHC hash in `local_credentials.password_hash`; session signed with `LOCAL_SESSION_SECRET` env var                    |
 | Push notifications   | `web-push` (VAPID) → APNs (iOS) / FCM (Android)                                                                             |

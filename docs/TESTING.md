@@ -199,7 +199,7 @@ No coverage thresholds are configured in either `vitest.config.ts`. There is no 
 
 CI runs on a self-hosted Gitea Actions runner and triggers on every pull request targeting `main` (`.gitea/workflows/ci.yml`). A `changes` job using `dorny/paths-filter@v4` determines whether the PR touches code (as opposed to docs or planning files only). The `api` and `harness` jobs are skipped for doc-only PRs.
 
-Five jobs run in total — `fast-checks` and `security` always run; `api`, `harness`, and `changes` run conditionally.
+Six jobs run in total — `changes`, `fast-checks`, `security`, and `gate` always run; `api` and `harness` run conditionally (skipped on doc-only PRs).
 
 ### `fast-checks`
 
