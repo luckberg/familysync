@@ -1,20 +1,16 @@
 ---
 gsd_state_version: 1.0
-milestone: v1.1
-milestone_name: Operability & Polish
-current_phase: null
-status: Awaiting next milestone
-stopped_at: v1.1 milestone shipped & archived
-last_updated: "2026-06-19T01:58:30.566Z"
-last_activity: 2026-06-18
-last_activity_desc: Milestone v1.1 completed and archived
+milestone: v1.2
+milestone_name: Multi-Provider, Theming & Zero-Setup
+status: planning
+last_updated: "2026-06-19T13:13:25.671Z"
+last_activity: 2026-06-19
 progress:
-  total_phases: 20
-  completed_phases: 20
-  total_plans: 57
-  completed_plans: 57
-  percent: 100
-current_phase_name: Awaiting next milestone
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -28,10 +24,10 @@ See: .planning/PROJECT.md (updated 2026-06-18 after v1.1 milestone)
 
 ## Current Position
 
-Phase: Milestone v1.1 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-06-19 — Milestone v1.1 completed and archived
+Status: Defining requirements
+Last activity: 2026-06-19 — Milestone v1.2 started
 
 ### ✅ Resolved Checkpoint — Phase 15 Plan 15-03 Task 2 (human-action)
 
